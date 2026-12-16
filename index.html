@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة</title>
+<meta name="theme-color" content="#14171c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#14171c;--panel:#1e232c;--panel2:#262d38;--line:#39424f;--txt:#eef1f5;--mut:#9aa7b5;--acc:#f5a623;--acc2:#ffb93e;--ok:#3ecf7a;--bad:#ff5c5c;--chip:#2c3542}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -68,6 +72,12 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 #offlineScreen{z-index:200}
 #demoBanner{display:none;background:linear-gradient(90deg,#f5a623,#ffb93e);color:#14171c;font-weight:800;text-align:center;padding:11px 16px;font-size:15px}
 #demoBanner.show{display:block}
+#installBar{display:none;background:#1e232c;border-bottom:2px solid var(--acc);padding:12px 16px;text-align:center}
+#installBar.show{display:block}
+#installBtn{font-size:16px;padding:12px 22px}
+#installHelp{display:none;color:var(--mut);line-height:1.9;font-size:14px;margin-top:10px;text-align:start;max-width:760px;margin-inline:auto}
+#installHelp.show{display:block}
+#demoDesktopNotice{z-index:180}
 .dims{font-weight:700;color:var(--acc2);direction:ltr;unicode-bidi:embed;white-space:nowrap}
 #bearingResult{margin-top:12px;display:none;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:8px;padding:14px;line-height:1.9}
 #bearingResult b{color:var(--ok)}
@@ -117,7 +127,19 @@ button:disabled:hover{border-color:var(--line)}
     <button id="gateBtn" class="primary" type="button">تفعيل / Activate</button>
   </div>
 </div>
-<div id="demoBanner" role="status">وضع تجريبي — للمعاينة فقط (يُقفل عند التحديث، واستيراد/تصدير CSV معطّل) / Demo Mode — Preview Only (locks on refresh, CSV import/export disabled)</div>
+<div class="overlay" id="demoDesktopNotice" role="alertdialog" aria-modal="true">
+  <div class="gatebox">
+    <div class="mark">EPC</div>
+    <h2>China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة</h2>
+    <p>هذه النسخة التجريبية مخصصة لشاشة الكمبيوتر فقط — يرجى فتح الرابط من كمبيوتر المحل لبدء جلستك التجريبية الوحيدة</p>
+    <p dir="ltr">This trial is for desktop screens only — please open the link on the shop computer to start your one-time trial session.</p>
+  </div>
+</div>
+<div id="demoBanner" role="status">جلسة تجريبية لمرة واحدة — تُقفل تلقائيًا عند الإغلاق أو التحديث حتى التفعيل الدائم (استيراد/تصدير CSV معطّل) / One-time single-session trial — locks automatically on close or refresh until permanent activation (CSV import/export disabled)</div>
+<div id="installBar">
+  <button id="installBtn" class="primary" type="button">تثبيت البرنامج على شاشة الكمبيوتر (Install)</button>
+  <div id="installHelp">إذا لم يظهر نافذة التثبيت تلقائيًا: من متصفح Chrome أو Edge اضغط قائمة النقاط الثلاث ⋮ في الأعلى ثم «تثبيت China Heavy EPC Pro» أو «حفظ ومشاركة ← تثبيت الصفحة كتطبيق». وبديلًا عن ذلك: اسحب أيقونة القفل/الموقع من شريط العنوان إلى سطح المكتب لإنشاء اختصار، أو اضغط Ctrl+D لحفظه في المفضلة. بعد التثبيت يفتح البرنامج من أيقونته على سطح المكتب مباشرة.<br><span dir="ltr">If no install prompt appears: in Chrome/Edge open the ⋮ menu and choose “Install China Heavy EPC Pro” (or Save and share → Install page as app). Alternatively drag the site icon from the address bar to the desktop to create a shortcut, or press Ctrl+D to bookmark it.</span></div>
+</div>
 <header>
   <div class="logo">
     <div class="mark">EPC</div>
@@ -1059,7 +1081,7 @@ async function tryActivate(){
   var input=document.getElementById("gateInput"),err=document.getElementById("gateError");
   if(await verifyCode(input.value)){
     try{localStorage.setItem(ACTIVATION_KEY,"1");}catch(e){}
-    err.textContent="";input.value="";showGate(false);toast(lang==="ar"?"تم تفعيل المحل ✓":"Shop activated ✓");
+    err.textContent="";input.value="";showGate(false);applyInstallUI();toast(lang==="ar"?"تم تفعيل المحل ✓":"Shop activated ✓");
     return true;
   }
   err.textContent=lang==="ar"?"كود التفعيل غير صحيح — تحقق وحاول مرة أخرى.":"Invalid activation code — check and try again.";
@@ -1084,21 +1106,32 @@ document.getElementById("relockBtn").addEventListener("click",function(){
    stripped from the URL, so refresh/reopen returns to the activation gate and
    any later ?demo=trial2026 on this device is refused. A permanently activated
    device is unaffected. Permanent activation code/hash unchanged. */
-var DEMO_KEY="china-heavy-epc-demo-used",demoMode=false,demoExpired=false;
+var DEMO_KEY="china-heavy-epc-demo-used",demoMode=false,demoExpired=false,demoMobileBlocked=false;
+/* Desktop-only trial: wide screen AND non-mobile user agent. On a phone the
+   notice shows and the one-time flag is NOT burned, so opening the same link
+   later on the shop PC still starts the trial. */
+function isDesktopDevice(){
+  var ua=(navigator.userAgent||"");
+  var mobile=/Android|iPhone|iPad|iPod|Windows Phone|webOS|BlackBerry|Opera Mini|IEMobile|Mobile/i.test(ua);
+  return window.innerWidth>=900&&!mobile;
+}
 function initDemo(){
   var params;
   try{params=new URLSearchParams(window.location.search);}catch(e){return;}
   if(params.get("demo")!=="trial2026")return;
+  if(isActivated()){demoMobileBlocked=false;return;}
+  if(!isDesktopDevice()){demoMobileBlocked=true;return;}
+  demoMobileBlocked=false;
   params.delete("demo");
   try{var qs=params.toString();
     window.history.replaceState(null,"",window.location.pathname+(qs?"?"+qs:"")+window.location.hash);}catch(e){}
-  if(isActivated())return;
   var used=false;try{used=localStorage.getItem(DEMO_KEY)==="1";}catch(e){}
   if(used){demoExpired=true;return;}
   try{localStorage.setItem(DEMO_KEY,"1");}catch(e){}
   demoMode=true;
 }
 function applyDemoUI(){
+  document.getElementById("demoDesktopNotice").classList.toggle("show",demoMobileBlocked&&!isActivated());
   if(demoMode){
     document.getElementById("demoBanner").classList.add("show");
     ["importCsvBtn","exportCsvBtn"].forEach(function(id){
@@ -1109,6 +1142,46 @@ function applyDemoUI(){
     document.getElementById("gateError").textContent=
       "انتهت التجربة على هذا الجهاز — أدخل كود تفعيل المحل للمتابعة. / Demo already used on this device — enter the shop activation code to continue.";
   }
+  applyInstallUI();
+}
+/* If the trial link was opened on a phone then the window becomes a desktop
+   (or the same link is opened on the shop PC), the unburned trial can start. */
+window.addEventListener("resize",function(){
+  if(demoMobileBlocked&&isDesktopDevice()){
+    initDemo();applyDemoUI();showGate(!isActivated()&&!demoMode&&!demoMobileBlocked);
+  }
+});
+
+/* ============ 1-Click PC Install (PWA) ============ */
+var deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){
+  e.preventDefault();deferredInstallPrompt=e;applyInstallUI();
+});
+window.addEventListener("appinstalled",function(){
+  deferredInstallPrompt=null;
+  document.getElementById("installHelp").classList.remove("show");
+  toast(lang==="ar"?"تم تثبيت البرنامج على شاشة الكمبيوتر ✓":"Installed on this computer ✓");
+});
+function applyInstallUI(){
+  var bar=document.getElementById("installBar");if(!bar)return;
+  var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
+  bar.classList.toggle("show",(demoMode||isActivated())&&isDesktopDevice()&&!standalone);
+}
+document.getElementById("installBtn").addEventListener("click",function(){
+  if(deferredInstallPrompt){
+    var p=deferredInstallPrompt;deferredInstallPrompt=null;
+    p.prompt();
+    if(p.userChoice)p.userChoice.then(function(){applyInstallUI();});
+  }else{
+    document.getElementById("installHelp").classList.toggle("show");
+  }
+});
+/* Network-only service worker: enables installability, caches NOTHING.
+   Online-only behavior (offline screen) is unchanged. */
+if("serviceWorker" in navigator&&/^https?:$/.test(window.location.protocol)){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
 }
 
 
@@ -1365,10 +1438,10 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
-  isActivated:isActivated,decodePrefix:decodePrefix,detectVinWmi:detectVinWmi,detectEnginePlate:detectEnginePlate,detectAutoSearch:detectAutoSearch,vinInquiry:vinInquiry,copyVinInquiry:copyVinInquiry,autoSearchState:function(){return autoSearch;},partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,setVisualImage:setVisualImage,clearVisualImage:clearVisualImage,visualAiPrompt:visualAiPrompt,copyVisualPrompt:copyVisualPrompt,handleVisualPaste:handleVisualPaste,visualState:function(){return{hasImage:!!visualImageData,name:visualImageName};},runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
+  isActivated:isActivated,decodePrefix:decodePrefix,detectVinWmi:detectVinWmi,detectEnginePlate:detectEnginePlate,detectAutoSearch:detectAutoSearch,vinInquiry:vinInquiry,copyVinInquiry:copyVinInquiry,autoSearchState:function(){return autoSearch;},partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,setVisualImage:setVisualImage,clearVisualImage:clearVisualImage,visualAiPrompt:visualAiPrompt,copyVisualPrompt:copyVisualPrompt,handleVisualPaste:handleVisualPaste,visualState:function(){return{hasImage:!!visualImageData,name:visualImageName};},runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},isDesktopDevice:isDesktopDevice,demoMobileBlocked:function(){return demoMobileBlocked;},installState:function(){return{promptReady:!!deferredInstallPrompt,barShown:document.getElementById("installBar").classList.contains("show"),helpShown:document.getElementById("installHelp").classList.contains("show")};},
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
-initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode);
+initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode&&!demoMobileBlocked);
 loadAll().then(function(){applyLang();}).catch(function(){parts=seedParts();applyLang();});
 </script>
 </body>
