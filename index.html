@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>China Heavy Equipment &amp; Truck EPC</title>
+<style>
+:root{--bg:#14171c;--panel:#1e232c;--panel2:#262d38;--line:#39424f;--txt:#eef1f5;--mut:#9aa7b5;--acc:#f5a623;--acc2:#ffb93e;--ok:#3ecf7a;--bad:#ff5c5c;--chip:#2c3542}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+header{background:linear-gradient(135deg,#1a1f27,#232a35);border-bottom:3px solid var(--acc);padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:14px}
+.mark{width:52px;height:52px;background:var(--acc);color:#14171c;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;border-radius:8px;letter-spacing:1px}
+h1{font-size:21px;line-height:1.25}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:9px 14px;border-radius:8px;font-size:14px;font-weight:600}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:#14171c;border-color:var(--acc)}
+button.primary:hover{background:var(--acc2)}
+button.danger{background:#3a2226;color:var(--bad);border-color:#5c2e35}
+main{max-width:1440px;margin:0 auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.stat b{font-size:26px;color:var(--acc);display:block}
+.stat span{color:var(--mut);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{font-size:16px;margin-bottom:12px;color:var(--acc2)}
+.searchrow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px}
+input,select,textarea{width:100%;background:#161b22;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:11px 12px;font-size:15px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.bigsearch{font-size:17px;padding:13px 14px}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:5px;font-weight:600}
+.vinrow{display:grid;grid-template-columns:1fr auto;gap:10px}
+#vinResult{margin-top:12px;display:none;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:8px;padding:14px;line-height:1.7}
+#vinResult b{color:var(--acc2)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:980px;background:var(--panel)}
+th{background:#232a35;color:var(--acc2);text-align:start;padding:11px 12px;font-size:13px;border-bottom:2px solid var(--acc);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+tr:hover td{background:#222936}
+.oem{font-weight:800;font-size:15px;letter-spacing:.3px;direction:ltr;unicode-bidi:embed}
+.cross{color:var(--mut);font-size:13px;direction:ltr;unicode-bidi:embed}
+.chip{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 0;white-space:nowrap}
+.shelf{font-weight:800;color:var(--ok);direction:ltr;unicode-bidi:embed}
+.smacc{direction:ltr;unicode-bidi:embed;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:44px 16px;font-size:16px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:14px;width:min(680px,100%);max-height:92vh;overflow-y:auto;padding:22px}
+.modal h2{margin-bottom:16px;font-size:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:12px}
+.modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translateX(50%);background:#0f2b1a;color:var(--ok);border:1px solid var(--ok);padding:12px 22px;border-radius:10px;font-weight:700;display:none;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+html[dir="ltr"] #toast{transform:translateX(-50%)}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
+.count{color:var(--mut);font-size:13px;margin-bottom:10px}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.gatebox{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:16px;padding:34px 30px;width:min(440px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.gatebox .mark{margin:0 auto 16px}
+.gatebox h2{font-size:21px;margin-bottom:8px}
+.gatebox p{color:var(--mut);line-height:1.8;font-size:14px;margin-bottom:18px}
+.gatebox input{text-align:center;font-size:19px;letter-spacing:2px;direction:ltr;text-transform:uppercase;margin-bottom:12px}
+.gatebox button{width:100%;padding:13px;font-size:16px}
+#gateError{color:var(--bad);font-weight:700;min-height:22px;margin-bottom:10px;font-size:14px}
+#offlineScreen{z-index:200}
+.officon{font-size:52px;margin-bottom:14px}
+@media(max-width:900px){.searchrow{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}h1{font-size:18px}}
+@media(max-width:560px){.searchrow{grid-template-columns:1fr}.vinrow{grid-template-columns:1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+<div class="overlay" id="offlineScreen" role="alertdialog" aria-modal="true">
+  <div class="gatebox">
+    <div class="officon">📡</div>
+    <h2>يلزم اتصال بالإنترنت</h2>
+    <h2 dir="ltr">Internet Connection Required</h2>
+    <p>هذا التطبيق يعمل عبر الإنترنت فقط. تحقق من الاتصال وستعود الشاشة تلقائيًا عند عودته.<br><span dir="ltr">This app works online only. Check your connection — it will resume automatically.</span></p>
+  </div>
+</div>
+<div class="overlay" id="gateScreen" role="dialog" aria-modal="true">
+  <div class="gatebox">
+    <div class="mark">EPC</div>
+    <h2>تفعيل المحل / Shop Activation</h2>
+    <p>أدخل كود التفعيل الخاص بمحلك لفتح الكتالوج. يُطلب مرة واحدة فقط على هذا الجهاز.<br><span dir="ltr">Enter your shop activation code to unlock the catalog. Asked once on this device.</span></p>
+    <div id="gateError"></div>
+    <input id="gateInput" type="text" autocomplete="off" placeholder="EPC-XXXX-XXXX" aria-label="Activation code">
+    <button id="gateBtn" class="primary" type="button">تفعيل / Activate</button>
+  </div>
+</div>
+<header>
+  <div class="logo">
+    <div class="mark">EPC</div>
+    <div>
+      <h1 id="t-title">كتالوج قطع المعدات والشاحنات الصينية</h1>
+      <div class="sub" id="t-subtitle">China Heavy Equipment &amp; Truck EPC — يتطلب اتصالًا بالإنترنت / Internet required</div>
+    </div>
+  </div>
+  <div class="hbtns">
+    <button id="langBtn" type="button">English / LTR</button>
+    <button id="addBtn" class="primary" type="button">+ إضافة قطعة</button>
+  </div>
+</header>
+
+<main>
+  <section class="stats">
+    <div class="stat"><b id="stTotal">0</b><span id="t-stTotal">إجمالي القطع</span></div>
+    <div class="stat"><b id="stShown">0</b><span id="t-stShown">المعروضة الآن</span></div>
+    <div class="stat"><b id="stBrands">0</b><span id="t-stBrands">علامة / مصنع</span></div>
+    <div class="stat"><b id="stCats">0</b><span id="t-stCats">نظام / فئة</span></div>
+  </section>
+
+  <section class="card">
+    <h2 id="t-searchH">البحث الفوري والفلاتر</h2>
+    <div class="searchrow">
+      <div><label id="t-searchL">بحث برقم القطعة، البديل، الاسم، SMACC، الرف…</label>
+        <input id="q" class="bigsearch" type="search" autocomplete="off" placeholder="612600081335 / فلتر / FS19765 / A-01"></div>
+      <div><label id="t-brandL">العلامة Brand</label><select id="fBrand"></select></div>
+      <div><label id="t-modelL">الموديل Model</label><select id="fModel"></select></div>
+      <div><label id="t-catL">النظام System</label><select id="fCat"></select></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 id="t-vinH">مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)</h2>
+    <div class="vinrow">
+      <input id="vin" type="text" autocomplete="off" placeholder="LZG… / LZZ… / LW500FN / SY215C / LG956L / SD16">
+      <button id="vinBtn" class="primary" type="button">فك الرقم</button>
+    </div>
+    <div id="vinResult"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="t-dataH">إدارة بيانات المحل</h2>
+    <div class="toolbar">
+      <button id="importCsvBtn" type="button">استيراد CSV / Excel (SMACC)</button>
+      <button id="exportCsvBtn" type="button">تصدير CSV</button>
+      <button id="backupBtn" type="button">نسخة احتياطية JSON</button>
+      <button id="restoreBtn" type="button">استعادة JSON</button>
+      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (30)</button>
+      <button id="relockBtn" type="button">قفل التطبيق (إعادة التفعيل)</button>
+      <input id="csvFile" type="file" accept=".csv,.txt" hidden>
+      <input id="jsonFile" type="file" accept=".json" hidden>
+    </div>
+    <div class="count" id="countLine"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr id="theadRow"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty" style="display:none"></div>
+    </div>
+  </section>
+</main>
+<footer id="t-footer">بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.</footer>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modalTitle">إضافة قطعة</h2>
+    <form id="partForm">
+      <div class="grid2">
+        <div class="field"><label>OEM Part Number *</label><input name="oem" required></div>
+        <div class="field"><label>Cross-Reference (افصل بفاصلة)</label><input name="cross"></div>
+        <div class="field"><label>English Name</label><input name="nameEn"></div>
+        <div class="field"><label>الاسم بالعربي</label><input name="nameAr"></div>
+        <div class="field"><label>Brand / Model</label><input name="brandModel" placeholder="SHACMAN F3000 / Weichai WP10"></div>
+        <div class="field"><label>System Category</label><select name="category" id="formCat"></select></div>
+        <div class="field"><label>SMACC Code</label><input name="smacc"></div>
+        <div class="field"><label>Shelf Location</label><input name="shelf" placeholder="A-01"></div>
+      </div>
+      <div class="field"><label id="t-notesL">ملاحظات</label><textarea name="notes" rows="2"></textarea></div>
+      <div class="actions">
+        <button type="button" id="deleteBtn" class="danger" style="display:none">حذف</button>
+        <button type="button" id="cancelBtn">إلغاء</button>
+        <button type="submit" class="primary" id="saveBtn">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============ Seed data: 30 GCC / Saudi-spec high-turnover parts ============ */
+var SEED=[
+["612600081335","FS19765, PL420","Fuel Water Separator Filter","فلتر ديزل فاصل ماء","Weichai WP10/WP12 / SHACMAN F3000/X3000 / SDLG","Filters"],
+["612600070324","LF9009, 1000428205","Engine Oil Filter","فلتر زيت مكينة","Weichai WP10/WP12 / SHACMAN / XCMG LW500FN","Filters"],
+["612600114993","AF26569, K2841","Heavy-Duty Desert Air Filter Set","طقم فلتر هواء صحراوي","SHACMAN F3000/X3000 / HOWO","Filters"],
+["860114320","P550388, HF6553","Hydraulic Return Oil Filter","فلتر راجع هيدروليك","XCMG LW500FN / LW300FN","Hydraulics"],
+["60123338","B222100000494","Hydraulic Pilot Filter Element","فلتر بايلوت هيدروليك","SANY SY215C / SY365H","Hydraulics"],
+["4120001711","P164378","Transmission Oil Filter","فلتر زيت جيربوكس","SDLG LG956L / LG936L","Transmission"],
+["612600061296","1000658429","Heavy-Duty Water Pump GCC Spec","طرمبة ماء خدمة شاقة","Weichai WP10 / SHACMAN / XCMG","Cooling System"],
+["612600060126","612630060015","High-Temp Thermostat 76°C GCC","بلف حرارة مواصفات خليجية","Weichai WP10/WP12 / SHACMAN","Cooling System"],
+["612600061739","1001179872","Silicone Fan Clutch","كلتش مروحة سيليكون","Weichai WP12 / SHACMAN X3000","Cooling System"],
+["DZ95259535205","DZ93259535012","Heavy-Duty Aluminum Radiator","رديتر ألمنيوم مقوى","SHACMAN X3000 / F3000","Cooling System"],
+["612600080929","0445120224","Common Rail Fuel Injector","بخاخ ديزل إلكتروني","Weichai WP10/WP12 / SHACMAN","Engine"],
+["612630080011","0445020119","High-Pressure Fuel Injection Pump","طرمبة ديزل ضغط عالي","Weichai WP12 / SHACMAN X3000","Engine"],
+["612600090340","612630090011","Heavy-Duty Starter Motor 24V","سلف تشغيل 24 فولت","Weichai WP10/WP12 / SHACMAN / XCMG","Electrical"],
+["612600090248","28V 80A","High-Output Alternator 28V 80A","دينمو شحن 80 أمبير","Weichai WP10 / SHACMAN / SDLG","Electrical"],
+["612600013583","612630010055","Cylinder Head Gasket Set","طقم وجه رأس مكينة","Weichai WP10 / SHACMAN F3000","Engine"],
+["612600030010","612630030009","Piston & Liner Overhaul Kit","طقم توضيب مكينة كامل","Weichai WP10 / XCMG / SHACMAN","Engine"],
+["12JS160T-1701105","12JS180T-1701105","Main Shaft Synchronizer Assembly","تزامن عمود رئيسي جيربوكس","Fast Gear 12JS160 / SHACMAN","Transmission"],
+["12JS160T-1707030","JS180-1707030","Range Splitter Cylinder Valve","بلف تحويل جيربوكس","Fast Gear 12JS160 / HOWO","Transmission"],
+["4301400310","1878002061","Heavy-Duty Clutch Disc 430mm","صحن كلتش 430 ملم","SHACMAN F3000/X3000 / Fast Gear","Transmission"],
+["4301400320","3482083032","Clutch Pressure Plate 430mm","دسك كلتش 430 ملم","SHACMAN F3000/X3000 / Fast Gear","Transmission"],
+["HD90129340115","199012340019","Rear Axle Wheel Hub Oil Seal","صوفة هوب دفرنس خلفي","Hande Axle / SHACMAN / HOWO","Axle & Drivetrain"],
+["DZ9112340061","190003326135","Heavy-Duty Brake Shoe Lining Set","طقم قماش فرامل خلفي","SHACMAN F3000/X3000 / Hande","Brakes"],
+["3514010-50A","4324100202","Air Dryer Cartridge Assembly","فلتر مجفف هواء","SHACMAN / HOWO / WABCO","Brakes"],
+["K3V112DT-1XER","60186788","Main Hydraulic Piston Pump","طرمبة هيدروليك رئيسية","SANY SY215C / XCMG XE215C / Kawasaki","Hydraulics"],
+["803004056","CBGj2100","Gear Steering & Working Pump","طرمبة هيدروليك تروس","XCMG LW500FN / SDLG LG956L","Hydraulics"],
+["803164219","Boom Cylinder Kit","Boom Hydraulic Cylinder Seal Kit","طقم إصلاح بستم بوم","XCMG LW500FN / XE215C","Hydraulics"],
+["16Y-18-00014","154-27-12272","Final Drive Floating Seal Group","طقم صوفة حديد درايف","Shantui SD16 / Komatsu D65","Undercarriage"],
+["16Y-40-09000","203-30-00220","Heavy-Duty Track Roller","رولمان جنزير سفلي","Shantui SD16 / SANY SY215C","Undercarriage"],
+["0281002937","612630060138","Coolant Temperature Sensor","حساس حرارة ماء","Weichai WP10/WP12 / SHACMAN","Electrical"],
+["803502452","24V Solenoid","Hydraulic Cut-Off Solenoid Valve","بلف كهرباء أمان هيدروليك","XCMG / SANY / LiuGong","Electrical"]
+];
+var CATEGORIES=["Filters","Cooling System","Engine","Transmission","Hydraulics","Axle & Drivetrain","Brakes","Electrical","Undercarriage"];
+var KNOWN_BRANDS=["Weichai","SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu"];
+function seedParts(){return SEED.map(function(r,i){return{id:normId(r[0]),oem:r[0],cross:r[1],nameEn:r[2],nameAr:r[3],brandModel:r[4],category:r[5],smacc:"SMACC-"+(1001+i),shelf:"A-"+String(i+1).padStart(2,"0"),notes:""};});}
+function normId(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
+function normSearch(s){return String(s||"").toLowerCase().replace(/[\s\-_\/,]+/g,"");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ============ Storage: IndexedDB with localStorage fallback ============ */
+var DB_NAME="china-heavy-epc", parts=[], lang="ar", editingId=null;
+var idb=null;
+function openDB(){return new Promise(function(res){
+  if(!window.indexedDB){res(null);return;}
+  var req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=function(){var db=req.result;
+    if(!db.objectStoreNames.contains("parts"))db.createObjectStore("parts",{keyPath:"id"});
+    if(!db.objectStoreNames.contains("meta"))db.createObjectStore("meta",{keyPath:"k"});};
+  req.onsuccess=function(){res(req.result);};
+  req.onerror=function(){res(null);};
+});}
+function idbTx(store,mode,fn){return new Promise(function(res,rej){
+  var tx=idb.transaction(store,mode),st=tx.objectStore(store),out;
+  var r=fn(st); if(r)r.onsuccess=function(){out=r.result;};
+  tx.oncomplete=function(){res(out);}; tx.onerror=function(){rej(tx.error);};
+});}
+async function loadAll(){
+  idb=await openDB();
+  if(idb){
+    var seeded=await idbTx("meta","readonly",function(st){return st.get("seeded");});
+    parts=await idbTx("parts","readonly",function(st){return st.getAll();})||[];
+    if(!seeded){parts=seedParts();await persistAll();
+      await idbTx("meta","readwrite",function(st){return st.put({k:"seeded",v:1});});}
+  }else{
+    try{parts=JSON.parse(localStorage.getItem(DB_NAME)||"null");}catch(e){parts=null;}
+    if(!parts){parts=seedParts();persistAll();}
+  }
+}
+async function persistAll(){
+  if(idb){await idbTx("parts","readwrite",function(st){st.clear();parts.forEach(function(p){st.put(p);});});}
+  else{try{localStorage.setItem(DB_NAME,JSON.stringify(parts));}catch(e){}}
+}
+async function persistOne(p){
+  if(idb){await idbTx("parts","readwrite",function(st){return st.put(p);});}
+  else persistAll();
+}
+async function removeOne(id){
+  if(idb){await idbTx("parts","readwrite",function(st){return st.delete(id);});}
+  else persistAll();
+}
+
+/* ============ i18n ============ */
+var T={
+ar:{title:"كتالوج قطع المعدات والشاحنات الصينية",subtitle:"China Heavy Equipment & Truck EPC — يتطلب اتصالًا بالإنترنت / Internet required",add:"+ إضافة قطعة",lang:"English / LTR",
+stTotal:"إجمالي القطع",stShown:"المعروضة الآن",stBrands:"علامة / مصنع",stCats:"نظام / فئة",searchH:"البحث الفوري والفلاتر",
+searchL:"بحث برقم القطعة، البديل، الاسم، SMACC، الرف…",brandL:"العلامة Brand",modelL:"الموديل Model",catL:"النظام System",
+vinH:"مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)",vinBtn:"فك الرقم",dataH:"إدارة بيانات المحل",
+impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (30)",relock:"قفل التطبيق (إعادة التفعيل)",
+footer:"بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.",
+all:"الكل",empty:"لا توجد قطع مطابقة — جرّب كلمة بحث أخرى أو امسح الفلاتر.",edit:"تعديل",notes:"ملاحظات",
+heads:["رقم القطعة OEM","البدائل Cross-Ref","الاسم","العلامة / الموديل","النظام","SMACC","الرف",""],
+count:function(a,b){return "عرض "+a+" من "+b+" قطعة";},jump:"عرض قطعها المطابقة",unknown:"بادئة غير معروفة — جرّب LZG أو LZZ أو موديلًا مثل LW500FN / SY215C.",
+saved:"تم الحفظ",deleted:"تم الحذف",imported:function(a,u){return "الاستيراد: "+a+" جديدة، "+u+" محدّثة";},
+restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (30 قطعة). متأكد؟",
+confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
+cancel:"إلغاء",save:"حفظ",del:"حذف",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة."},
+en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
+stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
+searchL:"Search OEM, cross-ref, name, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
+vinH:"VIN / Serial Decoder",vinBtn:"Decode",dataH:"Shop Data Management",
+impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (30)",relock:"Lock App (Re-activate)",
+footer:"Your data is stored locally in this browser (IndexedDB) — take a JSON backup regularly and keep it off-device.",
+all:"All",empty:"No matching parts — try another search or clear filters.",edit:"Edit",notes:"Notes",
+heads:["OEM Part No.","Cross-Reference","Name","Brand / Model","System","SMACC","Shelf",""],
+count:function(a,b){return "Showing "+a+" of "+b+" parts";},jump:"Show matching parts",unknown:"Unknown prefix — try LZG, LZZ, or a model like LW500FN / SY215C.",
+saved:"Saved",deleted:"Deleted",imported:function(a,u){return "Import: "+a+" added, "+u+" updated";},
+restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 30-part seed. Sure?",
+confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
+cancel:"Cancel",save:"Save",del:"Delete",badFile:"Invalid file — check format and columns."}
+};
+function t(){return T[lang];}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=(lang==="ar"?"rtl":"ltr");
+  var d=t();
+  document.getElementById("t-title").textContent=d.title;
+  document.getElementById("t-subtitle").textContent=d.subtitle;
+  document.getElementById("addBtn").textContent=d.add;
+  document.getElementById("langBtn").textContent=d.lang;
+  ["stTotal","stShown","stBrands","stCats"].forEach(function(k){document.getElementById("t-"+k).textContent=d[k];});
+  document.getElementById("t-searchH").textContent=d.searchH;
+  document.getElementById("t-searchL").textContent=d.searchL;
+  document.getElementById("t-brandL").textContent=d.brandL;
+  document.getElementById("t-modelL").textContent=d.modelL;
+  document.getElementById("t-catL").textContent=d.catL;
+  document.getElementById("t-vinH").textContent=d.vinH;
+  document.getElementById("vinBtn").textContent=d.vinBtn;
+  document.getElementById("t-dataH").textContent=d.dataH;
+  document.getElementById("importCsvBtn").textContent=d.impCsv;
+  document.getElementById("exportCsvBtn").textContent=d.expCsv;
+  document.getElementById("backupBtn").textContent=d.backup;
+  document.getElementById("restoreBtn").textContent=d.restore;
+  document.getElementById("resetBtn").textContent=d.reset;
+  document.getElementById("relockBtn").textContent=d.relock;
+  document.getElementById("t-footer").textContent=d.footer;
+  document.getElementById("t-notesL").textContent=d.notes;
+  document.getElementById("cancelBtn").textContent=d.cancel;
+  document.getElementById("saveBtn").textContent=d.save;
+  document.getElementById("deleteBtn").textContent=d.del;
+  document.getElementById("theadRow").innerHTML=d.heads.map(function(h){return "<th>"+esc(h)+"</th>";}).join("");
+  buildFilters();render();
+}
+
+/* ============ Filters & rendering ============ */
+function brandsOf(p){var s=" "+p.brandModel+" ";return KNOWN_BRANDS.filter(function(b){return s.toLowerCase().indexOf(b.toLowerCase())>=0;});}
+function modelsOf(p){var m=String(p.brandModel).toUpperCase().match(/\b[A-Z]{1,4}\d{2,4}[A-Z]{0,3}\b/g)||[];
+  return m.filter(function(x,i){return m.indexOf(x)===i&&!/^\d+$/.test(x);});}
+function fillSelect(id,vals,keep){
+  var el=document.getElementById(id),cur=keep?el.value:"";
+  el.innerHTML='<option value="">'+esc(t().all)+"</option>"+vals.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+"</option>";}).join("");
+  if(cur&&vals.indexOf(cur)>=0)el.value=cur;
+}
+function buildFilters(){
+  var brand=document.getElementById("fBrand").value;
+  var allBrands=[];parts.forEach(function(p){brandsOf(p).forEach(function(b){if(allBrands.indexOf(b)<0)allBrands.push(b);});});
+  allBrands.sort();fillSelect("fBrand",allBrands,true);
+  var pool=brand?parts.filter(function(p){return brandsOf(p).indexOf(brand)>=0;}):parts;
+  var models=[];pool.forEach(function(p){modelsOf(p).forEach(function(m){if(models.indexOf(m)<0)models.push(m);});});
+  models.sort();fillSelect("fModel",models,true);
+  var cats=CATEGORIES.slice();
+  parts.forEach(function(p){if(p.category&&cats.indexOf(p.category)<0)cats.push(p.category);});
+  fillSelect("fCat",cats,true);
+  document.getElementById("formCat").innerHTML=cats.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+"</option>";}).join("");
+  document.getElementById("stBrands").textContent=allBrands.length;
+  document.getElementById("stCats").textContent=cats.length;
+}
+function filtered(){
+  var q=normSearch(document.getElementById("q").value);
+  var brand=document.getElementById("fBrand").value;
+  var model=document.getElementById("fModel").value;
+  var cat=document.getElementById("fCat").value;
+  return parts.filter(function(p){
+    if(brand&&brandsOf(p).indexOf(brand)<0)return false;
+    if(model&&modelsOf(p).indexOf(model)<0)return false;
+    if(cat&&p.category!==cat)return false;
+    if(q){var hay=normSearch([p.oem,p.cross,p.nameEn,p.nameAr,p.brandModel,p.smacc,p.shelf,p.category].join(" "));
+      if(hay.indexOf(q)<0)return false;}
+    return true;
+  }).sort(function(a,b){return a.oem.localeCompare(b.oem);});
+}
+function render(){
+  var rows=filtered(),d=t();
+  document.getElementById("stTotal").textContent=parts.length;
+  document.getElementById("stShown").textContent=rows.length;
+  document.getElementById("countLine").textContent=d.count(rows.length,parts.length);
+  document.getElementById("empty").style.display=rows.length?"none":"block";
+  document.getElementById("empty").textContent=d.empty;
+  document.getElementById("tbody").innerHTML=rows.map(function(p){
+    var name=lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr);
+    var name2=lang==="ar"?p.nameEn:p.nameAr;
+    return "<tr><td><div class='oem'>"+esc(p.oem)+"</div></td>"+
+    "<td class='cross'>"+esc(p.cross)+"</td>"+
+    "<td><b>"+esc(name)+"</b>"+(name2?"<div class='cross'>"+esc(name2)+"</div>":"")+"</td>"+
+    "<td>"+esc(p.brandModel)+"</td>"+
+    "<td><span class='chip'>"+esc(p.category)+"</span></td>"+
+    "<td class='smacc'>"+esc(p.smacc)+"</td>"+
+    "<td class='shelf'>"+esc(p.shelf)+"</td>"+
+    "<td><button type='button' data-edit='"+esc(p.id)+"'>"+esc(d.edit)+"</button></td></tr>";
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"),function(b){
+    b.addEventListener("click",function(){openModal(b.getAttribute("data-edit"));});
+  });
+}
+function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.style.display="block";
+  clearTimeout(el._h);el._h=setTimeout(function(){el.style.display="none";},3200);}
+
+/* ============ VIN / Serial decoder ============ */
+var VIN_RULES=[
+{pre:"LZG",brand:"SHACMAN",ar:"شاحنة شاكمان (Shaanxi Automobile) — غالبًا F3000/X3000 بمحرك Weichai WP10/WP12 وجير Fast Gear ودفرنس Hande.",en:"SHACMAN truck (Shaanxi Automobile) — typically F3000/X3000, Weichai WP10/WP12, Fast Gear, Hande axles.",jump:"SHACMAN"},
+{pre:"LZZ",brand:"SINOTRUK HOWO",ar:"شاحنة سينوتراك هاوو — غالبًا A7/T7H بمحرك Sinotruk/Weichai.",en:"SINOTRUK HOWO truck — typically A7/T7H.",jump:"HOWO"},
+{pre:"LW",brand:"XCMG",ar:"شيول XCMG (Wheel Loader) — مثل LW300FN / LW500FN، هيدروليك وفلاتر وتبريد.",en:"XCMG wheel loader — e.g. LW300FN / LW500FN.",jump:"LW"},
+{pre:"XE",brand:"XCMG",ar:"حفار XCMG — مثل XE215C، طرمبة Kawasaki K3V وأطقم إصلاح بساتم.",en:"XCMG excavator — e.g. XE215C, Kawasaki K3V pump.",jump:"XE215C"},
+{pre:"SY",brand:"SANY",ar:"حفار ساني — مثل SY215C / SY365H، فلاتر بايلوت وطرمبات هيدروليك.",en:"SANY excavator — e.g. SY215C / SY365H.",jump:"SY"},
+{pre:"LG",brand:"SDLG",ar:"شيول SDLG — مثل LG936L / LG956L، فلاتر جير وهيدروليك ومحرك Weichai.",en:"SDLG wheel loader — e.g. LG936L / LG956L.",jump:"LG"},
+{pre:"CLG",brand:"LiuGong",ar:"معدة ليوقونق — مثل CLG856H شيول.",en:"LiuGong machine — e.g. CLG856H loader.",jump:"LiuGong"},
+{pre:"SD",brand:"Shantui",ar:"بلدوزر شانتوي — مثل SD16 / SD22، جنزير ورولمان وصوف حديد.",en:"Shantui bulldozer — e.g. SD16 / SD22, undercarriage.",jump:"SD16"}
+];
+function decodeVin(){
+  var v=document.getElementById("vin").value.trim().toUpperCase().replace(/[\s-]/g,"");
+  var box=document.getElementById("vinResult");box.style.display="block";
+  if(!v){box.innerHTML=esc(t().unknown);return;}
+  var rule=null;
+  for(var i=0;i<VIN_RULES.length;i++){if(v.indexOf(VIN_RULES[i].pre)===0){rule=VIN_RULES[i];break;}}
+  if(!rule){ /* maybe a model code anywhere */
+    for(var j=0;j<VIN_RULES.length;j++){if(v.indexOf(VIN_RULES[j].pre)>=0){rule=VIN_RULES[j];break;}}
+  }
+  if(!rule){box.innerHTML=esc(t().unknown);return;}
+  var desc=lang==="ar"?rule.ar:rule.en;
+  box.innerHTML="<b>"+esc(rule.brand)+"</b> — "+esc(desc)+
+    ' <button type="button" class="primary" id="vinJump">'+esc(t().jump)+"</button>";
+  document.getElementById("vinJump").addEventListener("click",function(){
+    document.getElementById("fBrand").value="";document.getElementById("fModel").value="";
+    document.getElementById("fCat").value="";
+    document.getElementById("q").value=rule.jump;buildFilters();render();
+    document.getElementById("q").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+}
+
+/* ============ CSV / JSON ============ */
+function parseCSV(text){
+  text=text.replace(/^\uFEFF/,"");
+  var rows=[],row=[],cur="",inQ=false;
+  for(var i=0;i<text.length;i++){var c=text[i];
+    if(inQ){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else inQ=false;}else cur+=c;}
+    else if(c==='"')inQ=true;
+    else if(c===","){row.push(cur);cur="";}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.join("").trim()!=="")rows.push(row);row=[];}
+    else cur+=c;
+  }
+  row.push(cur);if(row.join("").trim()!=="")rows.push(row);
+  return rows;
+}
+var HEADER_MAP=[
+["oem",["oem","part number","part no","item code","رقم القطعة","رقم الصنف","كود الصنف","الرقم"]],
+["cross",["cross","cross-reference","cross reference","equivalent","alternative","البديل","البدائل","رقم بديل"]],
+["nameEn",["english name","name en","description","item name","الاسم بالإنجليزي","اسم الصنف"]],
+["nameAr",["arabic name","name ar","الاسم بالعربي","الاسم","الوصف"]],
+["brandModel",["brand","model","brand/model","brand / model","application","العلامة","الموديل","الماركة","التطبيق"]],
+["category",["category","system","system category","الفئة","النظام","التصنيف"]],
+["smacc",["smacc","smacc code","كود سماك","سماك"]],
+["shelf",["shelf","shelf location","location","الرف","الموقع","مكان التخزين"]],
+["notes",["notes","note","ملاحظات"]]
+];
+function mapHeaders(headers){
+  var map={};
+  headers.forEach(function(h,idx){
+    var hl=String(h).trim().toLowerCase();
+    HEADER_MAP.forEach(function(pair){
+      if(map[pair[0]]!==undefined)return;
+      pair[1].forEach(function(alias){if(hl===alias||hl.indexOf(alias)>=0)map[pair[0]]=idx;});
+    });
+  });
+  return map;
+}
+function upsertPart(p){
+  p.id=normId(p.oem);if(!p.id)return "skip";
+  var i=parts.findIndex(function(x){return x.id===p.id;});
+  if(i>=0){var old=parts[i];
+    ["cross","nameEn","nameAr","brandModel","category","smacc","shelf","notes"].forEach(function(k){if(!p[k])p[k]=old[k]||"";});
+    parts[i]=p;return "updated";}
+  parts.push(p);return "added";
+}
+async function importCSVText(text){
+  var rows=parseCSV(text);
+  if(rows.length<2)throw new Error("empty");
+  var map=mapHeaders(rows[0]);
+  if(map.oem===undefined)throw new Error("no-oem-column");
+  var added=0,updated=0;
+  for(var r=1;r<rows.length;r++){
+    var row=rows[r],get=function(k){return map[k]!==undefined?String(row[map[k]]||"").trim():"";};
+    if(!get("oem"))continue;
+    var res=upsertPart({oem:get("oem"),cross:get("cross"),nameEn:get("nameEn"),nameAr:get("nameAr"),
+      brandModel:get("brandModel"),category:get("category")||"Filters",smacc:get("smacc"),shelf:get("shelf"),notes:get("notes")});
+    if(res==="added")added++;else if(res==="updated")updated++;
+  }
+  await persistAll();buildFilters();render();
+  return{added:added,updated:updated};
+}
+function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function toCSV(list){
+  var head=["OEM Part Number","Cross-Reference","English Name","Arabic Name","Brand/Model","System Category","SMACC Code","Shelf Location","Notes"];
+  var lines=[head.join(",")];
+  list.forEach(function(p){lines.push([p.oem,p.cross,p.nameEn,p.nameAr,p.brandModel,p.category,p.smacc,p.shelf,p.notes].map(csvCell).join(","));});
+  return "\uFEFF"+lines.join("\r\n");
+}
+function download(name,content,type){
+  var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function stamp(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+
+/* ============ Modal add/edit/delete ============ */
+function openModal(id){
+  editingId=id||null;
+  var form=document.getElementById("partForm");form.reset();
+  document.getElementById("modalTitle").textContent=id?t().editT:t().addT;
+  document.getElementById("deleteBtn").style.display=id?"inline-block":"none";
+  if(id){var p=parts.find(function(x){return x.id===id;});
+    if(p){["oem","cross","nameEn","nameAr","brandModel","category","smacc","shelf","notes"].forEach(function(k){
+      if(form.elements[k])form.elements[k].value=p[k]||"";});}}
+  document.getElementById("modalBg").style.display="flex";
+  form.elements.oem.focus();
+}
+function closeModal(){document.getElementById("modalBg").style.display="none";editingId=null;}
+
+/* ============ Online-only + Shop activation gate ============ */
+/* Activation code is verified by hash only — the code itself never appears in source. */
+var ACTIVATION_SHA256="c6ca69789a407d1bc96661fb9af6ceeb7ca28a479138e7319d6028a22139d695";
+var ACTIVATION_FNV="0d453e16"; /* fallback when crypto.subtle is unavailable */
+var ACTIVATION_KEY="china-heavy-epc-activated";
+function normalizeCode(c){return String(c||"").trim().toUpperCase().replace(/\s+/g,"");}
+function fnv1a(str){var h=0x811c9dc5;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+  return ("0000000"+h.toString(16)).slice(-8);}
+async function sha256Hex(str){
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+    try{var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(str));
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2);}).join("");
+    }catch(e){return null;}
+  }
+  return null;
+}
+async function verifyCode(code){
+  var c=normalizeCode(code);if(!c)return false;
+  var hex=await sha256Hex(c);
+  if(hex)return hex===ACTIVATION_SHA256;
+  return fnv1a(c)===ACTIVATION_FNV;
+}
+function isActivated(){try{return localStorage.getItem(ACTIVATION_KEY)==="1";}catch(e){return false;}}
+function showGate(show){document.getElementById("gateScreen").classList.toggle("show",!!show);
+  if(show)setTimeout(function(){document.getElementById("gateInput").focus();},50);}
+async function tryActivate(){
+  var input=document.getElementById("gateInput"),err=document.getElementById("gateError");
+  if(await verifyCode(input.value)){
+    try{localStorage.setItem(ACTIVATION_KEY,"1");}catch(e){}
+    err.textContent="";input.value="";showGate(false);toast(lang==="ar"?"تم تفعيل المحل ✓":"Shop activated ✓");
+    return true;
+  }
+  err.textContent=lang==="ar"?"كود التفعيل غير صحيح — تحقق وحاول مرة أخرى.":"Invalid activation code — check and try again.";
+  input.select();return false;
+}
+function updateOnline(){
+  var offline=(navigator.onLine===false);
+  document.getElementById("offlineScreen").classList.toggle("show",offline);
+  return !offline;
+}
+window.addEventListener("offline",updateOnline);
+window.addEventListener("online",updateOnline);
+document.getElementById("gateBtn").addEventListener("click",tryActivate);
+document.getElementById("gateInput").addEventListener("keydown",function(e){if(e.key==="Enter")tryActivate();});
+document.getElementById("relockBtn").addEventListener("click",function(){
+  try{localStorage.removeItem(ACTIVATION_KEY);}catch(e){}
+  showGate(true);
+});
+
+/* ============ Wire up ============ */
+document.getElementById("q").addEventListener("input",render);
+document.getElementById("fBrand").addEventListener("change",function(){buildFilters();render();});
+document.getElementById("fModel").addEventListener("change",render);
+document.getElementById("fCat").addEventListener("change",render);
+document.getElementById("langBtn").addEventListener("click",function(){lang=(lang==="ar"?"en":"ar");applyLang();});
+document.getElementById("addBtn").addEventListener("click",function(){openModal(null);});
+document.getElementById("cancelBtn").addEventListener("click",closeModal);
+document.getElementById("modalBg").addEventListener("click",function(e){if(e.target===this)closeModal();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+document.getElementById("vinBtn").addEventListener("click",decodeVin);
+document.getElementById("vin").addEventListener("keydown",function(e){if(e.key==="Enter")decodeVin();});
+document.getElementById("partForm").addEventListener("submit",async function(e){
+  e.preventDefault();var f=e.target;
+  var p={oem:f.elements.oem.value.trim(),cross:f.elements.cross.value.trim(),nameEn:f.elements.nameEn.value.trim(),
+    nameAr:f.elements.nameAr.value.trim(),brandModel:f.elements.brandModel.value.trim(),category:f.elements.category.value,
+    smacc:f.elements.smacc.value.trim(),shelf:f.elements.shelf.value.trim(),notes:f.elements.notes.value.trim()};
+  if(!p.oem)return;
+  var newId=normId(p.oem);
+  if(editingId&&editingId!==newId){parts=parts.filter(function(x){return x.id!==editingId;});await removeOne(editingId);}
+  else if(!editingId&&parts.some(function(x){return x.id===newId;}))toast(t().dup);
+  upsertPart(p);await persistOne(parts.find(function(x){return x.id===newId;}));
+  closeModal();buildFilters();render();toast(t().saved);
+});
+document.getElementById("deleteBtn").addEventListener("click",async function(){
+  if(!editingId||!confirm(t().confirmDel))return;
+  parts=parts.filter(function(x){return x.id!==editingId;});
+  await removeOne(editingId);closeModal();buildFilters();render();toast(t().deleted);
+});
+document.getElementById("exportCsvBtn").addEventListener("click",function(){download("china-heavy-epc-"+stamp()+".csv",toCSV(parts),"text/csv;charset=utf-8");});
+document.getElementById("backupBtn").addEventListener("click",function(){
+  download("china-heavy-epc-backup-"+stamp()+".json",JSON.stringify({app:"china-heavy-epc",version:1,exportedAt:new Date().toISOString(),parts:parts},null,2),"application/json");});
+document.getElementById("importCsvBtn").addEventListener("click",function(){document.getElementById("csvFile").click();});
+document.getElementById("restoreBtn").addEventListener("click",function(){document.getElementById("jsonFile").click();});
+document.getElementById("csvFile").addEventListener("change",function(){
+  var file=this.files[0];this.value="";if(!file)return;
+  file.text().then(function(text){return importCSVText(text);})
+    .then(function(r){toast(t().imported(r.added,r.updated));})
+    .catch(function(){toast(t().badFile);});
+});
+document.getElementById("jsonFile").addEventListener("change",function(){
+  var file=this.files[0];this.value="";if(!file)return;
+  file.text().then(async function(text){
+    var data=JSON.parse(text);var list=Array.isArray(data)?data:data.parts;
+    if(!Array.isArray(list)||!list.length)throw new Error("bad");
+    parts=list.filter(function(p){return p&&p.oem;}).map(function(p){
+      return{id:normId(p.oem),oem:String(p.oem),cross:p.cross||"",nameEn:p.nameEn||"",nameAr:p.nameAr||"",
+        brandModel:p.brandModel||"",category:p.category||"Filters",smacc:p.smacc||"",shelf:p.shelf||"",notes:p.notes||""};});
+    await persistAll();buildFilters();render();toast(t().restored(parts.length));
+  }).catch(function(){toast(t().badFile);});
+});
+document.getElementById("resetBtn").addEventListener("click",async function(){
+  if(!confirm(t().confirmReset))return;
+  parts=seedParts();await persistAll();buildFilters();render();toast(t().restored(parts.length));
+});
+
+/* Exposed for automated verification */
+window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV:toCSV,
+  decode:function(v){document.getElementById("vin").value=v;decodeVin();
+    return document.getElementById("vinResult").textContent;},
+  search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
+  isActivated:isActivated,verifyCode:verifyCode,updateOnline:updateOnline,
+  tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
+
+updateOnline();showGate(!isActivated());
+loadAll().then(function(){applyLang();}).catch(function(){parts=seedParts();applyLang();});
+</script>
+</body>
+</html>
