@@ -66,6 +66,10 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 .gatebox button{width:100%;padding:13px;font-size:16px}
 #gateError{color:var(--bad);font-weight:700;min-height:22px;margin-bottom:10px;font-size:14px}
 #offlineScreen{z-index:200}
+#demoBanner{display:none;background:linear-gradient(90deg,#f5a623,#ffb93e);color:#14171c;font-weight:800;text-align:center;padding:11px 16px;font-size:15px}
+#demoBanner.show{display:block}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:disabled:hover{border-color:var(--line)}
 .officon{font-size:52px;margin-bottom:14px}
 @media(max-width:900px){.searchrow{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}h1{font-size:18px}}
 @media(max-width:560px){.searchrow{grid-template-columns:1fr}.vinrow{grid-template-columns:1fr}main{padding:12px}}
@@ -90,6 +94,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
     <button id="gateBtn" class="primary" type="button">تفعيل / Activate</button>
   </div>
 </div>
+<div id="demoBanner" role="status">وضع تجريبي — للمعاينة فقط (يُقفل عند التحديث، واستيراد/تصدير CSV معطّل) / Demo Mode — Preview Only (locks on refresh, CSV import/export disabled)</div>
 <header>
   <div class="logo">
     <div class="mark">EPC</div>
@@ -139,7 +144,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
       <button id="exportCsvBtn" type="button">تصدير CSV</button>
       <button id="backupBtn" type="button">نسخة احتياطية JSON</button>
       <button id="restoreBtn" type="button">استعادة JSON</button>
-      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (51)</button>
+      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (56)</button>
       <button id="relockBtn" type="button">قفل التطبيق (إعادة التفعيل)</button>
       <input id="csvFile" type="file" accept=".csv,.txt" hidden>
       <input id="jsonFile" type="file" accept=".json" hidden>
@@ -183,7 +188,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 
 <script>
 "use strict";
-/* ============ Seed data: 51 GCC / Saudi-spec high-turnover parts ============ */
+/* ============ Seed data: 56 GCC / Saudi-spec high-turnover parts ============ */
 var SEED=[
 ["612600081335","FS19765, PL420","Fuel Water Separator Filter","فلتر ديزل فاصل ماء","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN F3000/X3000 / SDLG","Filters"],
 ["612600070324","LF9009, 1000428205","Engine Oil Filter","فلتر زيت مكينة","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN / XCMG LW500FN","Filters"],
@@ -235,15 +240,21 @@ var SEED=[
 ["1R-0751","P551315, FF5320","CAT China Secondary Fuel Filter","فلتر ديزل ناعم كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 950GC / C7.1","Filters"],
 ["1R-1808","P551808, LF9009","CAT China Engine Oil Filter","فلتر زيت مكينة كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 950GC / 320D2 / 140K","Filters"],
 ["326-1643","3261643","CAT China Fuel Water Separator","فلتر فصل ماء ديزل كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 950GC / C6.6 / C7.1","Filters"],
-["259-0815","2590815","CAT China Hydraulic Pilot Gear Pump","طرمبة هيدروليك بايلوت كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 323D2","Hydraulics"]
+["259-0815","2590815","CAT China Hydraulic Pilot Gear Pump","طرمبة هيدروليك بايلوت كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 323D2","Hydraulics"],
+["B3000-1012240A","JX0818, LF3345","Yuchai Spin-On Engine Oil Filter","فلتر زيت مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125","Filters"],
+["J3100-1105020","CX0710B4, FF5052","Yuchai Primary Fuel Filter","فلتر ديزل يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125","Filters"],
+["B3000-1307010A","B30001307010A","Yuchai Water Pump Assembly","طرمبة ماء مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6J125 / YC6M","Cooling System"],
+["A3000-1003001","A30001003001","Yuchai Cylinder Head Gasket","وجه رأس سلندر يوتشاي","Yuchai Engine (يوتشاي) YC6M / YC6MK","Engine"],
+["6105Q-3708010A","24V Starter","Yuchai 24V Starter Motor","سلف مكينة يوتشاي","Yuchai Engine (يوتشاي) YC4D / YC6B125","Electrical"]
 ];
 var CATEGORIES=["Filters","Cooling System","Engine","Transmission","Hydraulics","Axle & Drivetrain","Brakes","Electrical","Undercarriage"];
 var WEICHAI_SERIES=["Weichai WD615 (Mechanical)","Weichai WP10 (Mechanical)","Weichai WP10 (Common Rail Electronic)","Weichai WP12 (430/460HP Electronic)","Weichai WP4 / WP6 (Deutz Series - Loaders)"];
-var KNOWN_BRANDS=WEICHAI_SERIES.concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Caterpillar China (كتربلر صيني)"]);
-/* SEM and Caterpillar China (كتربلر صيني) are two separate, independent brands — never merged.
+var KNOWN_BRANDS=WEICHAI_SERIES.concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Caterpillar China (كتربلر صيني)","Yuchai Engine (يوتشاي)"]);
+/* SEM, Caterpillar China (كتربلر صيني) and Yuchai Engine (يوتشاي) are separate, independent brands — never merged (Yuchai is NOT Weichai).
    Their model lists include models with no seed part yet, so the cascading Model filter shows them. */
 var BRAND_MODELS={"SEM":["655D","656D","636D","919","922","816D","822D"],
-"Caterpillar China (كتربلر صيني)":["950GC","320D2","323D2","140K","140GC"]};
+"Caterpillar China (كتربلر صيني)":["950GC","320D2","323D2","140K","140GC"],
+"Yuchai Engine (يوتشاي)":["YC6B125","YC6J125","YC6M","YC6MK","YC4D"]};
 function seedParts(){return SEED.map(function(r,i){return{id:normId(r[0]),oem:r[0],cross:r[1],nameEn:r[2],nameAr:r[3],brandModel:r[4],category:r[5],smacc:"SMACC-"+(1001+i),shelf:"A-"+String(i+1).padStart(2,"0"),notes:""};});}
 function normId(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
 function normSearch(s){return String(s||"").toLowerCase().replace(/[\s\-_\/,.]+/g,"");}
@@ -266,7 +277,7 @@ function idbTx(store,mode,fn){return new Promise(function(res,rej){
   var r=fn(st); if(r)r.onsuccess=function(){out=r.result;};
   tx.oncomplete=function(){res(out);}; tx.onerror=function(){rej(tx.error);};
 });}
-var SEED_VERSION=4; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51) */
+var SEED_VERSION=5; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56) */
 /* Pre-v3 generic Weichai brandModel values, by OEM. Migration rewrites brandModel ONLY
    when it still equals the old seed value — a shop-edited brandModel is never replaced,
    and no other field (SMACC/shelf/names/notes) is touched. */
@@ -287,7 +298,7 @@ function migrateSeed(prevVer){
   var changed=0,seed=seedParts(),seedById={};
   seed.forEach(function(p){seedById[p.id]=p;});
   /* add only parts introduced after the shop's seed version — never resurrect deleted seed parts */
-  var from=(prevVer<2)?30:(prevVer<3)?40:(prevVer<4)?42:51,have={};
+  var from=(prevVer<2)?30:(prevVer<3)?40:(prevVer<4)?42:(prevVer<5)?51:56,have={};
   parts.forEach(function(p){have[p.id||normId(p.oem)]=1;});
   var missing=seed.slice(from).filter(function(p){return !have[p.id];});
   if(missing.length){parts=parts.concat(missing);changed+=missing.length;}
@@ -337,26 +348,26 @@ ar:{title:"كتالوج قطع المعدات والشاحنات الصينية"
 stTotal:"إجمالي القطع",stShown:"المعروضة الآن",stBrands:"علامة / مصنع",stCats:"نظام / فئة",searchH:"البحث الفوري والفلاتر",
 searchL:"بحث برقم القطعة، البديل، الاسم، SMACC، الرف…",brandL:"العلامة Brand",modelL:"الموديل Model",catL:"النظام System",
 vinH:"مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)",vinBtn:"فك الرقم",dataH:"إدارة بيانات المحل",
-impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (51)",relock:"قفل التطبيق (إعادة التفعيل)",
+impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (56)",relock:"قفل التطبيق (إعادة التفعيل)",
 footer:"بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.",
 all:"الكل",empty:"لا توجد قطع مطابقة — جرّب كلمة بحث أخرى أو امسح الفلاتر.",edit:"تعديل",notes:"ملاحظات",
 heads:["رقم القطعة OEM","البدائل Cross-Ref","الاسم","العلامة / الموديل","النظام","SMACC","الرف",""],
 count:function(a,b){return "عرض "+a+" من "+b+" قطعة";},jump:"عرض قطعها المطابقة",unknown:"بادئة غير معروفة — جرّب LZG أو LZZ أو موديلًا مثل LW500FN / SY215C.",
 saved:"تم الحفظ",deleted:"تم الحذف",imported:function(a,u){return "الاستيراد: "+a+" جديدة، "+u+" محدّثة";},
-restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (51 قطعة). متأكد؟",
+restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (56 قطعة). متأكد؟",
 confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
 cancel:"إلغاء",save:"حفظ",del:"حذف",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة."},
 en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
 vinH:"VIN / Serial Decoder",vinBtn:"Decode",dataH:"Shop Data Management",
-impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (51)",relock:"Lock App (Re-activate)",
+impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (56)",relock:"Lock App (Re-activate)",
 footer:"Your data is stored locally in this browser (IndexedDB) — take a JSON backup regularly and keep it off-device.",
 all:"All",empty:"No matching parts — try another search or clear filters.",edit:"Edit",notes:"Notes",
 heads:["OEM Part No.","Cross-Reference","Name","Brand / Model","System","SMACC","Shelf",""],
 count:function(a,b){return "Showing "+a+" of "+b+" parts";},jump:"Show matching parts",unknown:"Unknown prefix — try LZG, LZZ, or a model like LW500FN / SY215C.",
 saved:"Saved",deleted:"Deleted",imported:function(a,u){return "Import: "+a+" added, "+u+" updated";},
-restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 51-part seed. Sure?",
+restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 56-part seed. Sure?",
 confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
 cancel:"Cancel",save:"Save",del:"Delete",badFile:"Invalid file — check format and columns."}
 };
@@ -641,6 +652,38 @@ document.getElementById("relockBtn").addEventListener("click",function(){
   showGate(true);
 });
 
+/* ============ One-time single-session Demo Mode (?demo=trial2026) ============ */
+/* First demo entry on a device: flag is burned in localStorage and the param is
+   stripped from the URL, so refresh/reopen returns to the activation gate and
+   any later ?demo=trial2026 on this device is refused. A permanently activated
+   device is unaffected. Permanent activation code/hash unchanged. */
+var DEMO_KEY="china-heavy-epc-demo-used",demoMode=false,demoExpired=false;
+function initDemo(){
+  var params;
+  try{params=new URLSearchParams(window.location.search);}catch(e){return;}
+  if(params.get("demo")!=="trial2026")return;
+  params.delete("demo");
+  try{var qs=params.toString();
+    window.history.replaceState(null,"",window.location.pathname+(qs?"?"+qs:"")+window.location.hash);}catch(e){}
+  if(isActivated())return;
+  var used=false;try{used=localStorage.getItem(DEMO_KEY)==="1";}catch(e){}
+  if(used){demoExpired=true;return;}
+  try{localStorage.setItem(DEMO_KEY,"1");}catch(e){}
+  demoMode=true;
+}
+function applyDemoUI(){
+  if(demoMode){
+    document.getElementById("demoBanner").classList.add("show");
+    ["importCsvBtn","exportCsvBtn"].forEach(function(id){
+      var b=document.getElementById(id);b.disabled=true;
+      b.title="معطّل في الوضع التجريبي / Disabled in demo mode";});
+  }
+  if(demoExpired&&!isActivated()){
+    document.getElementById("gateError").textContent=
+      "انتهت التجربة على هذا الجهاز — أدخل كود تفعيل المحل للمتابعة. / Demo already used on this device — enter the shop activation code to continue.";
+  }
+}
+
 /* ============ Wire up ============ */
 document.getElementById("q").addEventListener("input",render);
 document.getElementById("fBrand").addEventListener("change",function(){buildFilters();render();});
@@ -670,10 +713,10 @@ document.getElementById("deleteBtn").addEventListener("click",async function(){
   parts=parts.filter(function(x){return x.id!==editingId;});
   await removeOne(editingId);closeModal();buildFilters();render();toast(t().deleted);
 });
-document.getElementById("exportCsvBtn").addEventListener("click",function(){download("china-heavy-epc-"+stamp()+".csv",toCSV(parts),"text/csv;charset=utf-8");});
+document.getElementById("exportCsvBtn").addEventListener("click",function(){if(demoMode){toast("معطّل في الوضع التجريبي / Disabled in demo mode");return;}download("china-heavy-epc-"+stamp()+".csv",toCSV(parts),"text/csv;charset=utf-8");});
 document.getElementById("backupBtn").addEventListener("click",function(){
   download("china-heavy-epc-backup-"+stamp()+".json",JSON.stringify({app:"china-heavy-epc",version:1,exportedAt:new Date().toISOString(),parts:parts},null,2),"application/json");});
-document.getElementById("importCsvBtn").addEventListener("click",function(){document.getElementById("csvFile").click();});
+document.getElementById("importCsvBtn").addEventListener("click",function(){if(demoMode){toast("معطّل في الوضع التجريبي / Disabled in demo mode");return;}document.getElementById("csvFile").click();});
 document.getElementById("restoreBtn").addEventListener("click",function(){document.getElementById("jsonFile").click();});
 document.getElementById("csvFile").addEventListener("change",function(){
   var file=this.files[0];this.value="";if(!file)return;
@@ -702,10 +745,10 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
-  isActivated:isActivated,verifyCode:verifyCode,updateOnline:updateOnline,
+  isActivated:isActivated,verifyCode:verifyCode,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
-updateOnline();showGate(!isActivated());
+initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode);
 loadAll().then(function(){applyLang();}).catch(function(){parts=seedParts();applyLang();});
 </script>
 </body>
