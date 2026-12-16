@@ -86,6 +86,13 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 #vinHint{display:none;margin-top:10px;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:8px;padding:10px 14px;font-weight:700;line-height:1.9}
 #vinHint b{color:var(--ok)}
 #vinHint .imgbtn{font-size:13px;padding:8px 12px;margin-inline-start:8px}
+.vin-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.vin-chip{background:#1b2838;color:var(--txt);border:1px solid #355070;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px}
+.vin-chip:hover{border-color:var(--acc);color:var(--acc2)}
+.vin-chip.active{background:var(--acc);color:#14171c;border-color:var(--acc)}
+.vin-chip.save{background:#143026;border-color:#266d53;color:#7ef2c2}
+.vin-chip.danger{background:#33191d;border-color:#7a2e35;color:#ff9aa4}
+.vin-saved-tag{display:inline-block;background:#143026;color:#7ef2c2;border:1px solid #266d53;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin-inline-start:6px}
 a.imgbtn,button.imgbtn{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--acc2);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--panel2);white-space:nowrap}
 a.imgbtn:hover,button.imgbtn:hover{border-color:var(--acc)}
 .empty .xrefbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
@@ -403,6 +410,34 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 
 /* ============ Storage: IndexedDB with localStorage fallback ============ */
 var DB_NAME="china-heavy-epc", parts=[], lang="ar", editingId=null;
+var DELETED_KEY="china-heavy-epc-deleted", VINS_KEY="china-heavy-epc-vins";
+var deletedIds={}, vinProfiles={};
+function cleanText(v,max){return String(v==null?"":v).replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max||120);}
+function isValidVin(v){v=String(v||"").trim().toUpperCase().replace(/[\s-]/g,"");return /^[A-HJ-NPR-Z0-9]{17}$/.test(v);}
+function sanitizeDeletedIds(raw){
+  var out={};if(!raw||typeof raw!=="object"||Array.isArray(raw))return out;
+  Object.keys(raw).forEach(function(k){var id=normId(k);if(id&&raw[k])out[id]=1;});return out;
+}
+function sanitizeVinProfiles(raw){
+  var out={};if(!raw||typeof raw!=="object"||Array.isArray(raw))return out;
+  Object.keys(raw).forEach(function(k){
+    var vin=String(k).trim().toUpperCase().replace(/[\s-]/g,""),v=raw[k];
+    if(!isValidVin(vin)||!v||typeof v!=="object"||Array.isArray(v))return;
+    out[vin]={brand:cleanText(v.brand,60),engine:cleanText(v.engine,80),
+      year:/^\d{4}$/.test(String(v.year||""))?String(v.year):"",note:cleanText(v.note,160),
+      savedAt:cleanText(v.savedAt,40)};
+  });return out;
+}
+function loadLocalMeta(){
+  try{deletedIds=sanitizeDeletedIds(JSON.parse(localStorage.getItem(DELETED_KEY)||"{}"));}catch(e){deletedIds={};}
+  try{vinProfiles=sanitizeVinProfiles(JSON.parse(localStorage.getItem(VINS_KEY)||"{}"));}catch(e){vinProfiles={};}
+}
+function saveDeletedIds(){try{localStorage.setItem(DELETED_KEY,JSON.stringify(deletedIds));return true;}catch(e){return false;}}
+function saveVinProfiles(){try{localStorage.setItem(VINS_KEY,JSON.stringify(vinProfiles));return true;}catch(e){return false;}}
+function saveLocalMeta(){var a=saveDeletedIds(),b=saveVinProfiles();return a&&b;}
+loadLocalMeta();
+function demoLocked(){return typeof demoMode!=="undefined"&&demoMode;}
+function demoBlock(){if(demoLocked()){toast("معطّل في الوضع التجريبي / Disabled in demo mode");return true;}return false;}
 var idb=null;
 function openDB(){return new Promise(function(res){
   if(!window.indexedDB){res(null);return;}
@@ -452,7 +487,7 @@ function migrateSeed(prevVer){
   /* add only parts introduced after the shop's seed version — never resurrect deleted seed parts */
   var from=(prevVer<2)?30:(prevVer<3)?40:(prevVer<4)?42:(prevVer<5)?51:(prevVer<6)?56:(prevVer<7)?66:74,have={};
   parts.forEach(function(p){have[p.id||normId(p.oem)]=1;});
-  var missing=seed.slice(from).filter(function(p){return !have[p.id];});
+  var missing=seed.slice(from).filter(function(p){return !have[p.id]&&!deletedIds[p.id];});
   if(missing.length){parts=parts.concat(missing);changed+=missing.length;}
   if(prevVer<6){ /* v6: append exact workshop engine filter, untouched seed rows only */
     parts.forEach(function(p){
@@ -481,6 +516,7 @@ function migrateSeed(prevVer){
   return changed;
 }
 async function loadAll(){
+  if(demoLocked()){parts=seedParts();return;} /* demo is isolated in-memory: never reads/writes shop data */
   idb=await openDB();
   if(idb){
     var seeded=await idbTx("meta","readonly",function(st){return st.get("seeded");});
@@ -499,16 +535,22 @@ async function loadAll(){
   }
 }
 async function persistAll(){
+  if(demoLocked())return false;
   if(idb){await idbTx("parts","readwrite",function(st){st.clear();parts.forEach(function(p){st.put(p);});});}
-  else{try{localStorage.setItem(DB_NAME,JSON.stringify(parts));}catch(e){}}
+  else{localStorage.setItem(DB_NAME,JSON.stringify(parts));}
+  return true;
 }
 async function persistOne(p){
+  if(demoLocked()||!p)return false;
   if(idb){await idbTx("parts","readwrite",function(st){return st.put(p);});}
-  else persistAll();
+  else await persistAll();
+  return true;
 }
-async function removeOne(id){
+async function removeOne(id,nextParts){
+  if(demoLocked())return false;
   if(idb){await idbTx("parts","readwrite",function(st){return st.delete(id);});}
-  else persistAll();
+  else{localStorage.setItem(DB_NAME,JSON.stringify(nextParts||parts.filter(function(x){return x.id!==id;})));}
+  return true;
 }
 
 /* ============ i18n ============ */
@@ -735,15 +777,27 @@ var ENGINE_PLATES=[
 {code:"SC11",filter:"Shangchai SC11"},
 {code:"6CT",filter:"Cummins 6CT / 6CT375"}];
 var autoSearch=null,autoSetBrand="";
+var VIN_YEAR_MAP={A:2010,B:2011,C:2012,D:2013,E:2014,F:2015,G:2016,H:2017,J:2018,K:2019,L:2020,M:2021,N:2022,P:2023,R:2024,S:2025,T:2026,V:2027,W:2028,X:2029,Y:2030,"1":2001,"2":2002,"3":2003,"4":2004,"5":2005,"6":2006,"7":2007,"8":2008,"9":2009};
+function vinYearInfo(compact){
+  if(!isValidVin(compact))return null;
+  var code=compact.charAt(9),year=VIN_YEAR_MAP[code];
+  if(!year)return{code:code,year:"",altYear:"",future:false,unknown:true};
+  return{code:code,year:String(year),altYear:String(year-30),future:year>new Date().getFullYear(),unknown:false};
+}
 function detectVinWmi(q){
   var compact=String(q||"").trim().toUpperCase().replace(/[\s-]/g,"");
-  if(!/^[A-Z0-9]+$/.test(compact))return null;
-  if(compact.length!==17&&compact.length>17)return null;
+  if(!/^[A-Z0-9]+$/.test(compact)||compact.length>17)return null;
+  if(compact.length===17&&!isValidVin(compact))
+    return{type:"vinInvalid",code:compact.slice(0,3),label:"",brand:"",raw:String(q).trim(),compact:compact,fullVin:true};
   for(var i=0;i<WMI_RULES.length;i++){
     var r=WMI_RULES[i];
-    if(compact.indexOf(r.wmi)===0&&(compact.length===17||compact.length>=r.wmi.length))
-      return{type:"vin",code:r.wmi,label:r.label,brand:r.brand,raw:String(q).trim(),fullVin:compact.length===17};
+    if(compact.indexOf(r.wmi)===0&&compact.length>=r.wmi.length)
+      return{type:"vin",code:r.wmi,label:r.label,brand:r.brand,raw:String(q).trim(),compact:compact,
+        fullVin:compact.length===17,yearInfo:compact.length===17?vinYearInfo(compact):null};
   }
+  if(compact.length===17)
+    return{type:"vinUnknown",code:compact.slice(0,3),label:"",brand:"",raw:String(q).trim(),compact:compact,
+      fullVin:true,yearInfo:vinYearInfo(compact)};
   return null;
 }
 function detectEnginePlate(q){
@@ -760,25 +814,39 @@ function detectAutoSearch(q){
   var raw=String(q||"").trim();
   if(!raw)return null;
   var compact=raw.toUpperCase().replace(/[\s-]/g,"");
-  if(/^[A-Z0-9]{17}$/.test(compact)){var v=detectVinWmi(raw);if(v)return v;}
+  if(/^[A-Z0-9]{17}$/.test(compact))return detectVinWmi(raw);
   var eng=detectEnginePlate(raw);
   if(eng)return eng;
   return detectVinWmi(raw);
+}
+function allBrandOptions(){
+  var out=[];parts.forEach(function(p){brandsOf(p).forEach(function(b){if(out.indexOf(b)<0)out.push(b);});});
+  return out.sort();
+}
+function clearIncompatibleModel(brand,cat){
+  var modelEl=document.getElementById("fModel"),model=modelEl.value;
+  if(!model)return false;
+  var ok=parts.some(function(p){
+    return(!brand||brandsOf(p).indexOf(brand)>=0)&&(!cat||p.category===cat)&&modelsOf(p).indexOf(model)>=0;});
+  if(!ok){modelEl.value="";return true;}
+  return false;
 }
 function applyAutoSearch(){
   var q=document.getElementById("q").value;
   var det=detectAutoSearch(q);
   var brandEl=document.getElementById("fBrand");
-  if(!det){
+  if(!det||det.type==="vinInvalid"||det.type==="vinUnknown"){
     if(autoSearch&&autoSetBrand&&brandEl.value===autoSetBrand){brandEl.value="";buildFilters();}
-    autoSearch=null;autoSetBrand="";
-    return null;
+    autoSetBrand="";autoSearch=det;
+    return det;
   }
   var key=det.type+":"+det.code+":"+det.raw.toUpperCase();
   if(!autoSearch||autoSearch._key!==key){
     var hasOption=Array.prototype.some.call(brandEl.options,function(o){return o.value===det.brand;});
     if(hasOption){brandEl.value=det.brand;autoSetBrand=det.brand;buildFilters();
-      if(brandEl.value!==det.brand)brandEl.value=det.brand;}
+      if(brandEl.value!==det.brand)brandEl.value=det.brand;
+      if(clearIncompatibleModel(det.brand,document.getElementById("fCat").value))
+        toast(lang==="ar"?"تم مسح فلتر الموديل لأنه لا يطابق هذه المعدة":"Model filter cleared because it does not match this machine");}
     else autoSetBrand="";
     det._key=key;autoSearch=det;
   }else autoSearch.raw=det.raw;
@@ -815,17 +883,125 @@ function copyVinInquiry(){
   }else fallback();
   return true;
 }
+function setVinQuickFilter(cat){
+  if(!autoSearch||autoSearch.type!=="vin"||!autoSearch.brand)return false;
+  var brandEl=document.getElementById("fBrand"),catEl=document.getElementById("fCat");
+  brandEl.value=autoSearch.brand;autoSetBrand=autoSearch.brand;buildFilters();
+  brandEl.value=autoSearch.brand;catEl.value=cat||"";
+  if(clearIncompatibleModel(autoSearch.brand,catEl.value))
+    toast(lang==="ar"?"تم مسح فلتر الموديل لأنه لا يطابق هذا النظام":"Model filter cleared because it does not match this system");
+  render();return true;
+}
+function saveVinProfile(vin,note,engine){
+  if(demoLocked()){toast("معطّل في الوضع التجريبي / Disabled in demo mode");return false;}
+  vin=String(vin||"").trim().toUpperCase().replace(/[\s-]/g,"");
+  if(!isValidVin(vin)){toast(lang==="ar"?"احفظ شاسيه كاملًا صالحًا من 17 خانة فقط":"Save a valid full 17-character VIN only");return false;}
+  var det=detectVinWmi(vin);
+  if(!det||det.type!=="vin"||!det.brand){toast(lang==="ar"?"مصنّع هذا الشاسيه غير معروف في القاعدة":"This VIN manufacturer is not known in the catalog");return false;}
+  engine=cleanText(engine,80);
+  if(engine&&allBrandOptions().indexOf(engine)<0){
+    toast(lang==="ar"?"المكينة المحفوظة ليست ضمن خيارات العلامة الموجودة — لم يُحفظ شيء":"Saved engine is not among existing brand options — nothing saved");return false;}
+  var prev=vinProfiles[vin];
+  vinProfiles[vin]={brand:det.brand,engine:engine,year:det.yearInfo?det.yearInfo.year:"",
+    note:cleanText(note,160),savedAt:new Date().toISOString()};
+  if(!saveVinProfiles()){
+    if(prev)vinProfiles[vin]=prev;else delete vinProfiles[vin];
+    toast(lang==="ar"?"تعذر الحفظ في هذا المتصفح — لم يُحفظ الشاسيه":"Could not save in this browser — VIN was not saved");return false;
+  }
+  toast(lang==="ar"?"تم حفظ الشاسيه في السجل ✓":"VIN saved to shop log ✓");
+  updateVinHint();return true;
+}
+function deleteVinProfile(vin){
+  if(demoLocked()){toast("معطّل في الوضع التجريبي / Disabled in demo mode");return false;}
+  vin=String(vin||"").trim().toUpperCase().replace(/[\s-]/g,"");
+  var prev=vinProfiles[vin];if(!prev)return false;
+  delete vinProfiles[vin];
+  if(!saveVinProfiles()){vinProfiles[vin]=prev;
+    toast(lang==="ar"?"تعذر الحذف في هذا المتصفح":"Could not delete in this browser");return false;}
+  toast(lang==="ar"?"تم حذف ملف الشاسيه":"VIN profile deleted");
+  updateVinHint();return true;
+}
+function promptSaveVinProfile(){
+  if(!autoSearch||autoSearch.type!=="vin"||!autoSearch.fullVin)return;
+  if(demoBlock())return;
+  var existing=vinProfiles[autoSearch.compact]||{};
+  var note=prompt(lang==="ar"?"اسم العميل أو ملاحظة للمعدة (اختياري):":"Customer name or machine note (optional):",existing.note||"");
+  if(note===null)return;
+  var engine=prompt(lang==="ar"?"المكينة المؤكدة من البليتة كما تظهر في فلتر العلامة (اختياري، اتركه فارغًا إن لم تتأكد):":"Confirmed engine from the plate, exactly as in the brand filter (optional; leave blank if unsure):",existing.engine||"");
+  if(engine===null)return;
+  saveVinProfile(autoSearch.compact,note,engine);
+}
+function vinYearText(det){
+  if(!det.yearInfo)return "";
+  var y=det.yearInfo;
+  if(y.unknown)return lang==="ar"?"سنة محتملة حسب الخانة 10: غير قابلة للتحديد من الرمز "+esc(y.code)
+    :"Possible year from position 10: cannot determine from code "+esc(y.code);
+  var txt=lang==="ar"
+    ?"سنة محتملة حسب الخانة 10: <b>"+esc(y.year)+"</b> (أو "+esc(y.altYear)+" ضمن دورة 30 سنة — تحقق من البليتة)"
+    :"Possible year from position 10: <b>"+esc(y.year)+"</b> (or "+esc(y.altYear)+" in the 30-year cycle — verify on the plate)";
+  if(y.future)txt+=lang==="ar"?" ⚠️ سنة مستقبلية، فالأرجح الدورة السابقة "+esc(y.altYear)
+    :" ⚠️ Future year, so the previous cycle "+esc(y.altYear)+" is more likely";
+  return txt;
+}
 function updateVinHint(){
   var box=document.getElementById("vinHint");
   if(!autoSearch){box.style.display="none";box.innerHTML="";return;}
   var d=t(),det=autoSearch;
+  if(det.type==="vinInvalid"){
+    box.innerHTML="⚠️ <b>"+esc(det.compact)+"</b> — "+esc(lang==="ar"
+      ?"رقم شاسيه غير صالح شكليًا: VIN الكامل 17 خانة ولا يحتوي I أو O أو Q. لم تُفلتر القطع به."
+      :"Invalid VIN format: a full VIN is 17 characters and never contains I, O, or Q. Parts were not filtered by it.");
+    box.style.display="block";return;
+  }
+  if(det.type==="vinUnknown"){
+    box.innerHTML="🚛 <b>"+esc(det.compact)+"</b> — "+esc(lang==="ar"
+      ?"مصنّع غير معروف من أول 3 خانات، فلم تُفلتر القطع به.":"Unknown manufacturer from the first 3 characters, so parts were not filtered by it.")
+      +(det.yearInfo?"<br>"+vinYearText(det):"")
+      +" <button type='button' class='imgbtn' id='vinInqBtn'>📋 "+esc(d.vinInqBtn)+"</button>";
+    box.style.display="block";
+    document.getElementById("vinInqBtn").addEventListener("click",copyVinInquiry);
+    return;
+  }
   var kind=det.type==="vin"?(det.fullVin?"VIN":"WMI "+det.code):d.vinEngine+" "+det.code;
   var noParts=["FAW","Foton","Dongfeng"].indexOf(det.brand)>=0;
-  box.innerHTML="🚛 <b>"+esc(det.raw.toUpperCase())+"</b> ← "+esc(kind)+" — <b>"+esc(det.label)+"</b>"+
-    (noParts?"<br>"+esc(d.vinNoParts):"")+
-    " <button type='button' class='imgbtn' id='vinInqBtn'>📋 "+esc(d.vinInqBtn)+"</button>";
+  var saved=det.fullVin?vinProfiles[det.compact]:null;
+  var savedEngineOk=saved&&saved.engine&&allBrandOptions().indexOf(saved.engine)>=0;
+  var savedBadge=saved?" <span class='vin-saved-tag'>⭐ "+esc(lang==="ar"?"ملف محفوظ":"Saved profile")
+    +(saved.note?" — "+esc(saved.note):"")+(savedEngineOk?" · "+esc(saved.engine):"")+"</span>":"";
+  var savedWarn=saved&&saved.engine&&!savedEngineOk?"<br>⚠️ "+esc(lang==="ar"
+    ?"المكينة المحفوظة غير موجودة في خيارات العلامة الحالية، فتم تجاهلها ولم تُفلتر القطع بها."
+    :"The saved engine is not in current brand options, so it was ignored and did not filter parts."):"";
+  var chipsHtml="";
+  if(det.type==="vin"&&!noParts){
+    var curCat=document.getElementById("fCat").value;
+    var bodyCat="Body & Cab (البودي والكابينة)",chasCat="Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)";
+    chipsHtml="<div class='vin-chips'>"
+      +"<button type='button' class='vin-chip"+(curCat===bodyCat?" active":"")+"' data-vact='body'>🚪 "+esc(lang==="ar"?"البودي والكابينة":"Body & Cab")+"</button>"
+      +"<button type='button' class='vin-chip"+(curCat===chasCat?" active":"")+"' data-vact='chassis'>🛞 "+esc(lang==="ar"?"الشاسيه والسست":"Chassis & Undercarriage")+"</button>"
+      +"<button type='button' class='vin-chip"+(!curCat?" active":"")+"' data-vact='all'>📦 "+esc(lang==="ar"?"كل قطع المعدة":"All Machine Parts")+"</button>";
+    if(det.fullVin&&!demoLocked()){
+      chipsHtml+="<button type='button' class='vin-chip save' id='vinSaveBtn'>💾 "+esc(saved?(lang==="ar"?"تعديل ملف الشاسيه":"Edit VIN Profile"):(lang==="ar"?"حفظ الشاسيه":"Save VIN"))+"</button>";
+      if(saved)chipsHtml+="<button type='button' class='vin-chip danger' id='vinDeleteBtn'>🗑 "+esc(lang==="ar"?"حذف ملف الشاسيه":"Delete VIN Profile")+"</button>";
+    }
+    chipsHtml+="</div>";
+  }
+  box.innerHTML="🚛 <b>"+esc(det.raw.toUpperCase())+"</b> ← "+esc(kind)+" — <b>"+esc(det.label)+"</b>"+savedBadge
+    +(det.yearInfo?"<br>"+vinYearText(det):"")+savedWarn
+    +(noParts?"<br>"+esc(d.vinNoParts):"")
+    +" <button type='button' class='imgbtn' id='vinInqBtn'>📋 "+esc(d.vinInqBtn)+"</button>"+chipsHtml;
   box.style.display="block";
   document.getElementById("vinInqBtn").addEventListener("click",copyVinInquiry);
+  Array.prototype.forEach.call(box.querySelectorAll("[data-vact]"),function(btn){
+    btn.addEventListener("click",function(){
+      var act=btn.getAttribute("data-vact");
+      setVinQuickFilter(act==="body"?"Body & Cab (البودي والكابينة)"
+        :act==="chassis"?"Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)":"");
+    });
+  });
+  var sb=document.getElementById("vinSaveBtn");if(sb)sb.addEventListener("click",promptSaveVinProfile);
+  var db=document.getElementById("vinDeleteBtn");
+  if(db)db.addEventListener("click",function(){
+    if(confirm(lang==="ar"?"حذف ملف هذا الشاسيه نهائيًا؟":"Delete this VIN profile permanently?"))deleteVinProfile(det.compact);});
 }
 
 /* ============ Filters & rendering ============ */
@@ -919,7 +1095,7 @@ function render(){
     "<td class='dims'>"+esc(p.dimensions||"—")+"</td>"+
     "<td class='smacc'>"+esc(p.smacc)+"</td>"+
     "<td class='shelf'>"+esc(p.shelf)+"</td>"+
-    "<td><button type='button' data-edit='"+esc(p.id)+"'>"+esc(d.edit)+"</button>"+
+    "<td><button type='button' data-edit='"+esc(p.id)+"'"+(demoLocked()?" disabled title='معطّل في الوضع التجريبي / Disabled in demo mode'":"")+">"+esc(d.edit)+"</button>"+
     "<br><a class='imgbtn' target='_blank' rel='noopener' href='"+esc(partImageUrl(p.oem))+"'>📷 "+esc(d.imgBtn)+"</a></td></tr>";
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"),function(b){
@@ -1004,10 +1180,11 @@ function upsertPart(p){
   var i=parts.findIndex(function(x){return x.id===p.id;});
   if(i>=0){var old=parts[i];
     ["cross","nameEn","nameAr","brandModel","category","dimensions","smacc","shelf","notes"].forEach(function(k){if(!p[k])p[k]=old[k]||"";});
-    parts[i]=p;return "updated";}
-  parts.push(p);return "added";
+    parts[i]=p;delete deletedIds[p.id];return "updated";}
+  parts.push(p);delete deletedIds[p.id];return "added";
 }
 async function importCSVText(text){
+  if(demoLocked())throw new Error("demo-disabled");
   var rows=parseCSV(text);
   if(rows.length<2)throw new Error("empty");
   var map=mapHeaders(rows[0]);
@@ -1020,7 +1197,7 @@ async function importCSVText(text){
       brandModel:get("brandModel"),category:get("category")||"Filters & Belts (الفلاتر والسيور)",dimensions:get("dimensions"),smacc:get("smacc"),shelf:get("shelf"),notes:get("notes")});
     if(res==="added")added++;else if(res==="updated")updated++;
   }
-  await persistAll();buildFilters();render();
+  await persistAll();saveDeletedIds();buildFilters();render();
   return{added:added,updated:updated};
 }
 function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
@@ -1040,6 +1217,7 @@ function stamp(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()
 
 /* ============ Modal add/edit/delete ============ */
 function openModal(id){
+  if(demoBlock())return;
   editingId=id||null;
   var form=document.getElementById("partForm");form.reset();
   document.getElementById("modalTitle").textContent=id?t().editT:t().addT;
@@ -1139,7 +1317,7 @@ function applyDemoUI(){
   document.getElementById("demoDesktopNotice").classList.toggle("show",demoMobileBlocked&&!isActivated());
   if(demoMode){
     document.getElementById("demoBanner").classList.add("show");
-    ["importCsvBtn","exportCsvBtn"].forEach(function(id){
+    ["addBtn","importCsvBtn","exportCsvBtn","backupBtn","restoreBtn","resetBtn"].forEach(function(id){
       var b=document.getElementById(id);b.disabled=true;
       b.title="معطّل في الوضع التجريبي / Disabled in demo mode";});
   }
@@ -1395,47 +1573,101 @@ document.getElementById("uCopy").addEventListener("click",function(){
 });
 document.getElementById("vin").addEventListener("keydown",function(e){if(e.key==="Enter")decodeVin();});
 document.getElementById("partForm").addEventListener("submit",async function(e){
-  e.preventDefault();var f=e.target;
+  e.preventDefault();if(demoBlock())return;var f=e.target;
   var p={oem:f.elements.oem.value.trim(),cross:f.elements.cross.value.trim(),nameEn:f.elements.nameEn.value.trim(),
     nameAr:f.elements.nameAr.value.trim(),brandModel:f.elements.brandModel.value.trim(),category:f.elements.category.value,
     dimensions:f.elements.dimensions.value.trim(),smacc:f.elements.smacc.value.trim(),shelf:f.elements.shelf.value.trim(),notes:f.elements.notes.value.trim()};
   if(!p.oem)return;
   var newId=normId(p.oem);
-  if(editingId&&editingId!==newId){parts=parts.filter(function(x){return x.id!==editingId;});await removeOne(editingId);}
-  else if(!editingId&&parts.some(function(x){return x.id===newId;}))toast(t().dup);
-  upsertPart(p);await persistOne(parts.find(function(x){return x.id===newId;}));
-  closeModal();buildFilters();render();toast(t().saved);
+  try{
+    if(editingId&&editingId!==newId){
+      var nextParts=parts.filter(function(x){return x.id!==editingId;});
+      await removeOne(editingId,nextParts);parts=nextParts;deletedIds[editingId]=1;
+    }
+    else if(!editingId&&parts.some(function(x){return x.id===newId;}))toast(t().dup);
+    upsertPart(p);await persistOne(parts.find(function(x){return x.id===newId;}));
+    if(!saveDeletedIds())toast(lang==="ar"?"حُفظت القطعة، لكن تعذر حفظ سجل الحذف في هذا المتصفح":"Part saved, but the deleted-parts record could not be saved in this browser");
+    closeModal();buildFilters();render();toast(t().saved);
+  }catch(err){toast(lang==="ar"?"تعذر الحفظ في هذا المتصفح":"Could not save in this browser");}
 });
 document.getElementById("deleteBtn").addEventListener("click",async function(){
+  if(demoBlock())return;
   if(!editingId||!confirm(t().confirmDel))return;
-  parts=parts.filter(function(x){return x.id!==editingId;});
-  await removeOne(editingId);closeModal();buildFilters();render();toast(t().deleted);
+  var id=editingId,nextParts=parts.filter(function(x){return x.id!==id;});
+  try{
+    await removeOne(id,nextParts);parts=nextParts;deletedIds[id]=1;
+    if(!saveDeletedIds())toast(lang==="ar"?"حُذفت القطعة، لكن تعذر حفظ سجل الحذف في هذا المتصفح":"Part deleted, but the deleted-parts record could not be saved in this browser");
+    closeModal();buildFilters();render();toast(t().deleted);
+  }catch(err){toast(lang==="ar"?"تعذر الحذف في هذا المتصفح — لم تُحذف القطعة":"Could not delete in this browser — part was not deleted");}
 });
-document.getElementById("exportCsvBtn").addEventListener("click",function(){if(demoMode){toast("معطّل في الوضع التجريبي / Disabled in demo mode");return;}download("china-heavy-epc-"+stamp()+".csv",toCSV(parts),"text/csv;charset=utf-8");});
+function makeBackup(){
+  return{app:"china-heavy-epc",version:2,exportedAt:new Date().toISOString(),
+    parts:parts,vinProfiles:sanitizeVinProfiles(vinProfiles),deletedIds:sanitizeDeletedIds(deletedIds)};
+}
+function sanitizeRestoredParts(list){
+  var seen={},out=[];
+  (Array.isArray(list)?list:[]).forEach(function(p){
+    if(!p||typeof p!=="object"||Array.isArray(p))return;
+    var oem=cleanText(p.oem,80),id=normId(oem);
+    if(!oem||!id||seen[id])return;seen[id]=1;
+    out.push({id:id,oem:oem,cross:cleanText(p.cross,200),nameEn:cleanText(p.nameEn,200),
+      nameAr:cleanText(p.nameAr,200),brandModel:cleanText(p.brandModel,240),
+      category:mapCategory(cleanText(p.category,120)||"Filters & Belts (الفلاتر والسيور)"),
+      dimensions:cleanText(p.dimensions,120),smacc:cleanText(p.smacc,80),
+      shelf:cleanText(p.shelf,80),notes:cleanText(p.notes,300)});
+  });
+  return out;
+}
+async function restoreJSONText(text){
+  if(demoLocked())throw new Error("demo-disabled");
+  var data=JSON.parse(text);
+  var list=Array.isArray(data)?data:(data&&data.parts);
+  if(!Array.isArray(list)||!list.length)throw new Error("bad");
+  var restored=sanitizeRestoredParts(list);
+  if(!restored.length)throw new Error("bad");
+  var isV2=!Array.isArray(data)&&Number(data.version)>=2;
+  var nextVins=isV2?sanitizeVinProfiles(data.vinProfiles):{};
+  var nextDeleted=isV2?sanitizeDeletedIds(data.deletedIds):{};
+  restored.forEach(function(p){delete nextDeleted[p.id];});
+  var prevParts=parts,prevVins=vinProfiles,prevDeleted=deletedIds;
+  parts=restored;vinProfiles=nextVins;deletedIds=nextDeleted;
+  try{await persistAll();}
+  catch(e){parts=prevParts;vinProfiles=prevVins;deletedIds=prevDeleted;throw e;}
+  var metaOk=saveLocalMeta();
+  buildFilters();render();
+  if(!metaOk)toast(lang==="ar"?"استُعيدت القطع، لكن تعذر حفظ ملفات الشاسيه وسجل الحذف في هذا المتصفح"
+    :"Parts restored, but VIN profiles and deleted-parts record could not be saved in this browser");
+  return{parts:parts.length,vinProfiles:Object.keys(vinProfiles).length,deletedIds:Object.keys(deletedIds).length,metaOk:metaOk};
+}
+document.getElementById("exportCsvBtn").addEventListener("click",function(){if(demoBlock())return;download("china-heavy-epc-"+stamp()+".csv",toCSV(parts),"text/csv;charset=utf-8");});
 document.getElementById("backupBtn").addEventListener("click",function(){
-  download("china-heavy-epc-backup-"+stamp()+".json",JSON.stringify({app:"china-heavy-epc",version:1,exportedAt:new Date().toISOString(),parts:parts},null,2),"application/json");});
-document.getElementById("importCsvBtn").addEventListener("click",function(){if(demoMode){toast("معطّل في الوضع التجريبي / Disabled in demo mode");return;}document.getElementById("csvFile").click();});
-document.getElementById("restoreBtn").addEventListener("click",function(){document.getElementById("jsonFile").click();});
+  if(demoBlock())return;
+  download("china-heavy-epc-backup-"+stamp()+".json",JSON.stringify(makeBackup(),null,2),"application/json");});
+document.getElementById("importCsvBtn").addEventListener("click",function(){if(demoBlock())return;document.getElementById("csvFile").click();});
+document.getElementById("restoreBtn").addEventListener("click",function(){if(demoBlock())return;document.getElementById("jsonFile").click();});
 document.getElementById("csvFile").addEventListener("change",function(){
-  var file=this.files[0];this.value="";if(!file)return;
+  var file=this.files[0];this.value="";if(!file||demoBlock())return;
   file.text().then(function(text){return importCSVText(text);})
     .then(function(r){toast(t().imported(r.added,r.updated));})
     .catch(function(){toast(t().badFile);});
 });
 document.getElementById("jsonFile").addEventListener("change",function(){
-  var file=this.files[0];this.value="";if(!file)return;
-  file.text().then(async function(text){
-    var data=JSON.parse(text);var list=Array.isArray(data)?data:data.parts;
-    if(!Array.isArray(list)||!list.length)throw new Error("bad");
-    parts=list.filter(function(p){return p&&p.oem;}).map(function(p){
-      return{id:normId(p.oem),oem:String(p.oem),cross:p.cross||"",nameEn:p.nameEn||"",nameAr:p.nameAr||"",
-        brandModel:p.brandModel||"",category:mapCategory(p.category||"Filters & Belts (الفلاتر والسيور)"),dimensions:p.dimensions||"",smacc:p.smacc||"",shelf:p.shelf||"",notes:p.notes||""};});
-    await persistAll();buildFilters();render();toast(t().restored(parts.length));
-  }).catch(function(){toast(t().badFile);});
+  var file=this.files[0];this.value="";if(!file||demoBlock())return;
+  file.text().then(function(text){return restoreJSONText(text);})
+    .then(function(r){toast(t().restored(r.parts));})
+    .catch(function(){toast(t().badFile);});
 });
 document.getElementById("resetBtn").addEventListener("click",async function(){
+  if(demoBlock())return;
   if(!confirm(t().confirmReset))return;
-  parts=seedParts();await persistAll();buildFilters();render();toast(t().restored(parts.length));
+  var prevParts=parts,prevVins=vinProfiles,prevDeleted=deletedIds;
+  parts=seedParts();vinProfiles={};deletedIds={};
+  try{await persistAll();}
+  catch(e){parts=prevParts;vinProfiles=prevVins;deletedIds=prevDeleted;
+    toast(lang==="ar"?"تعذرت إعادة التعيين في هذا المتصفح":"Could not reset in this browser");return;}
+  if(!saveLocalMeta())toast(lang==="ar"?"أعيدت البذرة، لكن تعذر مسح ملفات الشاسيه وسجل الحذف في هذا المتصفح"
+    :"Seed restored, but VIN profiles and deleted-parts record could not be cleared in this browser");
+  buildFilters();render();toast(t().restored(parts.length));
 });
 
 /* Exposed for automated verification */
@@ -1444,6 +1676,10 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
   isActivated:isActivated,decodePrefix:decodePrefix,detectVinWmi:detectVinWmi,detectEnginePlate:detectEnginePlate,detectAutoSearch:detectAutoSearch,vinInquiry:vinInquiry,copyVinInquiry:copyVinInquiry,autoSearchState:function(){return autoSearch;},partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,setVisualImage:setVisualImage,clearVisualImage:clearVisualImage,visualAiPrompt:visualAiPrompt,copyVisualPrompt:copyVisualPrompt,handleVisualPaste:handleVisualPaste,visualState:function(){return{hasImage:!!visualImageData,name:visualImageName};},runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},isDesktopDevice:isDesktopDevice,demoMobileBlocked:function(){return demoMobileBlocked;},installState:function(){return{promptReady:!!deferredInstallPrompt,barShown:document.getElementById("installBar").classList.contains("show"),helpShown:document.getElementById("installHelp").classList.contains("show")};},
+  vinProfiles:function(){return JSON.parse(JSON.stringify(vinProfiles));},
+  deletedIds:function(){return JSON.parse(JSON.stringify(deletedIds));},
+  isValidVin:isValidVin,vinYearInfo:vinYearInfo,saveVinProfile:saveVinProfile,deleteVinProfile:deleteVinProfile,
+  setVinQuickFilter:setVinQuickFilter,makeBackup:makeBackup,restoreJSONText:restoreJSONText,
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode&&!demoMobileBlocked);
