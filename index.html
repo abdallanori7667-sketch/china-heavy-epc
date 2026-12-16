@@ -71,6 +71,10 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 .dims{font-weight:700;color:var(--acc2);direction:ltr;unicode-bidi:embed;white-space:nowrap}
 #bearingResult{margin-top:12px;display:none;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:8px;padding:14px;line-height:1.9}
 #bearingResult b{color:var(--ok)}
+#prefixHint{display:none;margin-top:10px;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:8px;padding:10px 14px;font-weight:700;line-height:1.7}
+#prefixHint b{color:var(--acc2)}
+a.imgbtn{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--acc2);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--panel2);white-space:nowrap}
+a.imgbtn:hover{border-color:var(--acc)}
 #uOut{min-height:220px;direction:ltr;text-align:left;line-height:1.6}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:disabled:hover{border-color:var(--line)}
@@ -130,6 +134,7 @@ button:disabled:hover{border-color:var(--line)}
       <div><label id="t-modelL">الموديل Model</label><select id="fModel"></select></div>
       <div><label id="t-catL">النظام System</label><select id="fCat"></select></div>
     </div>
+    <div id="prefixHint" role="status"></div>
   </section>
 
   <section class="card">
@@ -161,7 +166,7 @@ button:disabled:hover{border-color:var(--line)}
       <button id="exportCsvBtn" type="button">تصدير CSV</button>
       <button id="backupBtn" type="button">نسخة احتياطية JSON</button>
       <button id="restoreBtn" type="button">استعادة JSON</button>
-      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (74)</button>
+      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (76)</button>
       <button id="relockBtn" type="button">قفل التطبيق (إعادة التفعيل)</button>
       <input id="csvFile" type="file" accept=".csv,.txt" hidden>
       <input id="jsonFile" type="file" accept=".json" hidden>
@@ -224,84 +229,90 @@ button:disabled:hover{border-color:var(--line)}
 
 <script>
 "use strict";
-/* ============ Seed data: 74 GCC / Saudi-spec high-turnover parts ============ */
+/* ============ Seed data: 76 GCC / Saudi-spec high-turnover parts ============ */
 var SEED=[
-["612600081335","FS19765, PL420","Fuel Water Separator Filter","فلتر ديزل فاصل ماء","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN F3000/X3000 / SDLG / Weichai WP10","Filters"],
-["612600070324","LF9009, 1000428205","Engine Oil Filter","فلتر زيت مكينة","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN / XCMG LW500FN","Filters"],
-["612600114993","AF26569, K2841","Heavy-Duty Desert Air Filter Set","طقم فلتر هواء صحراوي","SHACMAN F3000/X3000 / HOWO","Filters"],
-["860114320","P550388, HF6553","Hydraulic Return Oil Filter","فلتر راجع هيدروليك","XCMG LW500FN / LW300FN","Hydraulics"],
-["60123338","B222100000494","Hydraulic Pilot Filter Element","فلتر بايلوت هيدروليك","SANY SY215C / SY365H","Hydraulics"],
-["4120001711","P164378","Transmission Oil Filter","فلتر زيت جيربوكس","SDLG LG956L / LG936L","Transmission"],
-["612600061296","1000658429","Heavy-Duty Water Pump GCC Spec","طرمبة ماء خدمة شاقة","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / SHACMAN / XCMG","Cooling System"],
-["612600060126","612630060015","High-Temp Thermostat 76°C GCC","بلف حرارة مواصفات خليجية","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN","Cooling System"],
-["612600061739","1001179872","Silicone Fan Clutch","كلتش مروحة سيليكون","Weichai WP12 (430/460HP Electronic) / SHACMAN X3000","Cooling System"],
-["DZ95259535205","DZ93259535012","Heavy-Duty Aluminum Radiator","رديتر ألمنيوم مقوى","SHACMAN X3000 / F3000","Cooling System"],
-["612600080929","0445120224","Common Rail Fuel Injector","بخاخ ديزل إلكتروني","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN","Engine"],
-["612630080011","0445020119","High-Pressure Fuel Injection Pump","طرمبة ديزل ضغط عالي","Weichai WP12 (430/460HP Electronic) / SHACMAN X3000","Engine"],
-["612600090340","612630090011","Heavy-Duty Starter Motor 24V","سلف تشغيل 24 فولت","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN / XCMG","Electrical"],
-["612600090248","28V 80A","High-Output Alternator 28V 80A","دينمو شحن 80 أمبير","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / SHACMAN / SDLG","Electrical"],
-["612600013583","612630010055","Cylinder Head Gasket Set","طقم وجه رأس مكينة","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / SHACMAN F3000","Engine"],
-["612600030010","612630030009","Piston & Liner Overhaul Kit","طقم توضيب مكينة كامل","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / XCMG / SHACMAN","Engine"],
-["12JS160T-1701105","12JS180T-1701105","Main Shaft Synchronizer Assembly","تزامن عمود رئيسي جيربوكس","Fast Gear 12JS160 / SHACMAN","Transmission"],
-["12JS160T-1707030","JS180-1707030","Range Splitter Cylinder Valve","بلف تحويل جيربوكس","Fast Gear 12JS160 / HOWO","Transmission"],
-["4301400310","1878002061","Heavy-Duty Clutch Disc 430mm","صحن كلتش 430 ملم","SHACMAN F3000/X3000 / Fast Gear","Transmission"],
-["4301400320","3482083032","Clutch Pressure Plate 430mm","دسك كلتش 430 ملم","SHACMAN F3000/X3000 / Fast Gear","Transmission"],
-["HD90129340115","199012340019","Rear Axle Wheel Hub Oil Seal","صوفة هوب دفرنس خلفي","Hande Axle / SHACMAN / HOWO","Axle & Drivetrain"],
-["DZ9112340061","190003326135","Heavy-Duty Brake Shoe Lining Set","طقم قماش فرامل خلفي","SHACMAN F3000/X3000 / Hande","Brakes"],
-["3514010-50A","4324100202","Air Dryer Cartridge Assembly","فلتر مجفف هواء","SHACMAN / HOWO / WABCO","Brakes"],
-["K3V112DT-1XER","60186788","Main Hydraulic Piston Pump","طرمبة هيدروليك رئيسية","SANY SY215C / XCMG XE215C / Kawasaki","Hydraulics"],
-["803004056","CBGj2100","Gear Steering & Working Pump","طرمبة هيدروليك تروس","XCMG LW500FN / SDLG LG956L","Hydraulics"],
-["803164219","Boom Cylinder Kit","Boom Hydraulic Cylinder Seal Kit","طقم إصلاح بستم بوم","XCMG LW500FN / XE215C","Hydraulics"],
-["16Y-18-00014","154-27-12272","Final Drive Floating Seal Group","طقم صوفة حديد درايف","Shantui SD16 / Komatsu D65","Undercarriage"],
-["16Y-40-09000","203-30-00220","Heavy-Duty Track Roller","رولمان جنزير سفلي","Shantui SD16 / SANY SY215C","Undercarriage"],
-["0281002937","612630060138","Coolant Temperature Sensor","حساس حرارة ماء","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN","Electrical"],
-["803502452","24V Solenoid","Hydraulic Cut-Off Solenoid Valve","بلف كهرباء أمان هيدروليك","XCMG / SANY / LiuGong","Electrical"],
-["1315 304 159","1315304159, 81.32420.0085","ZF 16S Synchronizer Ring 3rd/4th Gear","نحاسة تزامن جيربوكس الثالث والرابع","ZF 16S151 / 16S181 / SHACMAN / HOWO","Transmission"],
-["1315 298 084","1315298084, 81.32401.6085","ZF 16S Overhaul Gasket & Seal Kit","طقم إصلاح وجه وصوف جيربوكس كامل","ZF 16S151 / 16S221","Transmission"],
-["0734 319 675","0734319675, 120x140x13","ZF Output Shaft Oil Seal","صوفة فلنجة جيربوكس خلفية","ZF 16S151 / 16S181 / 16S221","Transmission"],
-["0734 310 316","0734310316, 48x65x10","ZF Input Shaft Oil Seal","صوفة عمود دبرياج جيربوكس أمامية","ZF 16S151 / 16S181","Transmission"],
-["0501 215 156","0501215156","ZF Range Splitter Control Valve","بلف تحويل جيربوكس علوي","ZF 16S151 / 16S181 / 16S221","Transmission"],
-["1315 307 014","1315307014","ZF Shift Fork 1st/2nd Gear","شوكة تعشيق الأول والثاني","ZF 16S151 / 16S181","Transmission"],
-["0750 131 053","0750131053, P550138","ZF 4WG200 Transmission Oil Filter","فلتر زيت جيربوكس شيول","ZF 4WG180 / 4WG200 / XCMG / SDLG / LiuGong","Filters"],
-["0501 210 702","0501210702","ZF 4WG200 Gear Selector Control Valve","بلف تعشيق كهربائي جيربوكس شيول","ZF 4WG180 / 4WG200 / XCMG LW500FN","Transmission"],
-["0734 317 371","0734317371","ZF Torque Converter Seal Ring Kit","طقم شنابر طنجرة جيربوكس شيول","ZF 4WG180 / 4WG200","Transmission"],
-["4644 302 325","4644302325","ZF 4WG200 Clutch Friction Disc","كلتشات جيربوكس شيول فايبر","ZF 4WG180 / 4WG200 / LiuGong CLG856H","Transmission"],
-["61500010344","61500010343","WD615 Cylinder Liner","قميص مكينة WD615","Weichai WD615 (Mechanical) / Weichai WD615 / HOWO","Engine"],
-["13026707","13026706","WP6 Water Pump","طرمبة ماء WP6","Weichai WP4 / WP6 (Deutz Series - Loaders) / SDLG / XCMG / Deutz WP6G125E22","Cooling System"],
-["522-5762","W110014170, P551329","SEM Hydraulic Return Filter Element","فلتر راجع هيدروليك SEM","SEM 655D / 656D / 636D","Filters"],
-["W070500010","382-2201, CBGj2080","SEM Working & Steering Hydraulic Gear Pump","طرمبة هيدروليك شيول SEM","SEM 655D / 656D","Hydraulics"],
-["W051400040","522-5801, 4WG180 Valve","SEM Transmission Control Solenoid Valve","بلف جيربوكس كهرباء SEM","SEM 655D / 656D","Transmission"],
-["W150300010","1U3352RC, 6Y3222","SEM Heavy-Duty Bucket Tooth & Pin Set","سن باكت شيول SEM مع التيلة","SEM 655D / 656D","Undercarriage"],
-["W040800020","522-6110","SEM Brake Caliper & Piston Seal Kit","طقم إصلاح كليبر فرامل SEM","SEM 655D / 656D / 636D","Brakes"],
-["1R-0751","P551315, FF5320","CAT China Secondary Fuel Filter","فلتر ديزل ناعم كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 950GC / C7.1","Filters"],
-["1R-1808","P551808, LF9009","CAT China Engine Oil Filter","فلتر زيت مكينة كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 950GC / 320D2 / 140K / CAT / Shangchai C6121","Filters"],
-["326-1643","3261643","CAT China Fuel Water Separator","فلتر فصل ماء ديزل كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 950GC / C6.6 / C7.1","Filters"],
-["259-0815","2590815","CAT China Hydraulic Pilot Gear Pump","طرمبة هيدروليك بايلوت كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 323D2","Hydraulics"],
-["B3000-1012240A","JX0818, LF3345","Yuchai Spin-On Engine Oil Filter","فلتر زيت مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125 / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Filters"],
-["J3100-1105020","CX0710B4, FF5052","Yuchai Primary Fuel Filter","فلتر ديزل يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125 / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Filters"],
-["B3000-1307010A","B30001307010A","Yuchai Water Pump Assembly","طرمبة ماء مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6J125 / YC6M / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Cooling System"],
-["A3000-1003001","A30001003001","Yuchai Cylinder Head Gasket","وجه رأس سلندر يوتشاي","Yuchai Engine (يوتشاي) YC6M / YC6MK","Engine"],
-["6105Q-3708010A","24V Starter","Yuchai 24V Starter Motor","سلف مكينة يوتشاي","Yuchai Engine (يوتشاي) YC4D / YC6B125","Electrical"],
-["61800010075","61800010075","WD618 Piston & Ring Set","طقم بستم وشنابر WD618","Weichai WD618","Engine"],
-["200V05504-0109","200V055040109","Sinotruk MC11 Oil Filter","فلتر زيت مكينة MC11","Sinotruk MC11 (MAN) / HOWO","Filters"],
-["13024200","13024200","WP6G125E22 Cylinder Head Gasket","وجه رأس سلندر دويتز WP6","Deutz WP6G125E22","Engine"],
-["LF9009","612600070324","Cummins Lube Oil Filter","فلتر زيت مكينة كومنز","Cummins 6CT / 6CT375 / Cummins 9.3 (QSL9.3)","Filters"],
-["FF5488","FF5488","Cummins Fuel Filter","فلتر ديزل كومنز","Cummins 9.3 (QSL9.3) / Cummins CL250","Filters"],
-["3973228","3973228","Cummins 215 Fuel Injection Pump / Injector Kit","طرمبة/طقم بخاخات كومنز 215","Cummins 215 (6BT / QSB Excavator)","Engine"],
-["4935792","4935792","Cummins Water Pump","طرمبة ماء كومنز","Cummins 6CT / 6CT375 / Cummins CL250","Cooling System"],
-["D17-002-02","D1700202","Shangchai Fuel Filter","فلتر ديزل شانغشاي","Shangchai SC11 / CAT / Shangchai C6121","Filters"],
-["S00014311","S00014311","Shangchai SC9DF300 Water Pump","طرمبة ماء شانغشاي SC9","Shangchai SC9DF300","Cooling System"],
-["KA100-9000200B","KA1009000200B","Yuchai Engine Overhaul / Core Assembly Part","قطعة توضيب مكينة يوتشاي","Yuchai Engine (يوتشاي) Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Engine"],
+["612600081335","FS19765, PL420","Fuel Water Separator Filter","فلتر ديزل فاصل ماء","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN F3000/X3000 / SDLG / Weichai WP10","Filters & Belts (الفلاتر والسيور)"],
+["612600070324","LF9009, 1000428205","Engine Oil Filter","فلتر زيت مكينة","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN / XCMG LW500FN","Filters & Belts (الفلاتر والسيور)"],
+["612600114993","AF26569, K2841","Heavy-Duty Desert Air Filter Set","طقم فلتر هواء صحراوي","SHACMAN F3000/X3000 / HOWO","Filters & Belts (الفلاتر والسيور)"],
+["860114320","P550388, HF6553","Hydraulic Return Oil Filter","فلتر راجع هيدروليك","XCMG LW500FN / LW300FN","Hydraulics (الهيدروليك والطرمبات)"],
+["60123338","B222100000494","Hydraulic Pilot Filter Element","فلتر بايلوت هيدروليك","SANY SY215C / SY365H","Hydraulics (الهيدروليك والطرمبات)"],
+["4120001711","P164378","Transmission Oil Filter","فلتر زيت جيربوكس","SDLG LG956L / LG936L","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["612600061296","1000658429","Heavy-Duty Water Pump GCC Spec","طرمبة ماء خدمة شاقة","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / SHACMAN / XCMG","Cooling System (التبريد والرديتر)"],
+["612600060126","612630060015","High-Temp Thermostat 76°C GCC","بلف حرارة مواصفات خليجية","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN","Cooling System (التبريد والرديتر)"],
+["612600061739","1001179872","Silicone Fan Clutch","كلتش مروحة سيليكون","Weichai WP12 (430/460HP Electronic) / SHACMAN X3000","Cooling System (التبريد والرديتر)"],
+["DZ95259535205","DZ93259535012","Heavy-Duty Aluminum Radiator","رديتر ألمنيوم مقوى","SHACMAN X3000 / F3000","Cooling System (التبريد والرديتر)"],
+["612600080929","0445120224","Common Rail Fuel Injector","بخاخ ديزل إلكتروني","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN","Engine (المكينة)"],
+["612630080011","0445020119","High-Pressure Fuel Injection Pump","طرمبة ديزل ضغط عالي","Weichai WP12 (430/460HP Electronic) / SHACMAN X3000","Engine (المكينة)"],
+["612600090340","612630090011","Heavy-Duty Starter Motor 24V","سلف تشغيل 24 فولت","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN / XCMG","Electrical & Sensors (الكهرباء والحساسات)"],
+["612600090248","28V 80A","High-Output Alternator 28V 80A","دينمو شحن 80 أمبير","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / SHACMAN / SDLG","Electrical & Sensors (الكهرباء والحساسات)"],
+["612600013583","612630010055","Cylinder Head Gasket Set","طقم وجه رأس مكينة","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / SHACMAN F3000","Engine (المكينة)"],
+["612600030010","612630030009","Piston & Liner Overhaul Kit","طقم توضيب مكينة كامل","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / XCMG / SHACMAN","Engine (المكينة)"],
+["12JS160T-1701105","12JS180T-1701105","Main Shaft Synchronizer Assembly","تزامن عمود رئيسي جيربوكس","Fast Gear 12JS160 / SHACMAN","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["12JS160T-1707030","JS180-1707030","Range Splitter Cylinder Valve","بلف تحويل جيربوكس","Fast Gear 12JS160 / HOWO","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["4301400310","1878002061","Heavy-Duty Clutch Disc 430mm","صحن كلتش 430 ملم","SHACMAN F3000/X3000 / Fast Gear","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["4301400320","3482083032","Clutch Pressure Plate 430mm","دسك كلتش 430 ملم","SHACMAN F3000/X3000 / Fast Gear","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["HD90129340115","199012340019","Rear Axle Wheel Hub Oil Seal","صوفة هوب دفرنس خلفي","Hande Axle / SHACMAN / HOWO","Axles & Differential (الدفرنسات والكارونة)"],
+["DZ9112340061","190003326135","Heavy-Duty Brake Shoe Lining Set","طقم قماش فرامل خلفي","SHACMAN F3000/X3000 / Hande","Brakes & Air System (الفرامل والهواء)"],
+["3514010-50A","4324100202","Air Dryer Cartridge Assembly","فلتر مجفف هواء","SHACMAN / HOWO / WABCO","Brakes & Air System (الفرامل والهواء)"],
+["K3V112DT-1XER","60186788","Main Hydraulic Piston Pump","طرمبة هيدروليك رئيسية","SANY SY215C / XCMG XE215C / Kawasaki","Hydraulics (الهيدروليك والطرمبات)"],
+["803004056","CBGj2100","Gear Steering & Working Pump","طرمبة هيدروليك تروس","XCMG LW500FN / SDLG LG956L","Hydraulics (الهيدروليك والطرمبات)"],
+["803164219","Boom Cylinder Kit","Boom Hydraulic Cylinder Seal Kit","طقم إصلاح بستم بوم","XCMG LW500FN / XE215C","Hydraulics (الهيدروليك والطرمبات)"],
+["16Y-18-00014","154-27-12272","Final Drive Floating Seal Group","طقم صوفة حديد درايف","Shantui SD16 / Komatsu D65","Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["16Y-40-09000","203-30-00220","Heavy-Duty Track Roller","رولمان جنزير سفلي","Shantui SD16 / SANY SY215C","Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["0281002937","612630060138","Coolant Temperature Sensor","حساس حرارة ماء","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN","Electrical & Sensors (الكهرباء والحساسات)"],
+["803502452","24V Solenoid","Hydraulic Cut-Off Solenoid Valve","بلف كهرباء أمان هيدروليك","XCMG / SANY / LiuGong","Electrical & Sensors (الكهرباء والحساسات)"],
+["1315 304 159","1315304159, 81.32420.0085","ZF 16S Synchronizer Ring 3rd/4th Gear","نحاسة تزامن جيربوكس الثالث والرابع","ZF 16S151 / 16S181 / SHACMAN / HOWO","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["1315 298 084","1315298084, 81.32401.6085","ZF 16S Overhaul Gasket & Seal Kit","طقم إصلاح وجه وصوف جيربوكس كامل","ZF 16S151 / 16S221","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["0734 319 675","0734319675, 120x140x13","ZF Output Shaft Oil Seal","صوفة فلنجة جيربوكس خلفية","ZF 16S151 / 16S181 / 16S221","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["0734 310 316","0734310316, 48x65x10","ZF Input Shaft Oil Seal","صوفة عمود دبرياج جيربوكس أمامية","ZF 16S151 / 16S181","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["0501 215 156","0501215156","ZF Range Splitter Control Valve","بلف تحويل جيربوكس علوي","ZF 16S151 / 16S181 / 16S221","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["1315 307 014","1315307014","ZF Shift Fork 1st/2nd Gear","شوكة تعشيق الأول والثاني","ZF 16S151 / 16S181","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["0750 131 053","0750131053, P550138","ZF 4WG200 Transmission Oil Filter","فلتر زيت جيربوكس شيول","ZF 4WG180 / 4WG200 / XCMG / SDLG / LiuGong","Filters & Belts (الفلاتر والسيور)"],
+["0501 210 702","0501210702","ZF 4WG200 Gear Selector Control Valve","بلف تعشيق كهربائي جيربوكس شيول","ZF 4WG180 / 4WG200 / XCMG LW500FN","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["0734 317 371","0734317371","ZF Torque Converter Seal Ring Kit","طقم شنابر طنجرة جيربوكس شيول","ZF 4WG180 / 4WG200","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["4644 302 325","4644302325","ZF 4WG200 Clutch Friction Disc","كلتشات جيربوكس شيول فايبر","ZF 4WG180 / 4WG200 / LiuGong CLG856H","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["61500010344","61500010343","WD615 Cylinder Liner","قميص مكينة WD615","Weichai WD615 (Mechanical) / Weichai WD615 / HOWO","Engine (المكينة)"],
+["13026707","13026706","WP6 Water Pump","طرمبة ماء WP6","Weichai WP4 / WP6 (Deutz Series - Loaders) / SDLG / XCMG / Deutz WP6G125E22","Cooling System (التبريد والرديتر)"],
+["522-5762","W110014170, P551329","SEM Hydraulic Return Filter Element","فلتر راجع هيدروليك SEM","SEM 655D / 656D / 636D","Filters & Belts (الفلاتر والسيور)"],
+["W070500010","382-2201, CBGj2080","SEM Working & Steering Hydraulic Gear Pump","طرمبة هيدروليك شيول SEM","SEM 655D / 656D","Hydraulics (الهيدروليك والطرمبات)"],
+["W051400040","522-5801, 4WG180 Valve","SEM Transmission Control Solenoid Valve","بلف جيربوكس كهرباء SEM","SEM 655D / 656D","Transmission & Clutch (الجيربوكس والدبرياج)"],
+["W150300010","1U3352RC, 6Y3222","SEM Heavy-Duty Bucket Tooth & Pin Set","سن باكت شيول SEM مع التيلة","SEM 655D / 656D","Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["W040800020","522-6110","SEM Brake Caliper & Piston Seal Kit","طقم إصلاح كليبر فرامل SEM","SEM 655D / 656D / 636D","Brakes & Air System (الفرامل والهواء)"],
+["1R-0751","P551315, FF5320","CAT China Secondary Fuel Filter","فلتر ديزل ناعم كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 950GC / C7.1","Filters & Belts (الفلاتر والسيور)"],
+["1R-1808","P551808, LF9009","CAT China Engine Oil Filter","فلتر زيت مكينة كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 950GC / 320D2 / 140K / CAT / Shangchai C6121","Filters & Belts (الفلاتر والسيور)"],
+["326-1643","3261643","CAT China Fuel Water Separator","فلتر فصل ماء ديزل كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 950GC / C6.6 / C7.1","Filters & Belts (الفلاتر والسيور)"],
+["259-0815","2590815","CAT China Hydraulic Pilot Gear Pump","طرمبة هيدروليك بايلوت كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 323D2","Hydraulics (الهيدروليك والطرمبات)"],
+["B3000-1012240A","JX0818, LF3345","Yuchai Spin-On Engine Oil Filter","فلتر زيت مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125 / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Filters & Belts (الفلاتر والسيور)"],
+["J3100-1105020","CX0710B4, FF5052","Yuchai Primary Fuel Filter","فلتر ديزل يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125 / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Filters & Belts (الفلاتر والسيور)"],
+["B3000-1307010A","B30001307010A","Yuchai Water Pump Assembly","طرمبة ماء مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6J125 / YC6M / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Cooling System (التبريد والرديتر)"],
+["A3000-1003001","A30001003001","Yuchai Cylinder Head Gasket","وجه رأس سلندر يوتشاي","Yuchai Engine (يوتشاي) YC6M / YC6MK","Engine (المكينة)"],
+["6105Q-3708010A","24V Starter","Yuchai 24V Starter Motor","سلف مكينة يوتشاي","Yuchai Engine (يوتشاي) YC4D / YC6B125","Electrical & Sensors (الكهرباء والحساسات)"],
+["61800010075","61800010075","WD618 Piston & Ring Set","طقم بستم وشنابر WD618","Weichai WD618","Engine (المكينة)"],
+["200V05504-0109","200V055040109","Sinotruk MC11 Oil Filter","فلتر زيت مكينة MC11","Sinotruk MC11 (MAN) / HOWO","Filters & Belts (الفلاتر والسيور)"],
+["13024200","13024200","WP6G125E22 Cylinder Head Gasket","وجه رأس سلندر دويتز WP6","Deutz WP6G125E22","Engine (المكينة)"],
+["LF9009","612600070324","Cummins Lube Oil Filter","فلتر زيت مكينة كومنز","Cummins 6CT / 6CT375 / Cummins 9.3 (QSL9.3)","Filters & Belts (الفلاتر والسيور)"],
+["FF5488","FF5488","Cummins Fuel Filter","فلتر ديزل كومنز","Cummins 9.3 (QSL9.3) / Cummins CL250","Filters & Belts (الفلاتر والسيور)"],
+["3973228","3973228","Cummins 215 Fuel Injection Pump / Injector Kit","طرمبة/طقم بخاخات كومنز 215","Cummins 215 (6BT / QSB Excavator)","Engine (المكينة)"],
+["4935792","4935792","Cummins Water Pump","طرمبة ماء كومنز","Cummins 6CT / 6CT375 / Cummins CL250","Cooling System (التبريد والرديتر)"],
+["D17-002-02","D1700202","Shangchai Fuel Filter","فلتر ديزل شانغشاي","Shangchai SC11 / CAT / Shangchai C6121","Filters & Belts (الفلاتر والسيور)"],
+["S00014311","S00014311","Shangchai SC9DF300 Water Pump","طرمبة ماء شانغشاي SC9","Shangchai SC9DF300","Cooling System (التبريد والرديتر)"],
+["KA100-9000200B","KA1009000200B","Yuchai Engine Overhaul / Core Assembly Part","قطعة توضيب مكينة يوتشاي","Yuchai Engine (يوتشاي) Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Engine (المكينة)"],
 ["DZ97189721101","DZ97189721102","SHACMAN X3000 Front Headlight Assembly LH/RH","فانوس أمامي شاكمان X3000","SHACMAN X3000","Body & Cab (البودي والكابينة)"],
 ["DZ97189931011","DZ97189931012","SHACMAN X3000 Front Bumper Steel/Plastic Center","صدام أمامي شاكمان X3000","SHACMAN X3000","Body & Cab (البودي والكابينة)"],
 ["DZ95189770010","DZ95189770020","SHACMAN F3000 Side Rearview Mirror Set","مراية جانبية شاكمان F3000","SHACMAN F3000 / X3000","Body & Cab (البودي والكابينة)"],
 ["WG1642720001","WG1642720002","HOWO Front Headlamp Assembly","فانوس أمامي هاو","Sinotruk HOWO","Body & Cab (البودي والكابينة)"],
-["WG1642440021","AZ1642440021","HOWO Cab Air Spring Shock Absorber","مساعد هواء كابينة هاو","Sinotruk HOWO / T7H","Suspension & Chassis (التعليق والشاسيه)"],
+["WG1642440021","AZ1642440021","HOWO Cab Air Spring Shock Absorber","مساعد هواء كابينة هاو","Sinotruk HOWO / T7H","Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ93189680015","DZ93189680016","SHACMAN Cab Hydraulic Tilt Pump","طرمبة رفع كابينة شاكمان","SHACMAN F3000 / X3000","Body & Cab (البودي والكابينة)"],
 ["803502418","252100451","XCMG / SDLG Loader Cab Door Lock & Handle Set","كالون ومقبض باب كابينة شيول","XCMG / SDLG / SEM","Body & Cab (البودي والكابينة)"],
-["DZ9112520025","WG9112520025","Heavy Truck Front Leaf Spring Main Blade","ريشة سستة أمامية رئيسية شاكمان/هاو","SHACMAN / HOWO","Suspension & Chassis (التعليق والشاسيه)"]
+["DZ9112520025","WG9112520025","Heavy Truck Front Leaf Spring Main Blade","ريشة سستة أمامية رئيسية شاكمان/هاو","SHACMAN / HOWO","Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["AZ9231320271","WG9231320271","HOWO Crown Wheel & Pinion Set","طقم كارونة وبنيون دفرنس هاوو","Sinotruk HOWO / Hande Axle","Axles & Differential (الدفرنسات والكارونة)"],
+["612600090506","612600090506","Weichai Oil Pressure Sensor","حساس ضغط زيت ويتشاي","Weichai WP10 / Weichai WP12 (430/460HP Electronic) / SHACMAN","Electrical & Sensors (الكهرباء والحساسات)"]
 ];
-var CATEGORIES=["Filters","Cooling System","Engine","Transmission","Hydraulics","Axle & Drivetrain","Brakes","Electrical","Undercarriage","Body & Cab (البودي والكابينة)","Suspension & Chassis (التعليق والشاسيه)"];
+/* Full 10-system bumper-to-bumper machine tree (أنظمة المعدة الكاملة الـ 10) — the only system categories. */
+var CATEGORIES=["Engine (المكينة)","Transmission & Clutch (الجيربوكس والدبرياج)","Axles & Differential (الدفرنسات والكارونة)","Hydraulics (الهيدروليك والطرمبات)","Brakes & Air System (الفرامل والهواء)","Electrical & Sensors (الكهرباء والحساسات)","Cooling System (التبريد والرديتر)","Filters & Belts (الفلاتر والسيور)","Body & Cab (البودي والكابينة)","Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"];
+/* Old category names -> 10-system tree. Unknown/custom shop categories stay as-is. */
+var CATEGORY_MAP={"Engine":"Engine (المكينة)","Transmission":"Transmission & Clutch (الجيربوكس والدبرياج)","Axle & Drivetrain":"Axles & Differential (الدفرنسات والكارونة)","Hydraulics":"Hydraulics (الهيدروليك والطرمبات)","Brakes":"Brakes & Air System (الفرامل والهواء)","Electrical":"Electrical & Sensors (الكهرباء والحساسات)","Cooling System":"Cooling System (التبريد والرديتر)","Filters":"Filters & Belts (الفلاتر والسيور)","Body & Cab":"Body & Cab (البودي والكابينة)","Suspension & Chassis":"Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)","Suspension & Chassis (التعليق والشاسيه)":"Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)","Undercarriage":"Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"};
+function mapCategory(c){return CATEGORY_MAP[c]||c;}
 var WEICHAI_SERIES=["Weichai WD615 (Mechanical)","Weichai WP10 (Mechanical)","Weichai WP10 (Common Rail Electronic)","Weichai WP12 (430/460HP Electronic)","Weichai WP4 / WP6 (Deutz Series - Loaders)"];
 var ENGINE_FILTERS=["Weichai WD615","Weichai WD618","Weichai WP10","Sinotruk MC11 (MAN)","Deutz WP6G125E22","Cummins 6CT / 6CT375","Cummins 9.3 (QSL9.3)","Cummins 215 (6BT / QSB Excavator)","Cummins CL250","CAT / Shangchai C6121","Shangchai SC11","Shangchai SC9DF300","Yuchai 6105 (YC6105)","Yuchai 6108 (YC6108)"];
 var KNOWN_BRANDS=WEICHAI_SERIES.concat(ENGINE_FILTERS).concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Caterpillar China (كتربلر صيني)","Yuchai Engine (يوتشاي)"]);
@@ -342,7 +353,7 @@ function idbTx(store,mode,fn){return new Promise(function(res,rej){
   var r=fn(st); if(r)r.onsuccess=function(){out=r.result;};
   tx.oncomplete=function(){res(out);}; tx.onerror=function(){rej(tx.error);};
 });}
-var SEED_VERSION=8; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56); v6: workshop engine filters +10 parts (57-66) + exact-filter remap; v7: +8 Body & Cab / Suspension & Chassis parts (67-74); v8: dimensions/specs field on all parts (known seed dims filled, shop parts get empty) */
+var SEED_VERSION=9; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56); v6: workshop engine filters +10 parts (57-66) + exact-filter remap; v7: +8 Body & Cab / Suspension & Chassis parts (67-74); v8: dimensions/specs field on all parts (known seed dims filled, shop parts get empty); v9: 10-system bumper-to-bumper category tree (old categories remapped, custom kept) + crown wheel/pinion + oil pressure sensor (75-76) */
 /* Pre-v3 generic Weichai brandModel values, by OEM. Migration rewrites brandModel ONLY
    when it still equals the old seed value — a shop-edited brandModel is never replaced,
    and no other field (SMACC/shelf/names/notes) is touched. */
@@ -392,6 +403,9 @@ function migrateSeed(prevVer){
         p.brandModel=seedById[p.id||normId(p.oem)].brandModel;changed++;}
     });
   }
+  if(prevVer<9){ /* v9: remap old categories into the 10-system tree; custom categories and all other data untouched */
+    parts.forEach(function(p){var nc=mapCategory(p.category);if(nc!==p.category){p.category=nc;changed++;}});
+  }
   if(prevVer<8){ /* v8: dimensions field — seed rows get known dims, shop parts empty; nothing else touched */
     parts.forEach(function(p){
       if(p.dimensions===undefined||p.dimensions===null){
@@ -438,28 +452,28 @@ ar:{title:"كتالوج قطع المعدات والشاحنات الصينية"
 stTotal:"إجمالي القطع",stShown:"المعروضة الآن",stBrands:"علامة / مصنع",stCats:"نظام / فئة",searchH:"البحث الفوري والفلاتر",
 searchL:"بحث برقم القطعة، البديل، الاسم، المقاس، SMACC، الرف…",brandL:"العلامة Brand",modelL:"الموديل Model",catL:"النظام System",
 vinH:"مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)",vinBtn:"فك الرقم",dataH:"إدارة بيانات المحل",finderH:"كاشف القطع الممسوحة الرقم (Unknown Part Finder)",finderSub:"ابحث بالمقاس في شريط البحث أعلاه بأي صيغة (120x140x13 / 120*140*13 / M20x1.5 / 8PK1420 / 24V 11T)، أو احسب كود الرولمان من مقاساته.",bearingBtn:"حاسبة الرولمان ISO",unknownBtn:"قطعة مجهولة / استفسار مورد",
-impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (74)",relock:"قفل التطبيق (إعادة التفعيل)",
+impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (76)",relock:"قفل التطبيق (إعادة التفعيل)",
 footer:"بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.",
 all:"الكل",empty:"لا توجد قطع مطابقة — جرّب كلمة بحث أخرى أو امسح الفلاتر.",edit:"تعديل",notes:"ملاحظات",
 heads:["رقم القطعة OEM","البدائل Cross-Ref","الاسم","العلامة / الموديل","النظام","المقاسات","SMACC","الرف",""],
 count:function(a,b){return "عرض "+a+" من "+b+" قطعة";},jump:"عرض قطعها المطابقة",unknown:"بادئة غير معروفة — جرّب LZG أو LZZ أو موديلًا مثل LW500FN / SY215C.",
 saved:"تم الحفظ",deleted:"تم الحذف",imported:function(a,u){return "الاستيراد: "+a+" جديدة، "+u+" محدّثة";},
-restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (74 قطعة). متأكد؟",
+restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (76 قطعة). متأكد؟",
 confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
-cancel:"إلغاء",save:"حفظ",del:"حذف",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة."},
+cancel:"إلغاء",save:"حفظ",del:"حذف",imgBtn:"بحث عن صورة القطعة في كتالوجات الصين",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة."},
 en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, dimensions, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
 vinH:"VIN / Serial Decoder",vinBtn:"Decode",dataH:"Shop Data Management",finderH:"Unknown / Worn-Out Part Finder",finderSub:"Search by dimensions above in any format (120x140x13 / 120*140*13 / M20x1.5 / 8PK1420 / 24V 11T), or compute a bearing code from its size.",bearingBtn:"ISO Bearing Calculator",unknownBtn:"Unknown Part / Supplier Inquiry",
-impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (74)",relock:"Lock App (Re-activate)",
+impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (76)",relock:"Lock App (Re-activate)",
 footer:"Your data is stored locally in this browser (IndexedDB) — take a JSON backup regularly and keep it off-device.",
 all:"All",empty:"No matching parts — try another search or clear filters.",edit:"Edit",notes:"Notes",
 heads:["OEM Part No.","Cross-Reference","Name","Brand / Model","System","Dimensions","SMACC","Shelf",""],
 count:function(a,b){return "Showing "+a+" of "+b+" parts";},jump:"Show matching parts",unknown:"Unknown prefix — try LZG, LZZ, or a model like LW500FN / SY215C.",
 saved:"Saved",deleted:"Deleted",imported:function(a,u){return "Import: "+a+" added, "+u+" updated";},
-restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 74-part seed. Sure?",
+restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 76-part seed. Sure?",
 confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
-cancel:"Cancel",save:"Save",del:"Delete",badFile:"Invalid file — check format and columns."}
+cancel:"Cancel",save:"Save",del:"Delete",imgBtn:"Part Image in China Catalogs",badFile:"Invalid file — check format and columns."}
 };
 function t(){return T[lang];}
 function applyLang(){
@@ -496,6 +510,51 @@ function applyLang(){
   document.getElementById("deleteBtn").textContent=d.del;
   document.getElementById("theadRow").innerHTML=d.heads.map(function(h){return "<th>"+esc(h)+"</th>";}).join("");
   buildFilters();render();
+}
+
+/* ============ Part-number prefix decoder + China catalog image search ============ */
+var PREFIX_RULES=[
+{pre:"DZ97",label:"SHACMAN X3000",ar:"شاكمان X3000 — بودي وكابينة غالبًا",en:"SHACMAN X3000 — mostly body & cab"},
+{pre:"DZ95",label:"SHACMAN F3000",ar:"شاكمان F3000",en:"SHACMAN F3000"},
+{pre:"DZ93",label:"SHACMAN F3000",ar:"شاكمان F3000 — شاسيه وكابينة",en:"SHACMAN F3000 — chassis & cab"},
+{pre:"WG16",label:"HOWO Cab",ar:"هاوو — كابينة",en:"HOWO — cab"},
+{pre:"AZ16",label:"HOWO Cab",ar:"هاوو — كابينة",en:"HOWO — cab"},
+{pre:"WG91",label:"HOWO Chassis/Axle",ar:"هاوو — شاسيه ودفرنس",en:"HOWO — chassis & axle"},
+{pre:"AZ92",label:"HOWO Chassis/Axle",ar:"هاوو — شاسيه ودفرنس",en:"HOWO — chassis & axle"},
+{pre:"B3000",label:"Yuchai Engine (يوتشاي)",ar:"محرك يوتشاي",en:"Yuchai engine"},
+{pre:"J3100",label:"Yuchai Engine (يوتشاي)",ar:"محرك يوتشاي",en:"Yuchai engine"},
+{pre:"KA100",label:"Yuchai Engine (يوتشاي)",ar:"محرك يوتشاي",en:"Yuchai engine"},
+{pre:"6126",label:"Weichai Engine (ويتشاي)",ar:"محرك ويتشاي WP10/WP12",en:"Weichai WP10/WP12 engine"},
+{pre:"6150",label:"Weichai Engine (ويتشاي)",ar:"محرك ويتشاي WD615",en:"Weichai WD615 engine"},
+{pre:"1302",label:"Deutz Engine (دويتز)",ar:"محرك دويتز WP6",en:"Deutz WP6 engine"},
+{pre:"1315",label:"ZF Transmission",ar:"جيربوكس ZF",en:"ZF transmission"},
+{pre:"0734",label:"ZF Transmission",ar:"جيربوكس ZF — صوف وأختام غالبًا",en:"ZF transmission — seals mostly"},
+{pre:"0501",label:"ZF Transmission",ar:"جيربوكس ZF — بلوف تحكم غالبًا",en:"ZF transmission — control valves mostly"},
+{pre:"522-",label:"SEM",ar:"معدات SEM",en:"SEM equipment"},
+{pre:"803",label:"XCMG",ar:"معدات XCMG",en:"XCMG equipment"},
+{pre:"252",label:"XCMG",ar:"معدات XCMG",en:"XCMG equipment"},
+{pre:"W0",label:"SEM",ar:"معدات SEM",en:"SEM equipment"}
+];
+function decodePrefix(q){
+  var raw=String(q||"").trim().toUpperCase();
+  if(raw.length<3)return null;
+  var compact=raw.replace(/[\s]/g,"");
+  for(var i=0;i<PREFIX_RULES.length;i++){
+    var pre=PREFIX_RULES[i].pre;
+    if((pre.indexOf("-")>=0?raw:compact).indexOf(pre)===0)return PREFIX_RULES[i];
+  }
+  return null;
+}
+function updatePrefixHint(){
+  var box=document.getElementById("prefixHint"),q=document.getElementById("q").value;
+  var rule=decodePrefix(q);
+  if(!rule){box.style.display="none";box.innerHTML="";return;}
+  var desc=lang==="ar"?rule.ar:rule.en;
+  box.innerHTML="🔎 <b>"+esc(q.trim().toUpperCase())+"</b> ← <b>"+esc(rule.label)+"</b> — "+esc(desc);
+  box.style.display="block";
+}
+function partImageUrl(oem){
+  return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent('"'+String(oem).trim()+'" spare part');
 }
 
 /* ============ Filters & rendering ============ */
@@ -558,7 +617,11 @@ function render(){
   document.getElementById("stShown").textContent=rows.length;
   document.getElementById("countLine").textContent=d.count(rows.length,parts.length);
   document.getElementById("empty").style.display=rows.length?"none":"block";
-  document.getElementById("empty").textContent=d.empty;
+  var qNow=document.getElementById("q").value.trim();
+  document.getElementById("empty").innerHTML=esc(d.empty)+
+    (qNow&&/[0-9A-Za-z]/.test(qNow)&&!/[\u0600-\u06FF]/.test(qNow)
+      ?"<br><br><a class='imgbtn' target='_blank' rel='noopener' href='"+esc(partImageUrl(qNow))+"'>📷 "+esc(d.imgBtn)+": "+esc(qNow)+"</a>":"");
+  updatePrefixHint();
   document.getElementById("tbody").innerHTML=rows.map(function(p){
     var name=lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr);
     var name2=lang==="ar"?p.nameEn:p.nameAr;
@@ -570,7 +633,8 @@ function render(){
     "<td class='dims'>"+esc(p.dimensions||"—")+"</td>"+
     "<td class='smacc'>"+esc(p.smacc)+"</td>"+
     "<td class='shelf'>"+esc(p.shelf)+"</td>"+
-    "<td><button type='button' data-edit='"+esc(p.id)+"'>"+esc(d.edit)+"</button></td></tr>";
+    "<td><button type='button' data-edit='"+esc(p.id)+"'>"+esc(d.edit)+"</button>"+
+    "<br><a class='imgbtn' target='_blank' rel='noopener' href='"+esc(partImageUrl(p.oem))+"'>📷 "+esc(d.imgBtn)+"</a></td></tr>";
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"),function(b){
     b.addEventListener("click",function(){openModal(b.getAttribute("data-edit"));});
@@ -649,6 +713,7 @@ function mapHeaders(headers){
   return map;
 }
 function upsertPart(p){
+  p.category=mapCategory(p.category||"Filters & Belts (الفلاتر والسيور)");
   p.id=normId(p.oem);if(!p.id)return "skip";
   var i=parts.findIndex(function(x){return x.id===p.id;});
   if(i>=0){var old=parts[i];
@@ -666,7 +731,7 @@ async function importCSVText(text){
     var row=rows[r],get=function(k){return map[k]!==undefined?String(row[map[k]]||"").trim():"";};
     if(!get("oem"))continue;
     var res=upsertPart({oem:get("oem"),cross:get("cross"),nameEn:get("nameEn"),nameAr:get("nameAr"),
-      brandModel:get("brandModel"),category:get("category")||"Filters",dimensions:get("dimensions"),smacc:get("smacc"),shelf:get("shelf"),notes:get("notes")});
+      brandModel:get("brandModel"),category:get("category")||"Filters & Belts (الفلاتر والسيور)",dimensions:get("dimensions"),smacc:get("smacc"),shelf:get("shelf"),notes:get("notes")});
     if(res==="added")added++;else if(res==="updated")updated++;
   }
   await persistAll();buildFilters();render();
@@ -931,7 +996,7 @@ document.getElementById("jsonFile").addEventListener("change",function(){
     if(!Array.isArray(list)||!list.length)throw new Error("bad");
     parts=list.filter(function(p){return p&&p.oem;}).map(function(p){
       return{id:normId(p.oem),oem:String(p.oem),cross:p.cross||"",nameEn:p.nameEn||"",nameAr:p.nameAr||"",
-        brandModel:p.brandModel||"",category:p.category||"Filters",dimensions:p.dimensions||"",smacc:p.smacc||"",shelf:p.shelf||"",notes:p.notes||""};});
+        brandModel:p.brandModel||"",category:mapCategory(p.category||"Filters & Belts (الفلاتر والسيور)"),dimensions:p.dimensions||"",smacc:p.smacc||"",shelf:p.shelf||"",notes:p.notes||""};});
     await persistAll();buildFilters();render();toast(t().restored(parts.length));
   }).catch(function(){toast(t().badFile);});
 });
@@ -945,7 +1010,7 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
-  isActivated:isActivated,verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
+  isActivated:isActivated,decodePrefix:decodePrefix,partImageUrl:partImageUrl,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode);
