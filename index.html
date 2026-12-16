@@ -84,6 +84,11 @@ a.imgbtn:hover,button.imgbtn:hover{border-color:var(--acc)}
 .compat h3{font-size:15px;color:var(--acc2);margin-bottom:10px}
 .compat .grid2{margin-bottom:10px}
 #compatError{display:none;color:var(--bad);font-weight:700;font-size:14px;margin-top:10px}
+#visualDrop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mut);line-height:1.8;cursor:pointer;background:#161b22}
+#visualDrop.drag{border-color:var(--acc);color:var(--acc2)}
+#visualPreview{display:none;max-width:220px;max-height:220px;border-radius:10px;border:1px solid var(--line);margin:12px auto 0}
+#visualStatus{display:none;color:var(--ok);font-weight:700;font-size:14px;margin-top:10px}
+.visualbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #uOut{min-height:220px;direction:ltr;text-align:left;line-height:1.6}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:disabled:hover{border-color:var(--line)}
@@ -179,6 +184,21 @@ button:disabled:hover{border-color:var(--line)}
       </div>
       <button id="compatBtn" class="primary" type="button">نسخ سؤال التطابق للذكاء الاصطناعي</button>
       <div id="compatError" role="alert"></div>
+    </div>
+    <div class="compat" id="visualTool">
+      <h3 id="t-visualH">معرّف القطعة بالصورة (Visual / Camera Part Identifier)</h3>
+      <p class="sub" id="t-visualSub" style="margin-bottom:12px">الصق صورة القطعة بـ Ctrl+V في أي مكان بالصفحة، أو اسحبها وأفلتها هنا، أو صوّرها بكاميرا الجوال. الصورة تبقى على جهازك ولا تُرفع لأي خادم.</p>
+      <div id="visualDrop" tabindex="0" role="button" aria-label="Visual part identifier drop zone">
+        <div id="t-visualDrop">📷 اسحب صورة القطعة وأفلتها هنا أو الصقها بـ Ctrl+V</div>
+        <img id="visualPreview" alt="Part photo preview">
+      </div>
+      <div class="visualbtns">
+        <button id="visualCamBtn" class="primary" type="button">تصوير بكاميرا الجوال</button>
+        <button id="visualCopyBtn" type="button">نسخ سؤال تعريف القطعة بالصورة للذكاء الاصطناعي</button>
+        <button id="visualClearBtn" type="button">مسح الصورة</button>
+        <input id="visualFile" type="file" accept="image/*" capture="environment" hidden>
+      </div>
+      <div id="visualStatus" role="status"></div>
     </div>
   </section>
 
@@ -485,7 +505,7 @@ restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confir
 confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
 cancel:"إلغاء",save:"حفظ",del:"حذف",imgBtn:"بحث عن صورة القطعة في كتالوجات الصين",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة.",
 xrefH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",xrefBtn:"بحث بدائل ومقاسات الفلتر (Fleetguard/Donaldson)",aiCopyBtn:"نسخ سؤال البدائل للذكاء الاصطناعي",aiCopied:"تم النسخ ✓ الصق الاستفسار في أي مساعد ذكاء اصطناعي",
-compatH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",compatSub:"مطابقة فلتر زبون مع فلتر موجود في المحل — هل يركب بداله من الموجود في المحل؟",compatAL:"رقم فلتر الزبون (Unknown Customer Filter)",compatBL:"رقم الفلتر الموجود عندنا (In-Stock Candidate Filter)",compatBtn:"نسخ سؤال التطابق للذكاء الاصطناعي",compatMissing:"أدخل رقمَي الفلترين أولًا: رقم فلتر الزبون ورقم الفلتر الموجود عندنا.",vinInqBtn:"استفسار مورد برقم الشاسيه / البليتة",vinNoParts:"لا توجد قطع لهذه العلامة في القاعدة بعد — استخدم زر الاستفسار للمورد.",vinMaker:"المصنّع",vinEngine:"محرك (بليتة)",vinCopied:"تم النسخ ✓ استفسار المورد جاهز للصق في واتساب"},
+compatH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",compatSub:"مطابقة فلتر زبون مع فلتر موجود في المحل — هل يركب بداله من الموجود في المحل؟",compatAL:"رقم فلتر الزبون (Unknown Customer Filter)",compatBL:"رقم الفلتر الموجود عندنا (In-Stock Candidate Filter)",compatBtn:"نسخ سؤال التطابق للذكاء الاصطناعي",compatMissing:"أدخل رقمَي الفلترين أولًا: رقم فلتر الزبون ورقم الفلتر الموجود عندنا.",vinInqBtn:"استفسار مورد برقم الشاسيه / البليتة",vinNoParts:"لا توجد قطع لهذه العلامة في القاعدة بعد — استخدم زر الاستفسار للمورد.",vinMaker:"المصنّع",vinEngine:"محرك (بليتة)",vinCopied:"تم النسخ ✓ استفسار المورد جاهز للصق في واتساب",visualH:"معرّف القطعة بالصورة (Visual / Camera Part Identifier)",visualSub:"الصق صورة القطعة بـ Ctrl+V في أي مكان بالصفحة، أو اسحبها وأفلتها هنا، أو صوّرها بكاميرا الجوال. الصورة تبقى على جهازك ولا تُرفع لأي خادم.",visualDrop:"📷 اسحب صورة القطعة وأفلتها هنا أو الصقها بـ Ctrl+V",visualCam:"تصوير بكاميرا الجوال",visualCopy:"نسخ سؤال تعريف القطعة بالصورة للذكاء الاصطناعي",visualClear:"مسح الصورة",visualReady:"الصورة جاهزة ✓ انسخ سؤال التعريف والصقه مع الصورة في أي مساعد ذكاء اصطناعي",visualNeed:"أضف صورة القطعة أولًا: الصقها بـ Ctrl+V أو اسحبها أو صوّرها بالكاميرا.",visualBad:"الملف ليس صورة صالحة — جرّب صورة أخرى.",visualCopied:"تم النسخ ✓ الصق السؤال مع الصورة المرفقة في أي مساعد ذكاء اصطناعي",visualCleared:"تم مسح الصورة"},
 en:{title:"China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, dimensions, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
@@ -500,7 +520,7 @@ restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset delete
 confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
 cancel:"Cancel",save:"Save",del:"Delete",imgBtn:"Part Image in China Catalogs",badFile:"Invalid file — check format and columns.",
 xrefH:"Smart AI Filter Cross-Check & Compatibility Tool",xrefBtn:"Search Filter Cross-References & Specs (Fleetguard/Donaldson)",aiCopyBtn:"Copy AI Cross-Reference Question",aiCopied:"Copied ✓ Paste the inquiry into any AI assistant",
-compatH:"Smart AI Filter Cross-Check & Compatibility Tool",compatSub:"Match a customer filter with an in-stock filter — can the one we have replace it?",compatAL:"Unknown Customer Filter",compatBL:"In-Stock Candidate Filter",compatBtn:"Copy AI Compatibility Question",compatMissing:"Enter both filter numbers first: the customer filter and our in-stock candidate.",vinInqBtn:"Supplier Inquiry by VIN / Engine Plate",vinNoParts:"No parts for this brand in the database yet — use the supplier inquiry button.",vinMaker:"Manufacturer",vinEngine:"Engine (plate)",vinCopied:"Copied ✓ Supplier inquiry ready to paste into WhatsApp"}
+compatH:"Smart AI Filter Cross-Check & Compatibility Tool",compatSub:"Match a customer filter with an in-stock filter — can the one we have replace it?",compatAL:"Unknown Customer Filter",compatBL:"In-Stock Candidate Filter",compatBtn:"Copy AI Compatibility Question",compatMissing:"Enter both filter numbers first: the customer filter and our in-stock candidate.",vinInqBtn:"Supplier Inquiry by VIN / Engine Plate",vinNoParts:"No parts for this brand in the database yet — use the supplier inquiry button.",vinMaker:"Manufacturer",vinEngine:"Engine (plate)",vinCopied:"Copied ✓ Supplier inquiry ready to paste into WhatsApp",visualH:"Visual / Camera Part Identifier",visualSub:"Paste a part photo with Ctrl+V anywhere on the page, drag & drop it here, or take it with the phone camera. The photo stays on your device and is never uploaded.",visualDrop:"📷 Drag & drop the part photo here or paste it with Ctrl+V",visualCam:"Take Photo (Phone Camera)",visualCopy:"Copy AI Visual Identification Question",visualClear:"Clear Photo",visualReady:"Photo ready ✓ Copy the identification question and paste it with the photo into any AI assistant",visualNeed:"Add the part photo first: paste with Ctrl+V, drag & drop, or use the camera.",visualBad:"That file is not a valid image — try another photo.",visualCopied:"Copied ✓ Paste the question together with the attached photo into any AI assistant",visualCleared:"Photo cleared"}
 };
 function t(){return T[lang];}
 function applyLang(){
@@ -529,6 +549,12 @@ function applyLang(){
   document.getElementById("t-compatAL").textContent=d.compatAL;
   document.getElementById("t-compatBL").textContent=d.compatBL;
   document.getElementById("compatBtn").textContent=d.compatBtn;
+  document.getElementById("t-visualH").textContent=d.visualH;
+  document.getElementById("t-visualSub").textContent=d.visualSub;
+  document.getElementById("t-visualDrop").textContent=d.visualDrop;
+  document.getElementById("visualCamBtn").textContent=d.visualCam;
+  document.getElementById("visualCopyBtn").textContent=d.visualCopy;
+  document.getElementById("visualClearBtn").textContent=d.visualClear;
   document.getElementById("importCsvBtn").textContent=d.impCsv;
   document.getElementById("exportCsvBtn").textContent=d.expCsv;
   document.getElementById("backupBtn").textContent=d.backup;
@@ -743,13 +769,13 @@ function vinInquiry(det){
   var kindZh=det.type==="vin"?"车架号 (VIN)":"发动机铭牌代码";
   return "السلام عليكم، أستفسر عن قطع غيار لهذه المعدة/الشاحنة:\n"+
   kindAr+": "+raw+"\nالمصنّع/المحرك: "+label+"\n"+
-  "أرجو تزويدي بقائمة القطع المتوفرة وأرقامها الأصلية والأسعار ومدة التوصيل. شكرًا.\n\n"+
+  "أرجو تزويدي بقائمة القطع المتوفرة وأرقامها الأصلية ومدة التوصيل. شكرًا.\n\n"+
   "Hello, I need spare parts for this machine/truck:\n"+
   kindEn+": "+raw+"\nManufacturer/Engine: "+label+"\n"+
-  "Please send available parts, OEM part numbers, prices and delivery time. Thank you.\n\n"+
+  "Please send available parts, OEM part numbers and delivery time. Thank you.\n\n"+
   "您好，我需要这台设备/卡车的配件：\n"+
   kindZh+"："+raw+"\n制造商/发动机："+label+"\n"+
-  "请提供可供配件、原厂零件号、价格和交货时间。谢谢。";
+  "请提供可供配件、原厂零件号和交货时间。谢谢。";
 }
 function copyVinInquiry(){
   if(!autoSearch)return false;
@@ -1144,21 +1170,21 @@ function unknownInquiry(specs,type,model,notes){
   lines.push("المقاسات المقاسة: "+specs);
   if(model)lines.push("المعدة / الموديل: "+model);
   if(notes)lines.push("ملاحظات: "+notes);
-  lines.push("هل متوفرة عندكم؟ أرسلوا لي الرقم الأصلي والسعر والكمية الدنيا ومدة التوصيل. شكرًا.");
+  lines.push("هل متوفرة عندكم؟ أرسلوا لي الرقم الأصلي والكمية الدنيا ومدة التوصيل. شكرًا.");
   lines.push("");
   lines.push("Hello, I have a part with a worn-out number and need its replacement:");
   if(type)lines.push("Part type: "+type);
   lines.push("Measured specs: "+specs);
   if(model)lines.push("Machine / model: "+model);
   if(notes)lines.push("Notes: "+notes);
-  lines.push("Is it available? Please send the OEM part number, price, minimum quantity and delivery time. Thank you.");
+  lines.push("Is it available? Please send the OEM part number, minimum quantity and delivery time. Thank you.");
   lines.push("");
   lines.push("您好，我有一个零件号码已磨损，需要找替代件：");
   if(type)lines.push("零件类型："+type);
   lines.push("测量尺寸："+specs);
   if(model)lines.push("设备/型号："+model);
   if(notes)lines.push("备注："+notes);
-  lines.push("请问有货吗？请提供原厂零件号、价格、最小起订量和交货时间。谢谢。");
+  lines.push("请问有货吗？请提供原厂零件号、最小起订量和交货时间。谢谢。");
   return lines.join("\n");
 }
 function genUnknown(){
@@ -1167,6 +1193,73 @@ function genUnknown(){
     document.getElementById("uType").value,document.getElementById("uModel").value,
     document.getElementById("uNotes").value);
   return out.value;
+}
+
+/* ============ Visual / Camera Part Identifier (معرّف القطعة بالصورة) ============
+   Photo stays on-device (FileReader preview only, never uploaded). */
+var visualImageData="",visualImageName="";
+function visualStatus(msg,bad){
+  var el=document.getElementById("visualStatus");
+  el.textContent=msg||"";el.style.display=msg?"block":"none";
+  el.style.color=bad?"var(--bad)":"var(--ok)";
+}
+function setVisualImage(file){
+  if(!file||!/^image\//.test(file.type||"")){visualStatus(t().visualBad,true);return false;}
+  visualImageName=file.name||"part-photo";
+  var reader=new FileReader();
+  reader.onload=function(){
+    visualImageData=String(reader.result||"");
+    var img=document.getElementById("visualPreview");
+    img.src=visualImageData;img.style.display="block";
+    visualStatus(t().visualReady,false);
+  };
+  reader.onerror=function(){visualStatus(t().visualBad,true);};
+  reader.readAsDataURL(file);
+  return true;
+}
+function clearVisualImage(){
+  visualImageData="";visualImageName="";
+  var img=document.getElementById("visualPreview");
+  img.removeAttribute("src");img.style.display="none";
+  document.getElementById("visualFile").value="";
+  visualStatus(t().visualCleared,false);
+}
+function visualAiPrompt(){
+  return "أنت خبير قطع غيار معدات ثقيلة وشاحنات صينية (Heavy Equipment Parts Identification Expert).\n"+
+  "الصورة المرفقة لقطعة غيار رقمها ممسوح أو غير واضح، من معدات/شاحنات صينية في السعودية والخليج (SHACMAN / HOWO / XCMG / SANY / SDLG / LiuGong / Shantui / SEM / Caterpillar China / محركات Weichai وYuchai وCummins وDeutz وShangchai وجيربوكسات ZF وFast Gear).\n\n"+
+  "المطلوب بدقة:\n"+
+  "1) عرّف القطعة من الصورة: ما هي؟ وما وظيفتها؟ ولأي نظام تنتمي (مكينة / جيربوكس ودبرياج / دفرنسات وكارونة / هيدروليك / فرامل وهواء / كهرباء وحساسات / تبريد / فلاتر وسيور / بودي وكابينة / شاسيه وسست وباكت)؟\n"+
+  "2) رقمها الأصلي OEM Part Number إن أمكن، وكل البدائل المطابقة Cross-Reference Equivalents من الشركات البديلة.\n"+
+  "3) العلامة والموديلات والمحركات التي تركب عليها (Application) بالضبط، وانتبه أن قطع سلاسل المحركات المتشابهة لا تتبادل دائمًا.\n"+
+  "4) المقاسات والمواصفات التي يجب قياسها للتأكد قبل الشراء (الأبعاد بالمليمتر mm، السن Thread، الربلة Gasket، عدد الأسنان/الثقوب، الفولت إن كانت كهربائية).\n"+
+  "5) نسبة ثقتك في التعريف، وما الصور أو القياسات الإضافية التي تحتاجها إن لم تكن متأكدًا.\n"+
+  "إن لم تكن متأكدًا من معلومة فقل ذلك صراحة ولا تخترع أرقامًا.";
+}
+function copyVisualPrompt(){
+  if(!visualImageData){visualStatus(t().visualNeed,true);return false;}
+  var text=visualAiPrompt();
+  function done(){visualStatus(t().visualCopied,false);toast(t().visualCopied);}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);done();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fallback);
+  }else fallback();
+  return true;
+}
+function handleVisualPaste(e){
+  var items=(e.clipboardData&&e.clipboardData.items)||[];
+  for(var i=0;i<items.length;i++){
+    if(items[i].type&&items[i].type.indexOf("image/")===0){
+      var file=items[i].getAsFile();
+      if(file){e.preventDefault();setVisualImage(file);return true;}
+    }
+  }
+  return false;
 }
 
 /* ============ Wire up ============ */
@@ -1185,6 +1278,27 @@ document.getElementById("bearingIn").addEventListener("keydown",function(e){if(e
 document.getElementById("compatBtn").addEventListener("click",copyAiCompat);
 ["compatA","compatB"].forEach(function(id){
   document.getElementById(id).addEventListener("keydown",function(e){if(e.key==="Enter")copyAiCompat();});});
+document.addEventListener("paste",handleVisualPaste);
+(function(){
+  var zone=document.getElementById("visualDrop");
+  ["dragenter","dragover"].forEach(function(ev){
+    zone.addEventListener(ev,function(e){e.preventDefault();zone.classList.add("drag");});});
+  ["dragleave","drop"].forEach(function(ev){
+    zone.addEventListener(ev,function(e){e.preventDefault();zone.classList.remove("drag");});});
+  zone.addEventListener("drop",function(e){
+    var files=e.dataTransfer&&e.dataTransfer.files;
+    if(files&&files.length)setVisualImage(files[0]);
+  });
+  zone.addEventListener("click",function(){document.getElementById("visualFile").click();});
+  document.addEventListener("dragover",function(e){e.preventDefault();});
+  document.addEventListener("drop",function(e){e.preventDefault();});
+})();
+document.getElementById("visualCamBtn").addEventListener("click",function(){
+  document.getElementById("visualFile").click();});
+document.getElementById("visualFile").addEventListener("change",function(){
+  if(this.files&&this.files.length)setVisualImage(this.files[0]);});
+document.getElementById("visualCopyBtn").addEventListener("click",copyVisualPrompt);
+document.getElementById("visualClearBtn").addEventListener("click",clearVisualImage);
 document.getElementById("unknownBtn").addEventListener("click",function(){
   document.getElementById("unknownBg").style.display="flex";
   document.getElementById("uSpecs").focus();});
@@ -1251,7 +1365,7 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
-  isActivated:isActivated,decodePrefix:decodePrefix,detectVinWmi:detectVinWmi,detectEnginePlate:detectEnginePlate,detectAutoSearch:detectAutoSearch,vinInquiry:vinInquiry,copyVinInquiry:copyVinInquiry,autoSearchState:function(){return autoSearch;},partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
+  isActivated:isActivated,decodePrefix:decodePrefix,detectVinWmi:detectVinWmi,detectEnginePlate:detectEnginePlate,detectAutoSearch:detectAutoSearch,vinInquiry:vinInquiry,copyVinInquiry:copyVinInquiry,autoSearchState:function(){return autoSearch;},partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,setVisualImage:setVisualImage,clearVisualImage:clearVisualImage,visualAiPrompt:visualAiPrompt,copyVisualPrompt:copyVisualPrompt,handleVisualPaste:handleVisualPaste,visualState:function(){return{hasImage:!!visualImageData,name:visualImageName};},runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode);
