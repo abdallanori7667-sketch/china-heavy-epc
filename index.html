@@ -73,6 +73,9 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 #bearingResult b{color:var(--ok)}
 #prefixHint{display:none;margin-top:10px;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:8px;padding:10px 14px;font-weight:700;line-height:1.7}
 #prefixHint b{color:var(--acc2)}
+#vinHint{display:none;margin-top:10px;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:8px;padding:10px 14px;font-weight:700;line-height:1.9}
+#vinHint b{color:var(--ok)}
+#vinHint .imgbtn{font-size:13px;padding:8px 12px;margin-inline-start:8px}
 a.imgbtn,button.imgbtn{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--acc2);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--panel2);white-space:nowrap}
 a.imgbtn:hover,button.imgbtn:hover{border-color:var(--acc)}
 .empty .xrefbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
@@ -141,6 +144,7 @@ button:disabled:hover{border-color:var(--line)}
       <div><label id="t-catL">النظام System</label><select id="fCat"></select></div>
     </div>
     <div id="prefixHint" role="status"></div>
+    <div id="vinHint" role="status"></div>
   </section>
 
   <section class="card">
@@ -480,7 +484,7 @@ restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confir
 confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
 cancel:"إلغاء",save:"حفظ",del:"حذف",imgBtn:"بحث عن صورة القطعة في كتالوجات الصين",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة.",
 xrefH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",xrefBtn:"بحث بدائل ومقاسات الفلتر (Fleetguard/Donaldson)",aiCopyBtn:"نسخ سؤال البدائل للذكاء الاصطناعي",aiCopied:"تم النسخ ✓ الصق الاستفسار في أي مساعد ذكاء اصطناعي",
-compatH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",compatSub:"مطابقة فلتر زبون مع فلتر موجود في المحل — هل يركب بداله من الموجود في المحل؟",compatAL:"رقم فلتر الزبون (Unknown Customer Filter)",compatBL:"رقم الفلتر الموجود عندنا (In-Stock Candidate Filter)",compatBtn:"نسخ سؤال التطابق للذكاء الاصطناعي",compatMissing:"أدخل رقمَي الفلترين أولًا: رقم فلتر الزبون ورقم الفلتر الموجود عندنا."},
+compatH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",compatSub:"مطابقة فلتر زبون مع فلتر موجود في المحل — هل يركب بداله من الموجود في المحل؟",compatAL:"رقم فلتر الزبون (Unknown Customer Filter)",compatBL:"رقم الفلتر الموجود عندنا (In-Stock Candidate Filter)",compatBtn:"نسخ سؤال التطابق للذكاء الاصطناعي",compatMissing:"أدخل رقمَي الفلترين أولًا: رقم فلتر الزبون ورقم الفلتر الموجود عندنا.",vinInqBtn:"استفسار مورد برقم الشاسيه / البليتة",vinNoParts:"لا توجد قطع لهذه العلامة في القاعدة بعد — استخدم زر الاستفسار للمورد.",vinMaker:"المصنّع",vinEngine:"محرك (بليتة)",vinCopied:"تم النسخ ✓ استفسار المورد جاهز للصق في واتساب"},
 en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, dimensions, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
@@ -495,7 +499,7 @@ restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset delete
 confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
 cancel:"Cancel",save:"Save",del:"Delete",imgBtn:"Part Image in China Catalogs",badFile:"Invalid file — check format and columns.",
 xrefH:"Smart AI Filter Cross-Check & Compatibility Tool",xrefBtn:"Search Filter Cross-References & Specs (Fleetguard/Donaldson)",aiCopyBtn:"Copy AI Cross-Reference Question",aiCopied:"Copied ✓ Paste the inquiry into any AI assistant",
-compatH:"Smart AI Filter Cross-Check & Compatibility Tool",compatSub:"Match a customer filter with an in-stock filter — can the one we have replace it?",compatAL:"Unknown Customer Filter",compatBL:"In-Stock Candidate Filter",compatBtn:"Copy AI Compatibility Question",compatMissing:"Enter both filter numbers first: the customer filter and our in-stock candidate."}
+compatH:"Smart AI Filter Cross-Check & Compatibility Tool",compatSub:"Match a customer filter with an in-stock filter — can the one we have replace it?",compatAL:"Unknown Customer Filter",compatBL:"In-Stock Candidate Filter",compatBtn:"Copy AI Compatibility Question",compatMissing:"Enter both filter numbers first: the customer filter and our in-stock candidate.",vinInqBtn:"Supplier Inquiry by VIN / Engine Plate",vinNoParts:"No parts for this brand in the database yet — use the supplier inquiry button.",vinMaker:"Manufacturer",vinEngine:"Engine (plate)",vinCopied:"Copied ✓ Supplier inquiry ready to paste into WhatsApp"}
 };
 function t(){return T[lang];}
 function applyLang(){
@@ -654,6 +658,127 @@ function copyAiCompat(){
   return true;
 }
 
+
+/* ============ Instant offline VIN WMI (first 3 chars) & Engine Plate decoder in search ============ */
+var WMI_RULES=[
+{wmi:"LZZ",label:"Sinotruk / HOWO",brand:"HOWO"},
+{wmi:"LZG",label:"SHACMAN",brand:"SHACMAN"},
+{wmi:"LXG",label:"XCMG",brand:"XCMG"},
+{wmi:"LUG",label:"SDLG",brand:"SDLG"},
+{wmi:"L6T",label:"SANY",brand:"SANY"},
+{wmi:"SY",label:"SANY",brand:"SANY"},
+{wmi:"LFW",label:"FAW",brand:"FAW"},
+{wmi:"LVB",label:"Foton",brand:"Foton"},
+{wmi:"LFT",label:"Foton",brand:"Foton"},
+{wmi:"LGA",label:"Dongfeng",brand:"Dongfeng"}];
+var ENGINE_PLATES=[
+{code:"WP6G125E22",filter:"Deutz WP6G125E22"},
+{code:"SC9DF300",filter:"Shangchai SC9DF300"},
+{code:"WD615",filter:"Weichai WD615"},
+{code:"WD618",filter:"Weichai WD618"},
+{code:"YC6105",filter:"Yuchai 6105 (YC6105)"},
+{code:"YC6108",filter:"Yuchai 6108 (YC6108)"},
+{code:"QSL9.3",filter:"Cummins 9.3 (QSL9.3)"},
+{code:"CL250",filter:"Cummins CL250"},
+{code:"C6121",filter:"CAT / Shangchai C6121"},
+{code:"WP10",filter:"Weichai WP10"},
+{code:"MC11",filter:"Sinotruk MC11 (MAN)"},
+{code:"SC11",filter:"Shangchai SC11"},
+{code:"6CT",filter:"Cummins 6CT / 6CT375"}];
+var autoSearch=null,autoSetBrand="";
+function detectVinWmi(q){
+  var compact=String(q||"").trim().toUpperCase().replace(/[\s-]/g,"");
+  if(!/^[A-Z0-9]+$/.test(compact))return null;
+  if(compact.length!==17&&compact.length>17)return null;
+  for(var i=0;i<WMI_RULES.length;i++){
+    var r=WMI_RULES[i];
+    if(compact.indexOf(r.wmi)===0&&(compact.length===17||compact.length>=r.wmi.length))
+      return{type:"vin",code:r.wmi,label:r.label,brand:r.brand,raw:String(q).trim(),fullVin:compact.length===17};
+  }
+  return null;
+}
+function detectEnginePlate(q){
+  var up=String(q||"").toUpperCase();
+  for(var i=0;i<ENGINE_PLATES.length;i++){
+    var e=ENGINE_PLATES[i];
+    var escCode=e.code.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    if(new RegExp("(^|[^A-Z0-9])"+escCode+"([^A-Z0-9]|$)").test(up))
+      return{type:"engine",code:e.code,label:e.filter,brand:e.filter,raw:String(q).trim()};
+  }
+  return null;
+}
+function detectAutoSearch(q){
+  var raw=String(q||"").trim();
+  if(!raw)return null;
+  var compact=raw.toUpperCase().replace(/[\s-]/g,"");
+  if(/^[A-Z0-9]{17}$/.test(compact)){var v=detectVinWmi(raw);if(v)return v;}
+  var eng=detectEnginePlate(raw);
+  if(eng)return eng;
+  return detectVinWmi(raw);
+}
+function applyAutoSearch(){
+  var q=document.getElementById("q").value;
+  var det=detectAutoSearch(q);
+  var brandEl=document.getElementById("fBrand");
+  if(!det){
+    if(autoSearch&&autoSetBrand&&brandEl.value===autoSetBrand){brandEl.value="";buildFilters();}
+    autoSearch=null;autoSetBrand="";
+    return null;
+  }
+  var key=det.type+":"+det.code+":"+det.raw.toUpperCase();
+  if(!autoSearch||autoSearch._key!==key){
+    var hasOption=Array.prototype.some.call(brandEl.options,function(o){return o.value===det.brand;});
+    if(hasOption){brandEl.value=det.brand;autoSetBrand=det.brand;buildFilters();
+      if(brandEl.value!==det.brand)brandEl.value=det.brand;}
+    else autoSetBrand="";
+    det._key=key;autoSearch=det;
+  }else autoSearch.raw=det.raw;
+  return autoSearch;
+}
+function vinInquiry(det){
+  var raw=det.raw,label=det.label;
+  var kindAr=det.type==="vin"?"رقم الشاسيه (VIN)":"كود بليتة المحرك (Engine Plate)";
+  var kindEn=det.type==="vin"?"VIN (chassis number)":"Engine plate code";
+  var kindZh=det.type==="vin"?"车架号 (VIN)":"发动机铭牌代码";
+  return "السلام عليكم، أستفسر عن قطع غيار لهذه المعدة/الشاحنة:\n"+
+  kindAr+": "+raw+"\nالمصنّع/المحرك: "+label+"\n"+
+  "أرجو تزويدي بقائمة القطع المتوفرة وأرقامها الأصلية والأسعار ومدة التوصيل. شكرًا.\n\n"+
+  "Hello, I need spare parts for this machine/truck:\n"+
+  kindEn+": "+raw+"\nManufacturer/Engine: "+label+"\n"+
+  "Please send available parts, OEM part numbers, prices and delivery time. Thank you.\n\n"+
+  "您好，我需要这台设备/卡车的配件：\n"+
+  kindZh+"："+raw+"\n制造商/发动机："+label+"\n"+
+  "请提供可供配件、原厂零件号、价格和交货时间。谢谢。";
+}
+function copyVinInquiry(){
+  if(!autoSearch)return false;
+  var text=vinInquiry(autoSearch);
+  function done(){toast(t().vinCopied);}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);done();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fallback);
+  }else fallback();
+  return true;
+}
+function updateVinHint(){
+  var box=document.getElementById("vinHint");
+  if(!autoSearch){box.style.display="none";box.innerHTML="";return;}
+  var d=t(),det=autoSearch;
+  var kind=det.type==="vin"?(det.fullVin?"VIN":"WMI "+det.code):d.vinEngine+" "+det.code;
+  var noParts=["FAW","Foton","Dongfeng"].indexOf(det.brand)>=0;
+  box.innerHTML="🚛 <b>"+esc(det.raw.toUpperCase())+"</b> ← "+esc(kind)+" — <b>"+esc(det.label)+"</b>"+
+    (noParts?"<br>"+esc(d.vinNoParts):"")+
+    " <button type='button' class='imgbtn' id='vinInqBtn'>📋 "+esc(d.vinInqBtn)+"</button>";
+  box.style.display="block";
+  document.getElementById("vinInqBtn").addEventListener("click",copyVinInquiry);
+}
+
 /* ============ Filters & rendering ============ */
 function brandsOf(p){var s=" "+p.brandModel+" ",low=s.toLowerCase();
   return KNOWN_BRANDS.filter(function(b){
@@ -685,7 +810,12 @@ function buildFilters(){
   document.getElementById("stCats").textContent=cats.length;
 }
 function filtered(){
+  var det=applyAutoSearch();
   var rawQ=document.getElementById("q").value.trim().toLowerCase();
+  if(det&&det.type==="vin")rawQ="";
+  else if(det&&det.type==="engine"){
+    rawQ=rawQ.replace(new RegExp("(^|[^0-9a-z])"+det.code.toLowerCase().replace(/\./g,"\\.")+"([^0-9a-z]|$)","g")," ").trim();
+  }
   var q=normSearch(rawQ);
   var qTerms=rawQ.split(/[^0-9a-z\u0600-\u06FF]+/).filter(function(x){return x;});
   var shortTerm=function(x){return /^[a-z\u0600-\u06FF]{2,3}$/.test(x);}; /* SEM/CAT/ZF: whole word, never inside "Assembly" */
@@ -693,6 +823,10 @@ function filtered(){
   var model=document.getElementById("fModel").value;
   var cat=document.getElementById("fCat").value;
   return parts.filter(function(p){
+    if(det&&det.type==="vin"){
+      if(["FAW","Foton","Dongfeng"].indexOf(det.brand)>=0)return false;
+      if(brandsOf(p).indexOf(det.brand)<0)return false;
+    }
     if(brand&&brandsOf(p).indexOf(brand)<0)return false;
     if(model&&modelsOf(p).indexOf(model)<0)return false;
     if(cat&&p.category!==cat)return false;
@@ -724,7 +858,7 @@ function render(){
        "<button type='button' class='imgbtn' id='aiCopyBtn' data-pn='"+esc(qNow)+"'>🤖 "+esc(d.aiCopyBtn)+"</button></div>":"");
   var aiBtn=document.getElementById("aiCopyBtn");
   if(aiBtn)aiBtn.addEventListener("click",function(){copyAiCrossRef(aiBtn.getAttribute("data-pn"));});
-  updatePrefixHint();
+  updatePrefixHint();updateVinHint();
   document.getElementById("tbody").innerHTML=rows.map(function(p){
     var name=lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr);
     var name2=lang==="ar"?p.nameEn:p.nameAr;
@@ -1116,7 +1250,7 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
-  isActivated:isActivated,decodePrefix:decodePrefix,partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
+  isActivated:isActivated,decodePrefix:decodePrefix,detectVinWmi:detectVinWmi,detectEnginePlate:detectEnginePlate,detectAutoSearch:detectAutoSearch,vinInquiry:vinInquiry,copyVinInquiry:copyVinInquiry,autoSearchState:function(){return autoSearch;},partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode);
