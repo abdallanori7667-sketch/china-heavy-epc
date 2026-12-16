@@ -73,8 +73,10 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 #bearingResult b{color:var(--ok)}
 #prefixHint{display:none;margin-top:10px;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:8px;padding:10px 14px;font-weight:700;line-height:1.7}
 #prefixHint b{color:var(--acc2)}
-a.imgbtn{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--acc2);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--panel2);white-space:nowrap}
-a.imgbtn:hover{border-color:var(--acc)}
+a.imgbtn,button.imgbtn{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--acc2);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--panel2);white-space:nowrap}
+a.imgbtn:hover,button.imgbtn:hover{border-color:var(--acc)}
+.empty .xrefbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.empty .xrefbtns .imgbtn{font-size:14px;padding:10px 14px;margin-top:0}
 #uOut{min-height:220px;direction:ltr;text-align:left;line-height:1.6}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:disabled:hover{border-color:var(--line)}
@@ -460,7 +462,8 @@ count:function(a,b){return "عرض "+a+" من "+b+" قطعة";},jump:"عرض ق�
 saved:"تم الحفظ",deleted:"تم الحذف",imported:function(a,u){return "الاستيراد: "+a+" جديدة، "+u+" محدّثة";},
 restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (76 قطعة). متأكد؟",
 confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
-cancel:"إلغاء",save:"حفظ",del:"حذف",imgBtn:"بحث عن صورة القطعة في كتالوجات الصين",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة."},
+cancel:"إلغاء",save:"حفظ",del:"حذف",imgBtn:"بحث عن صورة القطعة في كتالوجات الصين",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة.",
+xrefH:"بدائل الفلاتر الذكية (Filter Cross-Reference & AI Lookup)",xrefBtn:"بحث بدائل الفلتر عالمياً (Fleetguard / Donaldson)",aiCopyBtn:"نسخ استفسار الذكاء الاصطناعي للبدائل",aiCopied:"تم النسخ ✓ الصق الاستفسار في أي مساعد ذكاء اصطناعي"},
 en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, dimensions, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
@@ -473,7 +476,8 @@ count:function(a,b){return "Showing "+a+" of "+b+" parts";},jump:"Show matching 
 saved:"Saved",deleted:"Deleted",imported:function(a,u){return "Import: "+a+" added, "+u+" updated";},
 restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 76-part seed. Sure?",
 confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
-cancel:"Cancel",save:"Save",del:"Delete",imgBtn:"Part Image in China Catalogs",badFile:"Invalid file — check format and columns."}
+cancel:"Cancel",save:"Save",del:"Delete",imgBtn:"Part Image in China Catalogs",badFile:"Invalid file — check format and columns.",
+xrefH:"Filter Cross-Reference & AI Lookup",xrefBtn:"Search Filter Cross-References (Fleetguard / Donaldson)",aiCopyBtn:"Copy AI Cross-Reference Inquiry",aiCopied:"Copied ✓ Paste the inquiry into any AI assistant"}
 };
 function t(){return T[lang];}
 function applyLang(){
@@ -557,6 +561,36 @@ function partImageUrl(oem){
   return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent('"'+String(oem).trim()+'" spare part');
 }
 
+/* ============ Filter Cross-Reference & AI Lookup (بدائل الفلاتر الذكية) ============ */
+function filterCrossRefUrl(pn){
+  return "https://www.google.com/search?q="+encodeURIComponent('"'+String(pn).trim()+'" cross reference fleetguard OR donaldson OR baldwin');
+}
+function aiCrossRefPrompt(pn){
+  var num=String(pn).trim();
+  return "أنت خبير قطع غيار معدات ثقيلة وفلاتر (Heavy Equipment Filters Cross-Reference Expert).\n"+
+  "رقم القطعة المطلوب بدائلها: "+num+"\n\n"+
+  "المطلوب بدقة، في جدول واضح:\n"+
+  "1) ما هذه القطعة بالضبط؟ (نوع الفلتر: زيت / ديزل / هواء / هيدروليك / فاصل ماء، والمعدات والمحركات التي تركب عليها Application).\n"+
+  "2) كل البدائل المطابقة تمامًا (Exact Cross-Reference Equivalents): الرقم الأصلي OEM وأرقام الشركات البديلة Aftermarket — Fleetguard وDonaldson وBaldwin وMann+Hummel وWIX وSakura وغيرها إن وجدت.\n"+
+  "3) مواصفات السن والمقاسات (Thread & Dimensions): مقاس السن Thread Size (مثل M20x1.5 أو 1-12 UNF)، القطر الخارجي OD، الطول Length، قطر الجوان Gasket OD/ID، وضغط صمام التجاوز Bypass Valve ودرجة الترشيح Micron Rating إن انطبقت.\n"+
+  "4) أي بديل قريب لكنه غير مطابق تمامًا اذكره منفصلًا مع سبب الاختلاف، ولا تخلطه مع البدائل المطابقة.\n"+
+  "إن لم تكن متأكدًا من معلومة فقل ذلك صراحة ولا تخترع أرقامًا.";
+}
+function copyAiCrossRef(pn){
+  var text=aiCrossRefPrompt(pn);
+  function done(){toast(t().aiCopied);}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);done();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fallback);
+  }else fallback();
+}
+
 /* ============ Filters & rendering ============ */
 function brandsOf(p){var s=" "+p.brandModel+" ",low=s.toLowerCase();
   return KNOWN_BRANDS.filter(function(b){
@@ -618,9 +652,15 @@ function render(){
   document.getElementById("countLine").textContent=d.count(rows.length,parts.length);
   document.getElementById("empty").style.display=rows.length?"none":"block";
   var qNow=document.getElementById("q").value.trim();
-  document.getElementById("empty").innerHTML=esc(d.empty)+
-    (qNow&&/[0-9A-Za-z]/.test(qNow)&&!/[\u0600-\u06FF]/.test(qNow)
-      ?"<br><br><a class='imgbtn' target='_blank' rel='noopener' href='"+esc(partImageUrl(qNow))+"'>📷 "+esc(d.imgBtn)+": "+esc(qNow)+"</a>":"");
+  var unknownNum=!rows.length&&qNow&&/[0-9A-Za-z]/.test(qNow)&&!/[\u0600-\u06FF]/.test(qNow);
+  document.getElementById("empty").innerHTML=rows.length?"":esc(d.empty)+
+    (unknownNum
+      ?"<br><br><a class='imgbtn' target='_blank' rel='noopener' href='"+esc(partImageUrl(qNow))+"'>📷 "+esc(d.imgBtn)+": "+esc(qNow)+"</a>"+
+       "<div class='xrefbtns' role='group' aria-label='"+esc(d.xrefH)+"'>"+
+       "<a class='imgbtn' id='xrefSearchBtn' target='_blank' rel='noopener' href='"+esc(filterCrossRefUrl(qNow))+"'>🔎 "+esc(d.xrefBtn)+"</a>"+
+       "<button type='button' class='imgbtn' id='aiCopyBtn' data-pn='"+esc(qNow)+"'>🤖 "+esc(d.aiCopyBtn)+"</button></div>":"");
+  var aiBtn=document.getElementById("aiCopyBtn");
+  if(aiBtn)aiBtn.addEventListener("click",function(){copyAiCrossRef(aiBtn.getAttribute("data-pn"));});
   updatePrefixHint();
   document.getElementById("tbody").innerHTML=rows.map(function(p){
     var name=lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr);
@@ -1010,7 +1050,7 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
-  isActivated:isActivated,decodePrefix:decodePrefix,partImageUrl:partImageUrl,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
+  isActivated:isActivated,decodePrefix:decodePrefix,partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode);
