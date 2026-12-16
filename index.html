@@ -77,6 +77,10 @@ a.imgbtn,button.imgbtn{display:inline-block;margin-top:6px;font-size:12px;font-w
 a.imgbtn:hover,button.imgbtn:hover{border-color:var(--acc)}
 .empty .xrefbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .empty .xrefbtns .imgbtn{font-size:14px;padding:10px 14px;margin-top:0}
+.compat{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.compat h3{font-size:15px;color:var(--acc2);margin-bottom:10px}
+.compat .grid2{margin-bottom:10px}
+#compatError{display:none;color:var(--bad);font-weight:700;font-size:14px;margin-top:10px}
 #uOut{min-height:220px;direction:ltr;text-align:left;line-height:1.6}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:disabled:hover{border-color:var(--line)}
@@ -158,6 +162,18 @@ button:disabled:hover{border-color:var(--line)}
     <div id="bearingResult"></div>
     <div class="toolbar" style="margin-top:14px;margin-bottom:0">
       <button id="unknownBtn" type="button">قطعة مجهولة / استفسار مورد</button>
+    </div>
+    <div class="compat" id="compatTool">
+      <h3 id="t-compatH">فحص وتطابق الفلاتر (Smart AI Filter Cross-Check &amp; Compatibility Tool)</h3>
+      <p class="sub" id="t-compatSub" style="margin-bottom:12px">مطابقة فلتر زبون مع فلتر موجود في المحل — هل يركب بداله من الموجود في المحل؟</p>
+      <div class="grid2">
+        <div><label id="t-compatAL">رقم فلتر الزبون (Unknown Customer Filter)</label>
+          <input id="compatA" type="text" autocomplete="off" placeholder="LF9999 / 612600070324"></div>
+        <div><label id="t-compatBL">رقم الفلتر الموجود عندنا (In-Stock Candidate Filter)</label>
+          <input id="compatB" type="text" autocomplete="off" placeholder="LF9009 / P551808"></div>
+      </div>
+      <button id="compatBtn" class="primary" type="button">نسخ سؤال التطابق للذكاء الاصطناعي</button>
+      <div id="compatError" role="alert"></div>
     </div>
   </section>
 
@@ -463,7 +479,8 @@ saved:"تم الحفظ",deleted:"تم الحذف",imported:function(a,u){return 
 restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (76 قطعة). متأكد؟",
 confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
 cancel:"إلغاء",save:"حفظ",del:"حذف",imgBtn:"بحث عن صورة القطعة في كتالوجات الصين",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة.",
-xrefH:"بدائل الفلاتر الذكية (Filter Cross-Reference & AI Lookup)",xrefBtn:"بحث بدائل الفلتر عالمياً (Fleetguard / Donaldson)",aiCopyBtn:"نسخ استفسار الذكاء الاصطناعي للبدائل",aiCopied:"تم النسخ ✓ الصق الاستفسار في أي مساعد ذكاء اصطناعي"},
+xrefH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",xrefBtn:"بحث بدائل ومقاسات الفلتر (Fleetguard/Donaldson)",aiCopyBtn:"نسخ سؤال البدائل للذكاء الاصطناعي",aiCopied:"تم النسخ ✓ الصق الاستفسار في أي مساعد ذكاء اصطناعي",
+compatH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",compatSub:"مطابقة فلتر زبون مع فلتر موجود في المحل — هل يركب بداله من الموجود في المحل؟",compatAL:"رقم فلتر الزبون (Unknown Customer Filter)",compatBL:"رقم الفلتر الموجود عندنا (In-Stock Candidate Filter)",compatBtn:"نسخ سؤال التطابق للذكاء الاصطناعي",compatMissing:"أدخل رقمَي الفلترين أولًا: رقم فلتر الزبون ورقم الفلتر الموجود عندنا."},
 en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, dimensions, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
@@ -477,7 +494,8 @@ saved:"Saved",deleted:"Deleted",imported:function(a,u){return "Import: "+a+" add
 restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 76-part seed. Sure?",
 confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
 cancel:"Cancel",save:"Save",del:"Delete",imgBtn:"Part Image in China Catalogs",badFile:"Invalid file — check format and columns.",
-xrefH:"Filter Cross-Reference & AI Lookup",xrefBtn:"Search Filter Cross-References (Fleetguard / Donaldson)",aiCopyBtn:"Copy AI Cross-Reference Inquiry",aiCopied:"Copied ✓ Paste the inquiry into any AI assistant"}
+xrefH:"Smart AI Filter Cross-Check & Compatibility Tool",xrefBtn:"Search Filter Cross-References & Specs (Fleetguard/Donaldson)",aiCopyBtn:"Copy AI Cross-Reference Question",aiCopied:"Copied ✓ Paste the inquiry into any AI assistant",
+compatH:"Smart AI Filter Cross-Check & Compatibility Tool",compatSub:"Match a customer filter with an in-stock filter — can the one we have replace it?",compatAL:"Unknown Customer Filter",compatBL:"In-Stock Candidate Filter",compatBtn:"Copy AI Compatibility Question",compatMissing:"Enter both filter numbers first: the customer filter and our in-stock candidate."}
 };
 function t(){return T[lang];}
 function applyLang(){
@@ -501,6 +519,11 @@ function applyLang(){
   document.getElementById("t-finderSub").textContent=d.finderSub;
   document.getElementById("bearingBtn").textContent=d.bearingBtn;
   document.getElementById("unknownBtn").textContent=d.unknownBtn;
+  document.getElementById("t-compatH").textContent=d.compatH;
+  document.getElementById("t-compatSub").textContent=d.compatSub;
+  document.getElementById("t-compatAL").textContent=d.compatAL;
+  document.getElementById("t-compatBL").textContent=d.compatBL;
+  document.getElementById("compatBtn").textContent=d.compatBtn;
   document.getElementById("importCsvBtn").textContent=d.impCsv;
   document.getElementById("exportCsvBtn").textContent=d.expCsv;
   document.getElementById("backupBtn").textContent=d.backup;
@@ -561,9 +584,9 @@ function partImageUrl(oem){
   return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent('"'+String(oem).trim()+'" spare part');
 }
 
-/* ============ Filter Cross-Reference & AI Lookup (بدائل الفلاتر الذكية) ============ */
+/* ============ Smart AI Filter Cross-Check & Compatibility Tool (فحص وتطابق الفلاتر) ============ */
 function filterCrossRefUrl(pn){
-  return "https://www.google.com/search?q="+encodeURIComponent('"'+String(pn).trim()+'" cross reference fleetguard OR donaldson OR baldwin');
+  return "https://www.google.com/search?q="+encodeURIComponent('"'+String(pn).trim()+'" cross reference thread gasket');
 }
 function aiCrossRefPrompt(pn){
   var num=String(pn).trim();
@@ -572,7 +595,7 @@ function aiCrossRefPrompt(pn){
   "المطلوب بدقة، في جدول واضح:\n"+
   "1) ما هذه القطعة بالضبط؟ (نوع الفلتر: زيت / ديزل / هواء / هيدروليك / فاصل ماء، والمعدات والمحركات التي تركب عليها Application).\n"+
   "2) كل البدائل المطابقة تمامًا (Exact Cross-Reference Equivalents): الرقم الأصلي OEM وأرقام الشركات البديلة Aftermarket — Fleetguard وDonaldson وBaldwin وMann+Hummel وWIX وSakura وغيرها إن وجدت.\n"+
-  "3) مواصفات السن والمقاسات (Thread & Dimensions): مقاس السن Thread Size (مثل M20x1.5 أو 1-12 UNF)، القطر الخارجي OD، الطول Length، قطر الجوان Gasket OD/ID، وضغط صمام التجاوز Bypass Valve ودرجة الترشيح Micron Rating إن انطبقت.\n"+
+  "3) مواصفات السن والربلة والارتفاع الدقيقة (Thread / Gasket / Height Dimensions): مقاس السن Thread Size (مثل M20x1.5 أو 1-12 UNF)، قطر الربلة/الجوان Gasket OD/ID، الارتفاع Height والطول Length، القطر الخارجي OD، وضغط صمام التجاوز Bypass Valve ودرجة الترشيح Micron Rating إن انطبقت.\n"+
   "4) أي بديل قريب لكنه غير مطابق تمامًا اذكره منفصلًا مع سبب الاختلاف، ولا تخلطه مع البدائل المطابقة.\n"+
   "إن لم تكن متأكدًا من معلومة فقل ذلك صراحة ولا تخترع أرقامًا.";
 }
@@ -589,6 +612,46 @@ function copyAiCrossRef(pn){
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done,fallback);
   }else fallback();
+}
+function aiCompatPrompt(a,b){
+  var A=String(a||"").trim(),B=String(b||"").trim();
+  return "أنت خبير فلاتر معدات ثقيلة في ورشة (Heavy Equipment Filter Compatibility Expert).\n"+
+  "عندي فلتر زبون رقمه مجهول البدائل، وفلتر موجود عندنا في المحل، وأريد حكمًا دقيقًا: هل يركب الفلتر الموجود بديلًا آمنًا عن فلتر الزبون؟\n\n"+
+  "الفلتر A — رقم فلتر الزبون (Unknown Customer Filter): "+A+"\n"+
+  "الفلتر B — رقم الفلتر الموجود عندنا (In-Stock Candidate Filter): "+B+"\n\n"+
+  "قارن الفلتر A بالفلتر B بندًا بندًا في جدول واضح (القيمة في A / القيمة في B / مطابق؟):\n"+
+  "1) مقاس السن Thread size (السنّة): القطر والخطوة ونوع السن بالضبط.\n"+
+  "2) الربلة/الجوان Gasket OD/ID (الربلة): القطر الخارجي والداخلي للجوان.\n"+
+  "3) المقاس الخارجي Outer Diameter & Length (المقاس الخارجي): القطر الخارجي والطول/الارتفاع.\n"+
+  "4) صمام التجاوز وعدم الرجوع Bypass/Drainback valve: ضغط فتح صمام التجاوز Bypass Valve ووجود صمام عدم الرجوع Drainback/Anti-Drainback Valve.\n"+
+  "وأضف إن انطبق: نوع الفلتر (زيت/ديزل/هيدروليك/فاصل ماء) ودرجة الترشيح Micron Rating.\n\n"+
+  "ثم أعطِ حكم ورشة نهائيًا واضحًا في أول سطر: YES — يركب بديلًا آمنًا، أو NO — لا يركب / غير آمن، مع سبب أي اختلاف وأثره العملي في الورشة (تسريب، ضعف ترشيح، ضغط زيت، تلف محرك).\n"+
+  "إن لم تكن متأكدًا من مواصفة أيٍّ من الفلترين فقل ذلك صراحة ولا تخترع أرقامًا، واذكر ما يجب قياسه بالمسطرة/الفرجار للتأكد قبل التركيب.";
+}
+function copyAiCompat(){
+  var aEl=document.getElementById("compatA"),bEl=document.getElementById("compatB");
+  var err=document.getElementById("compatError");
+  var A=aEl.value.trim(),B=bEl.value.trim();
+  if(!A||!B){
+    err.textContent=t().compatMissing;err.style.display="block";
+    toast(t().compatMissing);
+    (!A?aEl:bEl).focus();
+    return false;
+  }
+  err.style.display="none";err.textContent="";
+  var text=aiCompatPrompt(A,B);
+  function done(){toast(t().aiCopied);}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);done();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fallback);
+  }else fallback();
+  return true;
 }
 
 /* ============ Filters & rendering ============ */
@@ -984,6 +1047,9 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()
 document.getElementById("vinBtn").addEventListener("click",decodeVin);
 document.getElementById("bearingBtn").addEventListener("click",runBearingCalc);
 document.getElementById("bearingIn").addEventListener("keydown",function(e){if(e.key==="Enter")runBearingCalc();});
+document.getElementById("compatBtn").addEventListener("click",copyAiCompat);
+["compatA","compatB"].forEach(function(id){
+  document.getElementById(id).addEventListener("keydown",function(e){if(e.key==="Enter")copyAiCompat();});});
 document.getElementById("unknownBtn").addEventListener("click",function(){
   document.getElementById("unknownBg").style.display="flex";
   document.getElementById("uSpecs").focus();});
@@ -1050,7 +1116,7 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
-  isActivated:isActivated,decodePrefix:decodePrefix,partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
+  isActivated:isActivated,decodePrefix:decodePrefix,partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode);
