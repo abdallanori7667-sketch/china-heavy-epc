@@ -144,7 +144,7 @@ button:disabled:hover{border-color:var(--line)}
       <button id="exportCsvBtn" type="button">تصدير CSV</button>
       <button id="backupBtn" type="button">نسخة احتياطية JSON</button>
       <button id="restoreBtn" type="button">استعادة JSON</button>
-      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (56)</button>
+      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (66)</button>
       <button id="relockBtn" type="button">قفل التطبيق (إعادة التفعيل)</button>
       <input id="csvFile" type="file" accept=".csv,.txt" hidden>
       <input id="jsonFile" type="file" accept=".json" hidden>
@@ -188,9 +188,9 @@ button:disabled:hover{border-color:var(--line)}
 
 <script>
 "use strict";
-/* ============ Seed data: 56 GCC / Saudi-spec high-turnover parts ============ */
+/* ============ Seed data: 66 GCC / Saudi-spec high-turnover parts ============ */
 var SEED=[
-["612600081335","FS19765, PL420","Fuel Water Separator Filter","فلتر ديزل فاصل ماء","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN F3000/X3000 / SDLG","Filters"],
+["612600081335","FS19765, PL420","Fuel Water Separator Filter","فلتر ديزل فاصل ماء","Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN F3000/X3000 / SDLG / Weichai WP10","Filters"],
 ["612600070324","LF9009, 1000428205","Engine Oil Filter","فلتر زيت مكينة","Weichai WP10 (Mechanical) / Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN / XCMG LW500FN","Filters"],
 ["612600114993","AF26569, K2841","Heavy-Duty Desert Air Filter Set","طقم فلتر هواء صحراوي","SHACMAN F3000/X3000 / HOWO","Filters"],
 ["860114320","P550388, HF6553","Hydraulic Return Oil Filter","فلتر راجع هيدروليك","XCMG LW500FN / LW300FN","Hydraulics"],
@@ -230,31 +230,48 @@ var SEED=[
 ["0501 210 702","0501210702","ZF 4WG200 Gear Selector Control Valve","بلف تعشيق كهربائي جيربوكس شيول","ZF 4WG180 / 4WG200 / XCMG LW500FN","Transmission"],
 ["0734 317 371","0734317371","ZF Torque Converter Seal Ring Kit","طقم شنابر طنجرة جيربوكس شيول","ZF 4WG180 / 4WG200","Transmission"],
 ["4644 302 325","4644302325","ZF 4WG200 Clutch Friction Disc","كلتشات جيربوكس شيول فايبر","ZF 4WG180 / 4WG200 / LiuGong CLG856H","Transmission"],
-["61500010344","61500010343","WD615 Cylinder Liner","قميص مكينة WD615","Weichai WD615 (Mechanical) / HOWO","Engine"],
-["13026707","13026706","WP6 Water Pump","طرمبة ماء WP6","Weichai WP4 / WP6 (Deutz Series - Loaders) / SDLG / XCMG","Cooling System"],
+["61500010344","61500010343","WD615 Cylinder Liner","قميص مكينة WD615","Weichai WD615 (Mechanical) / Weichai WD615 / HOWO","Engine"],
+["13026707","13026706","WP6 Water Pump","طرمبة ماء WP6","Weichai WP4 / WP6 (Deutz Series - Loaders) / SDLG / XCMG / Deutz WP6G125E22","Cooling System"],
 ["522-5762","W110014170, P551329","SEM Hydraulic Return Filter Element","فلتر راجع هيدروليك SEM","SEM 655D / 656D / 636D","Filters"],
 ["W070500010","382-2201, CBGj2080","SEM Working & Steering Hydraulic Gear Pump","طرمبة هيدروليك شيول SEM","SEM 655D / 656D","Hydraulics"],
 ["W051400040","522-5801, 4WG180 Valve","SEM Transmission Control Solenoid Valve","بلف جيربوكس كهرباء SEM","SEM 655D / 656D","Transmission"],
 ["W150300010","1U3352RC, 6Y3222","SEM Heavy-Duty Bucket Tooth & Pin Set","سن باكت شيول SEM مع التيلة","SEM 655D / 656D","Undercarriage"],
 ["W040800020","522-6110","SEM Brake Caliper & Piston Seal Kit","طقم إصلاح كليبر فرامل SEM","SEM 655D / 656D / 636D","Brakes"],
 ["1R-0751","P551315, FF5320","CAT China Secondary Fuel Filter","فلتر ديزل ناعم كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 950GC / C7.1","Filters"],
-["1R-1808","P551808, LF9009","CAT China Engine Oil Filter","فلتر زيت مكينة كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 950GC / 320D2 / 140K","Filters"],
+["1R-1808","P551808, LF9009","CAT China Engine Oil Filter","فلتر زيت مكينة كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 950GC / 320D2 / 140K / CAT / Shangchai C6121","Filters"],
 ["326-1643","3261643","CAT China Fuel Water Separator","فلتر فصل ماء ديزل كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 950GC / C6.6 / C7.1","Filters"],
 ["259-0815","2590815","CAT China Hydraulic Pilot Gear Pump","طرمبة هيدروليك بايلوت كتربلر صيني","Caterpillar China (كتربلر صيني) CAT 320D2 / 323D2","Hydraulics"],
-["B3000-1012240A","JX0818, LF3345","Yuchai Spin-On Engine Oil Filter","فلتر زيت مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125","Filters"],
-["J3100-1105020","CX0710B4, FF5052","Yuchai Primary Fuel Filter","فلتر ديزل يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125","Filters"],
-["B3000-1307010A","B30001307010A","Yuchai Water Pump Assembly","طرمبة ماء مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6J125 / YC6M","Cooling System"],
+["B3000-1012240A","JX0818, LF3345","Yuchai Spin-On Engine Oil Filter","فلتر زيت مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125 / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Filters"],
+["J3100-1105020","CX0710B4, FF5052","Yuchai Primary Fuel Filter","فلتر ديزل يوتشاي","Yuchai Engine (يوتشاي) YC6B125 / YC6J125 / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Filters"],
+["B3000-1307010A","B30001307010A","Yuchai Water Pump Assembly","طرمبة ماء مكينة يوتشاي","Yuchai Engine (يوتشاي) YC6J125 / YC6M / Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Cooling System"],
 ["A3000-1003001","A30001003001","Yuchai Cylinder Head Gasket","وجه رأس سلندر يوتشاي","Yuchai Engine (يوتشاي) YC6M / YC6MK","Engine"],
-["6105Q-3708010A","24V Starter","Yuchai 24V Starter Motor","سلف مكينة يوتشاي","Yuchai Engine (يوتشاي) YC4D / YC6B125","Electrical"]
+["6105Q-3708010A","24V Starter","Yuchai 24V Starter Motor","سلف مكينة يوتشاي","Yuchai Engine (يوتشاي) YC4D / YC6B125","Electrical"],
+["61800010075","61800010075","WD618 Piston & Ring Set","طقم بستم وشنابر WD618","Weichai WD618","Engine"],
+["200V05504-0109","200V055040109","Sinotruk MC11 Oil Filter","فلتر زيت مكينة MC11","Sinotruk MC11 (MAN) / HOWO","Filters"],
+["13024200","13024200","WP6G125E22 Cylinder Head Gasket","وجه رأس سلندر دويتز WP6","Deutz WP6G125E22","Engine"],
+["LF9009","612600070324","Cummins Lube Oil Filter","فلتر زيت مكينة كومنز","Cummins 6CT / 6CT375 / Cummins 9.3 (QSL9.3)","Filters"],
+["FF5488","FF5488","Cummins Fuel Filter","فلتر ديزل كومنز","Cummins 9.3 (QSL9.3) / Cummins CL250","Filters"],
+["3973228","3973228","Cummins 215 Fuel Injection Pump / Injector Kit","طرمبة/طقم بخاخات كومنز 215","Cummins 215 (6BT / QSB Excavator)","Engine"],
+["4935792","4935792","Cummins Water Pump","طرمبة ماء كومنز","Cummins 6CT / 6CT375 / Cummins CL250","Cooling System"],
+["D17-002-02","D1700202","Shangchai Fuel Filter","فلتر ديزل شانغشاي","Shangchai SC11 / CAT / Shangchai C6121","Filters"],
+["S00014311","S00014311","Shangchai SC9DF300 Water Pump","طرمبة ماء شانغشاي SC9","Shangchai SC9DF300","Cooling System"],
+["KA100-9000200B","KA1009000200B","Yuchai Engine Overhaul / Core Assembly Part","قطعة توضيب مكينة يوتشاي","Yuchai Engine (يوتشاي) Yuchai 6105 (YC6105) / Yuchai 6108 (YC6108)","Engine"]
 ];
 var CATEGORIES=["Filters","Cooling System","Engine","Transmission","Hydraulics","Axle & Drivetrain","Brakes","Electrical","Undercarriage"];
 var WEICHAI_SERIES=["Weichai WD615 (Mechanical)","Weichai WP10 (Mechanical)","Weichai WP10 (Common Rail Electronic)","Weichai WP12 (430/460HP Electronic)","Weichai WP4 / WP6 (Deutz Series - Loaders)"];
-var KNOWN_BRANDS=WEICHAI_SERIES.concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Caterpillar China (كتربلر صيني)","Yuchai Engine (يوتشاي)"]);
+var ENGINE_FILTERS=["Weichai WD615","Weichai WD618","Weichai WP10","Sinotruk MC11 (MAN)","Deutz WP6G125E22","Cummins 6CT / 6CT375","Cummins 9.3 (QSL9.3)","Cummins 215 (6BT / QSB Excavator)","Cummins CL250","CAT / Shangchai C6121","Shangchai SC11","Shangchai SC9DF300","Yuchai 6105 (YC6105)","Yuchai 6108 (YC6108)"];
+var KNOWN_BRANDS=WEICHAI_SERIES.concat(ENGINE_FILTERS).concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Caterpillar China (كتربلر صيني)","Yuchai Engine (يوتشاي)"]);
 /* SEM, Caterpillar China (كتربلر صيني) and Yuchai Engine (يوتشاي) are separate, independent brands — never merged (Yuchai is NOT Weichai).
    Their model lists include models with no seed part yet, so the cascading Model filter shows them. */
 var BRAND_MODELS={"SEM":["655D","656D","636D","919","922","816D","822D"],
 "Caterpillar China (كتربلر صيني)":["950GC","320D2","323D2","140K","140GC"],
-"Yuchai Engine (يوتشاي)":["YC6B125","YC6J125","YC6M","YC6MK","YC4D"]};
+"Yuchai Engine (يوتشاي)":["YC6B125","YC6J125","YC6M","YC6MK","YC4D"],
+"Weichai WD615":["WD615"],"Weichai WD618":["WD618"],"Weichai WP10":["WP10"],
+"Sinotruk MC11 (MAN)":["MC11"],"Deutz WP6G125E22":["WP6G125E22"],
+"Cummins 6CT / 6CT375":["6CT","6CT375"],"Cummins 9.3 (QSL9.3)":["QSL9.3"],
+"Cummins 215 (6BT / QSB Excavator)":["6BT","QSB"],"Cummins CL250":["CL250"],
+"CAT / Shangchai C6121":["C6121"],"Shangchai SC11":["SC11"],"Shangchai SC9DF300":["SC9DF300"],
+"Yuchai 6105 (YC6105)":["YC6105"],"Yuchai 6108 (YC6108)":["YC6108"]};
 function seedParts(){return SEED.map(function(r,i){return{id:normId(r[0]),oem:r[0],cross:r[1],nameEn:r[2],nameAr:r[3],brandModel:r[4],category:r[5],smacc:"SMACC-"+(1001+i),shelf:"A-"+String(i+1).padStart(2,"0"),notes:""};});}
 function normId(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
 function normSearch(s){return String(s||"").toLowerCase().replace(/[\s\-_\/,.]+/g,"");}
@@ -277,7 +294,7 @@ function idbTx(store,mode,fn){return new Promise(function(res,rej){
   var r=fn(st); if(r)r.onsuccess=function(){out=r.result;};
   tx.oncomplete=function(){res(out);}; tx.onerror=function(){rej(tx.error);};
 });}
-var SEED_VERSION=5; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56) */
+var SEED_VERSION=6; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56); v6: workshop engine filters +10 parts (57-66) + exact-filter remap */
 /* Pre-v3 generic Weichai brandModel values, by OEM. Migration rewrites brandModel ONLY
    when it still equals the old seed value — a shop-edited brandModel is never replaced,
    and no other field (SMACC/shelf/names/notes) is touched. */
@@ -294,14 +311,32 @@ var WEICHAI_OLD_BRAND_MODEL={
 "612600013583":"Weichai WP10 / SHACMAN F3000",
 "612600030010":"Weichai WP10 / XCMG / SHACMAN",
 "0281002937":"Weichai WP10/WP12 / SHACMAN"};
+/* Pre-v6 brandModel values for rows that gain an exact workshop engine filter in v6.
+   Migration appends the filter ONLY when brandModel still equals the old seed value —
+   a shop-edited brandModel is never replaced, and no other field is touched. */
+var V6_OLD_BRAND_MODEL={
+"61500010344":"Weichai WD615 (Mechanical) / HOWO",
+"612600081335":"Weichai WP10 (Common Rail Electronic) / Weichai WP12 (430/460HP Electronic) / SHACMAN F3000/X3000 / SDLG",
+"13026707":"Weichai WP4 / WP6 (Deutz Series - Loaders) / SDLG / XCMG",
+"1R-1808":"Caterpillar China (كتربلر صيني) CAT 950GC / 320D2 / 140K",
+"B3000-1012240A":"Yuchai Engine (يوتشاي) YC6B125 / YC6J125",
+"J3100-1105020":"Yuchai Engine (يوتشاي) YC6B125 / YC6J125",
+"B3000-1307010A":"Yuchai Engine (يوتشاي) YC6J125 / YC6M"};
 function migrateSeed(prevVer){
   var changed=0,seed=seedParts(),seedById={};
   seed.forEach(function(p){seedById[p.id]=p;});
   /* add only parts introduced after the shop's seed version — never resurrect deleted seed parts */
-  var from=(prevVer<2)?30:(prevVer<3)?40:(prevVer<4)?42:(prevVer<5)?51:56,have={};
+  var from=(prevVer<2)?30:(prevVer<3)?40:(prevVer<4)?42:(prevVer<5)?51:(prevVer<6)?56:66,have={};
   parts.forEach(function(p){have[p.id||normId(p.oem)]=1;});
   var missing=seed.slice(from).filter(function(p){return !have[p.id];});
   if(missing.length){parts=parts.concat(missing);changed+=missing.length;}
+  if(prevVer<6){ /* v6: append exact workshop engine filter, untouched seed rows only */
+    parts.forEach(function(p){
+      var old6=V6_OLD_BRAND_MODEL[p.oem];
+      if(old6&&p.brandModel===old6&&seedById[p.id||normId(p.oem)]){
+        p.brandModel=seedById[p.id||normId(p.oem)].brandModel;changed++;}
+    });
+  }
   if(prevVer<3){ /* v3: remap generic Weichai -> exact engine series, untouched seed rows only */
     parts.forEach(function(p){
       var old=WEICHAI_OLD_BRAND_MODEL[p.oem];
@@ -348,26 +383,26 @@ ar:{title:"كتالوج قطع المعدات والشاحنات الصينية"
 stTotal:"إجمالي القطع",stShown:"المعروضة الآن",stBrands:"علامة / مصنع",stCats:"نظام / فئة",searchH:"البحث الفوري والفلاتر",
 searchL:"بحث برقم القطعة، البديل، الاسم، SMACC، الرف…",brandL:"العلامة Brand",modelL:"الموديل Model",catL:"النظام System",
 vinH:"مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)",vinBtn:"فك الرقم",dataH:"إدارة بيانات المحل",
-impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (56)",relock:"قفل التطبيق (إعادة التفعيل)",
+impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (66)",relock:"قفل التطبيق (إعادة التفعيل)",
 footer:"بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.",
 all:"الكل",empty:"لا توجد قطع مطابقة — جرّب كلمة بحث أخرى أو امسح الفلاتر.",edit:"تعديل",notes:"ملاحظات",
 heads:["رقم القطعة OEM","البدائل Cross-Ref","الاسم","العلامة / الموديل","النظام","SMACC","الرف",""],
 count:function(a,b){return "عرض "+a+" من "+b+" قطعة";},jump:"عرض قطعها المطابقة",unknown:"بادئة غير معروفة — جرّب LZG أو LZZ أو موديلًا مثل LW500FN / SY215C.",
 saved:"تم الحفظ",deleted:"تم الحذف",imported:function(a,u){return "الاستيراد: "+a+" جديدة، "+u+" محدّثة";},
-restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (56 قطعة). متأكد؟",
+restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (66 قطعة). متأكد؟",
 confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
 cancel:"إلغاء",save:"حفظ",del:"حذف",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة."},
 en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
 vinH:"VIN / Serial Decoder",vinBtn:"Decode",dataH:"Shop Data Management",
-impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (56)",relock:"Lock App (Re-activate)",
+impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (66)",relock:"Lock App (Re-activate)",
 footer:"Your data is stored locally in this browser (IndexedDB) — take a JSON backup regularly and keep it off-device.",
 all:"All",empty:"No matching parts — try another search or clear filters.",edit:"Edit",notes:"Notes",
 heads:["OEM Part No.","Cross-Reference","Name","Brand / Model","System","SMACC","Shelf",""],
 count:function(a,b){return "Showing "+a+" of "+b+" parts";},jump:"Show matching parts",unknown:"Unknown prefix — try LZG, LZZ, or a model like LW500FN / SY215C.",
 saved:"Saved",deleted:"Deleted",imported:function(a,u){return "Import: "+a+" added, "+u+" updated";},
-restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 56-part seed. Sure?",
+restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 66-part seed. Sure?",
 confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
 cancel:"Cancel",save:"Save",del:"Delete",badFile:"Invalid file — check format and columns."}
 };
@@ -450,7 +485,9 @@ function filtered(){
       var hay=normSearch(fields);
       if(qTerms.some(shortTerm)){
         var words=fields.toLowerCase().split(/[^0-9a-z\u0600-\u06FF]+/).filter(function(x){return x;});
-        var ok=qTerms.every(function(x){return shortTerm(x)?words.indexOf(x)>=0:hay.indexOf(normSearch(x))>=0;});
+        var ok=qTerms.every(function(x){
+          if(x==="كتر"||x==="cat")return words.indexOf("cat")>=0||words.indexOf("shangchai")>=0||words.indexOf("كتربلر")>=0;
+          return shortTerm(x)?words.indexOf(x)>=0:hay.indexOf(normSearch(x))>=0;});
         if(!ok)return false;
       }else if(hay.indexOf(q)<0)return false;}
     return true;
