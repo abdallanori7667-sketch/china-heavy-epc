@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>China Heavy Equipment &amp; Truck EPC</title>
+<title>China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة</title>
 <style>
 :root{--bg:#14171c;--panel:#1e232c;--panel2:#262d38;--line:#39424f;--txt:#eef1f5;--mut:#9aa7b5;--acc:#f5a623;--acc2:#ffb93e;--ok:#3ecf7a;--bad:#ff5c5c;--chip:#2c3542}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -104,6 +104,7 @@ button:disabled:hover{border-color:var(--line)}
 <div class="overlay" id="gateScreen" role="dialog" aria-modal="true">
   <div class="gatebox">
     <div class="mark">EPC</div>
+    <h2>China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة</h2>
     <h2>تفعيل المحل / Shop Activation</h2>
     <p>أدخل كود التفعيل الخاص بمحلك لفتح الكتالوج. يُطلب مرة واحدة فقط على هذا الجهاز.<br><span dir="ltr">Enter your shop activation code to unlock the catalog. Asked once on this device.</span></p>
     <div id="gateError"></div>
@@ -116,8 +117,8 @@ button:disabled:hover{border-color:var(--line)}
   <div class="logo">
     <div class="mark">EPC</div>
     <div>
-      <h1 id="t-title">كتالوج قطع المعدات والشاحنات الصينية</h1>
-      <div class="sub" id="t-subtitle">China Heavy Equipment &amp; Truck EPC — يتطلب اتصالًا بالإنترنت / Internet required</div>
+      <h1 id="t-title">China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة</h1>
+      <div class="sub" id="t-subtitle">كتالوج قطع المعدات والشاحنات الصينية — يتطلب اتصالًا بالإنترنت / Internet required</div>
     </div>
   </div>
   <div class="hbtns">
@@ -203,7 +204,7 @@ button:disabled:hover{border-color:var(--line)}
     </div>
   </section>
 </main>
-<footer id="t-footer">بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.</footer>
+<footer id="t-footer">China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة — بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB)، خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.</footer>
 
 <div class="modal-bg" id="modalBg">
   <div class="modal" role="dialog" aria-modal="true">
@@ -470,12 +471,12 @@ async function removeOne(id){
 
 /* ============ i18n ============ */
 var T={
-ar:{title:"كتالوج قطع المعدات والشاحنات الصينية",subtitle:"China Heavy Equipment & Truck EPC — يتطلب اتصالًا بالإنترنت / Internet required",add:"+ إضافة قطعة",lang:"English / LTR",
+ar:{title:"China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة",subtitle:"كتالوج قطع المعدات والشاحنات الصينية — يتطلب اتصالًا بالإنترنت / Internet required",add:"+ إضافة قطعة",lang:"English / LTR",
 stTotal:"إجمالي القطع",stShown:"المعروضة الآن",stBrands:"علامة / مصنع",stCats:"نظام / فئة",searchH:"البحث الفوري والفلاتر",
 searchL:"بحث برقم القطعة، البديل، الاسم، المقاس، SMACC، الرف…",brandL:"العلامة Brand",modelL:"الموديل Model",catL:"النظام System",
 vinH:"مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)",vinBtn:"فك الرقم",dataH:"إدارة بيانات المحل",finderH:"كاشف القطع الممسوحة الرقم (Unknown Part Finder)",finderSub:"ابحث بالمقاس في شريط البحث أعلاه بأي صيغة (120x140x13 / 120*140*13 / M20x1.5 / 8PK1420 / 24V 11T)، أو احسب كود الرولمان من مقاساته.",bearingBtn:"حاسبة الرولمان ISO",unknownBtn:"قطعة مجهولة / استفسار مورد",
 impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (76)",relock:"قفل التطبيق (إعادة التفعيل)",
-footer:"بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.",
+footer:"China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة — بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB)، خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.",
 all:"الكل",empty:"لا توجد قطع مطابقة — جرّب كلمة بحث أخرى أو امسح الفلاتر.",edit:"تعديل",notes:"ملاحظات",
 heads:["رقم القطعة OEM","البدائل Cross-Ref","الاسم","العلامة / الموديل","النظام","المقاسات","SMACC","الرف",""],
 count:function(a,b){return "عرض "+a+" من "+b+" قطعة";},jump:"عرض قطعها المطابقة",unknown:"بادئة غير معروفة — جرّب LZG أو LZZ أو موديلًا مثل LW500FN / SY215C.",
@@ -485,12 +486,12 @@ confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موج�
 cancel:"إلغاء",save:"حفظ",del:"حذف",imgBtn:"بحث عن صورة القطعة في كتالوجات الصين",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة.",
 xrefH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",xrefBtn:"بحث بدائل ومقاسات الفلتر (Fleetguard/Donaldson)",aiCopyBtn:"نسخ سؤال البدائل للذكاء الاصطناعي",aiCopied:"تم النسخ ✓ الصق الاستفسار في أي مساعد ذكاء اصطناعي",
 compatH:"فحص وتطابق الفلاتر (Smart AI Filter Cross-Check & Compatibility Tool)",compatSub:"مطابقة فلتر زبون مع فلتر موجود في المحل — هل يركب بداله من الموجود في المحل؟",compatAL:"رقم فلتر الزبون (Unknown Customer Filter)",compatBL:"رقم الفلتر الموجود عندنا (In-Stock Candidate Filter)",compatBtn:"نسخ سؤال التطابق للذكاء الاصطناعي",compatMissing:"أدخل رقمَي الفلترين أولًا: رقم فلتر الزبون ورقم الفلتر الموجود عندنا.",vinInqBtn:"استفسار مورد برقم الشاسيه / البليتة",vinNoParts:"لا توجد قطع لهذه العلامة في القاعدة بعد — استخدم زر الاستفسار للمورد.",vinMaker:"المصنّع",vinEngine:"محرك (بليتة)",vinCopied:"تم النسخ ✓ استفسار المورد جاهز للصق في واتساب"},
-en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
+en:{title:"China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, dimensions, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
 vinH:"VIN / Serial Decoder",vinBtn:"Decode",dataH:"Shop Data Management",finderH:"Unknown / Worn-Out Part Finder",finderSub:"Search by dimensions above in any format (120x140x13 / 120*140*13 / M20x1.5 / 8PK1420 / 24V 11T), or compute a bearing code from its size.",bearingBtn:"ISO Bearing Calculator",unknownBtn:"Unknown Part / Supplier Inquiry",
 impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (76)",relock:"Lock App (Re-activate)",
-footer:"Your data is stored locally in this browser (IndexedDB) — take a JSON backup regularly and keep it off-device.",
+footer:"China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة — your data is stored locally in this browser (IndexedDB); take a JSON backup regularly and keep it off-device.",
 all:"All",empty:"No matching parts — try another search or clear filters.",edit:"Edit",notes:"Notes",
 heads:["OEM Part No.","Cross-Reference","Name","Brand / Model","System","Dimensions","SMACC","Shelf",""],
 count:function(a,b){return "Showing "+a+" of "+b+" parts";},jump:"Show matching parts",unknown:"Unknown prefix — try LZG, LZZ, or a model like LW500FN / SY215C.",
