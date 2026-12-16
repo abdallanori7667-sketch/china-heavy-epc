@@ -1106,7 +1106,7 @@ document.getElementById("relockBtn").addEventListener("click",function(){
    stripped from the URL, so refresh/reopen returns to the activation gate and
    any later ?demo=trial2026 on this device is refused. A permanently activated
    device is unaffected. Permanent activation code/hash unchanged. */
-var DEMO_KEY="china-heavy-epc-demo-used",demoMode=false,demoExpired=false,demoMobileBlocked=false;
+var DEMO_KEY="china-heavy-epc-demo-used",REVIEW_KEY="china-heavy-epc-review-used",demoMode=false,demoExpired=false,demoMobileBlocked=false;
 /* Desktop-only trial: wide screen AND non-mobile user agent. On a phone the
    notice shows and the one-time flag is NOT burned, so opening the same link
    later on the shop PC still starts the trial. */
@@ -1118,16 +1118,21 @@ function isDesktopDevice(){
 function initDemo(){
   var params;
   try{params=new URLSearchParams(window.location.search);}catch(e){return;}
-  if(params.get("demo")!=="trial2026")return;
+  var kind=params.get("demo");
+  if(kind!=="trial2026"&&kind!=="review2026")return;
   if(isActivated()){demoMobileBlocked=false;return;}
-  if(!isDesktopDevice()){demoMobileBlocked=true;return;}
+  /* Shop trial (trial2026) is desktop-only; the private review link
+     (review2026) works on any device incl. phones. Separate burned flags:
+     using one never burns the other. */
+  if(kind==="trial2026"&&!isDesktopDevice()){demoMobileBlocked=true;return;}
   demoMobileBlocked=false;
   params.delete("demo");
   try{var qs=params.toString();
     window.history.replaceState(null,"",window.location.pathname+(qs?"?"+qs:"")+window.location.hash);}catch(e){}
-  var used=false;try{used=localStorage.getItem(DEMO_KEY)==="1";}catch(e){}
+  var key=(kind==="review2026")?REVIEW_KEY:DEMO_KEY;
+  var used=false;try{used=localStorage.getItem(key)==="1";}catch(e){}
   if(used){demoExpired=true;return;}
-  try{localStorage.setItem(DEMO_KEY,"1");}catch(e){}
+  try{localStorage.setItem(key,"1");}catch(e){}
   demoMode=true;
 }
 function applyDemoUI(){
