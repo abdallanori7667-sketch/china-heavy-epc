@@ -68,6 +68,10 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 #offlineScreen{z-index:200}
 #demoBanner{display:none;background:linear-gradient(90deg,#f5a623,#ffb93e);color:#14171c;font-weight:800;text-align:center;padding:11px 16px;font-size:15px}
 #demoBanner.show{display:block}
+.dims{font-weight:700;color:var(--acc2);direction:ltr;unicode-bidi:embed;white-space:nowrap}
+#bearingResult{margin-top:12px;display:none;background:#161b22;border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:8px;padding:14px;line-height:1.9}
+#bearingResult b{color:var(--ok)}
+#uOut{min-height:220px;direction:ltr;text-align:left;line-height:1.6}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:disabled:hover{border-color:var(--line)}
 .officon{font-size:52px;margin-bottom:14px}
@@ -121,7 +125,7 @@ button:disabled:hover{border-color:var(--line)}
     <h2 id="t-searchH">البحث الفوري والفلاتر</h2>
     <div class="searchrow">
       <div><label id="t-searchL">بحث برقم القطعة، البديل، الاسم، SMACC، الرف…</label>
-        <input id="q" class="bigsearch" type="search" autocomplete="off" placeholder="612600081335 / فلتر / FS19765 / A-01"></div>
+        <input id="q" class="bigsearch" type="search" autocomplete="off" placeholder="612600081335 / فلتر / 120x140x13 / M20x1.5 / A-01"></div>
       <div><label id="t-brandL">العلامة Brand</label><select id="fBrand"></select></div>
       <div><label id="t-modelL">الموديل Model</label><select id="fModel"></select></div>
       <div><label id="t-catL">النظام System</label><select id="fCat"></select></div>
@@ -135,6 +139,19 @@ button:disabled:hover{border-color:var(--line)}
       <button id="vinBtn" class="primary" type="button">فك الرقم</button>
     </div>
     <div id="vinResult"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="t-finderH">كاشف القطع الممسوحة الرقم (Unknown Part Finder)</h2>
+    <p class="sub" id="t-finderSub" style="margin-bottom:12px">ابحث بالمقاس في شريط البحث أعلاه بأي صيغة (120x140x13 / 120*140*13 / M20x1.5 / 8PK1420 / 24V 11T)، أو احسب كود الرولمان من مقاساته.</p>
+    <div class="vinrow">
+      <input id="bearingIn" type="text" autocomplete="off" placeholder="ID x OD x Width — 60x110x22">
+      <button id="bearingBtn" class="primary" type="button">حاسبة الرولمان ISO</button>
+    </div>
+    <div id="bearingResult"></div>
+    <div class="toolbar" style="margin-top:14px;margin-bottom:0">
+      <button id="unknownBtn" type="button">قطعة مجهولة / استفسار مورد</button>
+    </div>
   </section>
 
   <section class="card">
@@ -172,6 +189,7 @@ button:disabled:hover{border-color:var(--line)}
         <div class="field"><label>الاسم بالعربي</label><input name="nameAr"></div>
         <div class="field"><label>Brand / Model</label><input name="brandModel" placeholder="SHACMAN F3000 / Weichai WP10"></div>
         <div class="field"><label>System Category</label><select name="category" id="formCat"></select></div>
+        <div class="field"><label>المقاسات / المواصفات Dimensions / Specs</label><input name="dimensions" placeholder="120x140x13 / M20x1.5 / 8PK1420 / 24V 11T"></div>
         <div class="field"><label>SMACC Code</label><input name="smacc"></div>
         <div class="field"><label>Shelf Location</label><input name="shelf" placeholder="A-01"></div>
       </div>
@@ -182,6 +200,24 @@ button:disabled:hover{border-color:var(--line)}
         <button type="submit" class="primary" id="saveBtn">حفظ</button>
       </div>
     </form>
+  </div>
+</div>
+<div class="modal-bg" id="unknownBg">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2>قطعة مجهولة / استفسار مورد — Unknown Part / Supplier Inquiry</h2>
+    <div class="grid2">
+      <div class="field"><label>المقاسات المقاسة Measured Specs *</label><input id="uSpecs" placeholder="120x140x13 / M20x1.5 / 60x110x22"></div>
+      <div class="field"><label>نوع القطعة Part Type</label><input id="uType" placeholder="صوفة / Oil Seal / Bearing / Belt"></div>
+      <div class="field"><label>موديل المعدة Machine Model</label><input id="uModel" placeholder="SHACMAN X3000 / XCMG LW500FN"></div>
+      <div class="field"><label>ملاحظات Notes</label><input id="uNotes" placeholder="الكمية، الرقم ممسوح…"></div>
+    </div>
+    <div class="field"><label>نص الاستفسار (عربي + English + 中文) — جاهز للنسخ لواتساب</label>
+      <textarea id="uOut" rows="12" readonly></textarea></div>
+    <div class="actions">
+      <button type="button" id="uClose">إغلاق / Close</button>
+      <button type="button" id="uGen">توليد النص / Generate</button>
+      <button type="button" id="uCopy" class="primary">نسخ / Copy</button>
+    </div>
   </div>
 </div>
 <div id="toast"></div>
@@ -280,9 +316,13 @@ var BRAND_MODELS={"SEM":["655D","656D","636D","919","922","816D","822D"],
 "Cummins 215 (6BT / QSB Excavator)":["6BT","QSB"],"Cummins CL250":["CL250"],
 "CAT / Shangchai C6121":["C6121"],"Shangchai SC11":["SC11"],"Shangchai SC9DF300":["SC9DF300"],
 "Yuchai 6105 (YC6105)":["YC6105"],"Yuchai 6108 (YC6108)":["YC6108"]};
-function seedParts(){return SEED.map(function(r,i){return{id:normId(r[0]),oem:r[0],cross:r[1],nameEn:r[2],nameAr:r[3],brandModel:r[4],category:r[5],smacc:"SMACC-"+(1001+i),shelf:"A-"+String(i+1).padStart(2,"0"),notes:""};});}
+/* Known dimensions/specs from the seed data itself — never invented for other parts. */
+var SEED_DIMS={"612600060126":"76°C","612600090340":"24V","612600090248":"28V 80A",
+"4301400310":"430mm","4301400320":"430mm","0734 319 675":"120x140x13","0734 310 316":"48x65x10",
+"803502452":"24V","6105Q-3708010A":"24V"};
+function seedParts(){return SEED.map(function(r,i){return{id:normId(r[0]),oem:r[0],cross:r[1],nameEn:r[2],nameAr:r[3],brandModel:r[4],category:r[5],dimensions:SEED_DIMS[r[0]]||"",smacc:"SMACC-"+(1001+i),shelf:"A-"+String(i+1).padStart(2,"0"),notes:""};});}
 function normId(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
-function normSearch(s){return String(s||"").toLowerCase().replace(/[\s\-_\/,.]+/g,"");}
+function normSearch(s){return String(s||"").toLowerCase().replace(/[*×✕]/g,"x").replace(/[\s\-_\/,.]+/g,"");} /* 120*140*13 = 120×140×13 = 120x140x13; M20x1.5; 24V 11T */
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
 /* ============ Storage: IndexedDB with localStorage fallback ============ */
@@ -302,7 +342,7 @@ function idbTx(store,mode,fn){return new Promise(function(res,rej){
   var r=fn(st); if(r)r.onsuccess=function(){out=r.result;};
   tx.oncomplete=function(){res(out);}; tx.onerror=function(){rej(tx.error);};
 });}
-var SEED_VERSION=7; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56); v6: workshop engine filters +10 parts (57-66) + exact-filter remap; v7: +8 Body & Cab / Suspension & Chassis parts (67-74) */
+var SEED_VERSION=8; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56); v6: workshop engine filters +10 parts (57-66) + exact-filter remap; v7: +8 Body & Cab / Suspension & Chassis parts (67-74); v8: dimensions/specs field on all parts (known seed dims filled, shop parts get empty) */
 /* Pre-v3 generic Weichai brandModel values, by OEM. Migration rewrites brandModel ONLY
    when it still equals the old seed value — a shop-edited brandModel is never replaced,
    and no other field (SMACC/shelf/names/notes) is touched. */
@@ -352,6 +392,13 @@ function migrateSeed(prevVer){
         p.brandModel=seedById[p.id||normId(p.oem)].brandModel;changed++;}
     });
   }
+  if(prevVer<8){ /* v8: dimensions field — seed rows get known dims, shop parts empty; nothing else touched */
+    parts.forEach(function(p){
+      if(p.dimensions===undefined||p.dimensions===null){
+        var sp=seedById[p.id||normId(p.oem)];
+        p.dimensions=sp?(sp.dimensions||""):"";changed++;}
+    });
+  }
   return changed;
 }
 async function loadAll(){
@@ -389,12 +436,12 @@ async function removeOne(id){
 var T={
 ar:{title:"كتالوج قطع المعدات والشاحنات الصينية",subtitle:"China Heavy Equipment & Truck EPC — يتطلب اتصالًا بالإنترنت / Internet required",add:"+ إضافة قطعة",lang:"English / LTR",
 stTotal:"إجمالي القطع",stShown:"المعروضة الآن",stBrands:"علامة / مصنع",stCats:"نظام / فئة",searchH:"البحث الفوري والفلاتر",
-searchL:"بحث برقم القطعة، البديل، الاسم، SMACC، الرف…",brandL:"العلامة Brand",modelL:"الموديل Model",catL:"النظام System",
-vinH:"مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)",vinBtn:"فك الرقم",dataH:"إدارة بيانات المحل",
+searchL:"بحث برقم القطعة، البديل، الاسم، المقاس، SMACC، الرف…",brandL:"العلامة Brand",modelL:"الموديل Model",catL:"النظام System",
+vinH:"مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)",vinBtn:"فك الرقم",dataH:"إدارة بيانات المحل",finderH:"كاشف القطع الممسوحة الرقم (Unknown Part Finder)",finderSub:"ابحث بالمقاس في شريط البحث أعلاه بأي صيغة (120x140x13 / 120*140*13 / M20x1.5 / 8PK1420 / 24V 11T)، أو احسب كود الرولمان من مقاساته.",bearingBtn:"حاسبة الرولمان ISO",unknownBtn:"قطعة مجهولة / استفسار مورد",
 impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (74)",relock:"قفل التطبيق (إعادة التفعيل)",
 footer:"بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.",
 all:"الكل",empty:"لا توجد قطع مطابقة — جرّب كلمة بحث أخرى أو امسح الفلاتر.",edit:"تعديل",notes:"ملاحظات",
-heads:["رقم القطعة OEM","البدائل Cross-Ref","الاسم","العلامة / الموديل","النظام","SMACC","الرف",""],
+heads:["رقم القطعة OEM","البدائل Cross-Ref","الاسم","العلامة / الموديل","النظام","المقاسات","SMACC","الرف",""],
 count:function(a,b){return "عرض "+a+" من "+b+" قطعة";},jump:"عرض قطعها المطابقة",unknown:"بادئة غير معروفة — جرّب LZG أو LZZ أو موديلًا مثل LW500FN / SY215C.",
 saved:"تم الحفظ",deleted:"تم الحذف",imported:function(a,u){return "الاستيراد: "+a+" جديدة، "+u+" محدّثة";},
 restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (74 قطعة). متأكد؟",
@@ -402,12 +449,12 @@ confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موج�
 cancel:"إلغاء",save:"حفظ",del:"حذف",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة."},
 en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
-searchL:"Search OEM, cross-ref, name, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
-vinH:"VIN / Serial Decoder",vinBtn:"Decode",dataH:"Shop Data Management",
+searchL:"Search OEM, cross-ref, name, dimensions, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
+vinH:"VIN / Serial Decoder",vinBtn:"Decode",dataH:"Shop Data Management",finderH:"Unknown / Worn-Out Part Finder",finderSub:"Search by dimensions above in any format (120x140x13 / 120*140*13 / M20x1.5 / 8PK1420 / 24V 11T), or compute a bearing code from its size.",bearingBtn:"ISO Bearing Calculator",unknownBtn:"Unknown Part / Supplier Inquiry",
 impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (74)",relock:"Lock App (Re-activate)",
 footer:"Your data is stored locally in this browser (IndexedDB) — take a JSON backup regularly and keep it off-device.",
 all:"All",empty:"No matching parts — try another search or clear filters.",edit:"Edit",notes:"Notes",
-heads:["OEM Part No.","Cross-Reference","Name","Brand / Model","System","SMACC","Shelf",""],
+heads:["OEM Part No.","Cross-Reference","Name","Brand / Model","System","Dimensions","SMACC","Shelf",""],
 count:function(a,b){return "Showing "+a+" of "+b+" parts";},jump:"Show matching parts",unknown:"Unknown prefix — try LZG, LZZ, or a model like LW500FN / SY215C.",
 saved:"Saved",deleted:"Deleted",imported:function(a,u){return "Import: "+a+" added, "+u+" updated";},
 restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 74-part seed. Sure?",
@@ -432,6 +479,10 @@ function applyLang(){
   document.getElementById("t-vinH").textContent=d.vinH;
   document.getElementById("vinBtn").textContent=d.vinBtn;
   document.getElementById("t-dataH").textContent=d.dataH;
+  document.getElementById("t-finderH").textContent=d.finderH;
+  document.getElementById("t-finderSub").textContent=d.finderSub;
+  document.getElementById("bearingBtn").textContent=d.bearingBtn;
+  document.getElementById("unknownBtn").textContent=d.unknownBtn;
   document.getElementById("importCsvBtn").textContent=d.impCsv;
   document.getElementById("exportCsvBtn").textContent=d.expCsv;
   document.getElementById("backupBtn").textContent=d.backup;
@@ -489,7 +540,7 @@ function filtered(){
     if(brand&&brandsOf(p).indexOf(brand)<0)return false;
     if(model&&modelsOf(p).indexOf(model)<0)return false;
     if(cat&&p.category!==cat)return false;
-    if(q){var fields=[p.oem,p.cross,p.nameEn,p.nameAr,p.brandModel,p.smacc,p.shelf,p.category].join(" ");
+    if(q){var fields=[p.oem,p.cross,p.nameEn,p.nameAr,p.brandModel,p.dimensions||"",p.smacc,p.shelf,p.category].join(" ");
       var hay=normSearch(fields);
       if(qTerms.some(shortTerm)){
         var words=fields.toLowerCase().split(/[^0-9a-z\u0600-\u06FF]+/).filter(function(x){return x;});
@@ -516,6 +567,7 @@ function render(){
     "<td><b>"+esc(name)+"</b>"+(name2?"<div class='cross'>"+esc(name2)+"</div>":"")+"</td>"+
     "<td>"+esc(p.brandModel)+"</td>"+
     "<td><span class='chip'>"+esc(p.category)+"</span></td>"+
+    "<td class='dims'>"+esc(p.dimensions||"—")+"</td>"+
     "<td class='smacc'>"+esc(p.smacc)+"</td>"+
     "<td class='shelf'>"+esc(p.shelf)+"</td>"+
     "<td><button type='button' data-edit='"+esc(p.id)+"'>"+esc(d.edit)+"</button></td></tr>";
@@ -582,6 +634,7 @@ var HEADER_MAP=[
 ["category",["category","system","system category","الفئة","النظام","التصنيف"]],
 ["smacc",["smacc","smacc code","كود سماك","سماك"]],
 ["shelf",["shelf","shelf location","location","الرف","الموقع","مكان التخزين"]],
+["dimensions",["dimensions","dimension","specs","spec","size","المقاسات","المقاس","المواصفات","الأبعاد"]],
 ["notes",["notes","note","ملاحظات"]]
 ];
 function mapHeaders(headers){
@@ -599,7 +652,7 @@ function upsertPart(p){
   p.id=normId(p.oem);if(!p.id)return "skip";
   var i=parts.findIndex(function(x){return x.id===p.id;});
   if(i>=0){var old=parts[i];
-    ["cross","nameEn","nameAr","brandModel","category","smacc","shelf","notes"].forEach(function(k){if(!p[k])p[k]=old[k]||"";});
+    ["cross","nameEn","nameAr","brandModel","category","dimensions","smacc","shelf","notes"].forEach(function(k){if(!p[k])p[k]=old[k]||"";});
     parts[i]=p;return "updated";}
   parts.push(p);return "added";
 }
@@ -613,7 +666,7 @@ async function importCSVText(text){
     var row=rows[r],get=function(k){return map[k]!==undefined?String(row[map[k]]||"").trim():"";};
     if(!get("oem"))continue;
     var res=upsertPart({oem:get("oem"),cross:get("cross"),nameEn:get("nameEn"),nameAr:get("nameAr"),
-      brandModel:get("brandModel"),category:get("category")||"Filters",smacc:get("smacc"),shelf:get("shelf"),notes:get("notes")});
+      brandModel:get("brandModel"),category:get("category")||"Filters",dimensions:get("dimensions"),smacc:get("smacc"),shelf:get("shelf"),notes:get("notes")});
     if(res==="added")added++;else if(res==="updated")updated++;
   }
   await persistAll();buildFilters();render();
@@ -621,9 +674,9 @@ async function importCSVText(text){
 }
 function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function toCSV(list){
-  var head=["OEM Part Number","Cross-Reference","English Name","Arabic Name","Brand/Model","System Category","SMACC Code","Shelf Location","Notes"];
+  var head=["OEM Part Number","Cross-Reference","English Name","Arabic Name","Brand/Model","System Category","Dimensions / Specs","SMACC Code","Shelf Location","Notes"];
   var lines=[head.join(",")];
-  list.forEach(function(p){lines.push([p.oem,p.cross,p.nameEn,p.nameAr,p.brandModel,p.category,p.smacc,p.shelf,p.notes].map(csvCell).join(","));});
+  list.forEach(function(p){lines.push([p.oem,p.cross,p.nameEn,p.nameAr,p.brandModel,p.category,p.dimensions||"",p.smacc,p.shelf,p.notes].map(csvCell).join(","));});
   return "\uFEFF"+lines.join("\r\n");
 }
 function download(name,content,type){
@@ -641,7 +694,7 @@ function openModal(id){
   document.getElementById("modalTitle").textContent=id?t().editT:t().addT;
   document.getElementById("deleteBtn").style.display=id?"inline-block":"none";
   if(id){var p=parts.find(function(x){return x.id===id;});
-    if(p){["oem","cross","nameEn","nameAr","brandModel","category","smacc","shelf","notes"].forEach(function(k){
+    if(p){["oem","cross","nameEn","nameAr","brandModel","category","dimensions","smacc","shelf","notes"].forEach(function(k){
       if(form.elements[k])form.elements[k].value=p[k]||"";});}}
   document.getElementById("modalBg").style.display="flex";
   form.elements.oem.focus();
@@ -729,6 +782,90 @@ function applyDemoUI(){
   }
 }
 
+
+/* ============ Universal ISO Bearing Calculator ============ */
+/* Built-in standard table: [code, ID, OD, width, type] — 62/63 deep-groove ball,
+   302/303/320/322 tapered roller. A code is shown only at its exact size. */
+var BEARINGS=[
+["6204",20,47,14,"Deep Groove Ball"],["6205",25,52,15,"Deep Groove Ball"],["6206",30,62,16,"Deep Groove Ball"],["6207",35,72,17,"Deep Groove Ball"],["6208",40,80,18,"Deep Groove Ball"],["6209",45,85,19,"Deep Groove Ball"],["6210",50,90,20,"Deep Groove Ball"],["6211",55,100,21,"Deep Groove Ball"],["6212",60,110,22,"Deep Groove Ball"],["6213",65,120,23,"Deep Groove Ball"],["6214",70,125,24,"Deep Groove Ball"],["6215",75,130,25,"Deep Groove Ball"],["6216",80,140,26,"Deep Groove Ball"],["6217",85,150,28,"Deep Groove Ball"],["6218",90,160,30,"Deep Groove Ball"],["6219",95,170,32,"Deep Groove Ball"],["6220",100,180,34,"Deep Groove Ball"],["6222",110,200,38,"Deep Groove Ball"],["6224",120,215,40,"Deep Groove Ball"],
+["6304",20,52,15,"Deep Groove Ball"],["6305",25,62,17,"Deep Groove Ball"],["6306",30,72,19,"Deep Groove Ball"],["6307",35,80,21,"Deep Groove Ball"],["6308",40,90,23,"Deep Groove Ball"],["6309",45,100,25,"Deep Groove Ball"],["6310",50,110,27,"Deep Groove Ball"],["6311",55,120,29,"Deep Groove Ball"],["6312",60,130,31,"Deep Groove Ball"],["6313",65,140,33,"Deep Groove Ball"],["6314",70,150,35,"Deep Groove Ball"],["6315",75,160,37,"Deep Groove Ball"],["6316",80,170,39,"Deep Groove Ball"],["6317",85,180,41,"Deep Groove Ball"],["6318",90,190,43,"Deep Groove Ball"],["6319",95,200,45,"Deep Groove Ball"],["6320",100,215,47,"Deep Groove Ball"],["6322",110,240,50,"Deep Groove Ball"],
+["30204",20,47,15.25,"Tapered Roller"],["30205",25,52,16.25,"Tapered Roller"],["30206",30,62,17.25,"Tapered Roller"],["30207",35,72,18.25,"Tapered Roller"],["30208",40,80,19.75,"Tapered Roller"],["30209",45,85,20.75,"Tapered Roller"],["30210",50,90,21.75,"Tapered Roller"],["30211",55,100,22.75,"Tapered Roller"],["30212",60,110,23.75,"Tapered Roller"],["30213",65,120,24.75,"Tapered Roller"],["30214",70,125,26.25,"Tapered Roller"],["30215",75,130,27.25,"Tapered Roller"],["30216",80,140,28.25,"Tapered Roller"],["30217",85,150,30.25,"Tapered Roller"],["30218",90,160,32.25,"Tapered Roller"],["30219",95,170,34.25,"Tapered Roller"],["30220",100,180,34,"Tapered Roller"],
+["30304",20,52,16.25,"Tapered Roller"],["30305",25,62,18.25,"Tapered Roller"],["30306",30,72,20.75,"Tapered Roller"],["30307",35,80,22.75,"Tapered Roller"],["30308",40,90,25.25,"Tapered Roller"],["30309",45,100,27.25,"Tapered Roller"],["30310",50,110,29.25,"Tapered Roller"],["30311",55,120,31.75,"Tapered Roller"],["30312",60,130,33.75,"Tapered Roller"],["30313",65,140,36,"Tapered Roller"],["30314",70,150,38,"Tapered Roller"],["30315",75,160,40,"Tapered Roller"],["30316",80,170,42.5,"Tapered Roller"],["30317",85,180,45,"Tapered Roller"],["30318",90,190,47.5,"Tapered Roller"],["30319",95,200,50,"Tapered Roller"],["30320",100,215,53,"Tapered Roller"],
+["32004",20,42,15,"Tapered Roller"],["32005",25,47,15,"Tapered Roller"],["32006",30,55,17,"Tapered Roller"],["32007",35,62,18,"Tapered Roller"],["32008",40,68,19,"Tapered Roller"],["32009",45,75,20,"Tapered Roller"],["32010",50,80,20,"Tapered Roller"],["32011",55,90,23,"Tapered Roller"],["32012",60,95,23,"Tapered Roller"],["32013",65,100,23,"Tapered Roller"],["32014",70,110,25,"Tapered Roller"],["32015",75,115,25,"Tapered Roller"],["32016",80,125,29,"Tapered Roller"],["32017",85,130,29,"Tapered Roller"],["32018",90,140,32,"Tapered Roller"],["32019",95,145,32,"Tapered Roller"],["32020",100,150,32,"Tapered Roller"],["32022",110,170,38,"Tapered Roller"],["32024",120,180,38,"Tapered Roller"],
+["32205",25,52,19.25,"Tapered Roller"],["32206",30,62,21.25,"Tapered Roller"],["32207",35,72,24.25,"Tapered Roller"],["32208",40,80,24.75,"Tapered Roller"],["32209",45,85,24.75,"Tapered Roller"],["32210",50,90,24.75,"Tapered Roller"],["32211",55,100,26.75,"Tapered Roller"],["32212",60,110,29.75,"Tapered Roller"],["32213",65,120,32.75,"Tapered Roller"],["32214",70,125,33.25,"Tapered Roller"],["32215",75,130,33.25,"Tapered Roller"],["32216",80,140,35.25,"Tapered Roller"],["32217",85,150,38.5,"Tapered Roller"],["32218",90,160,40.5,"Tapered Roller"],["32219",95,170,42.5,"Tapered Roller"],["32220",100,180,42.5,"Tapered Roller"],["32222",110,200,47.5,"Tapered Roller"],["32224",120,215,47.5,"Tapered Roller"]
+];
+function parseDims(str){
+  var nums=String(str||"").replace(/[*×✕]/g,"x").match(/\d+(?:\.\d+)?/g);
+  if(!nums||nums.length<3)return null;
+  return nums.slice(0,3).map(Number);
+}
+function calcBearing(id,od,w){
+  return BEARINGS.filter(function(b){
+    return Math.abs(b[1]-id)<0.01&&Math.abs(b[2]-od)<0.01&&Math.abs(b[3]-w)<=0.3;
+  }).map(function(b){return{code:b[0],id:b[1],od:b[2],width:b[3],type:b[4]};});
+}
+function runBearingCalc(){
+  var box=document.getElementById("bearingResult");box.style.display="block";
+  var d=parseDims(document.getElementById("bearingIn").value);
+  if(!d){box.innerHTML=esc(lang==="ar"?"أدخل المقاس بصيغة ID x OD x Width مثل 60x110x22":"Enter size as ID x OD x Width, e.g. 60x110x22");return [];}
+  var hits=calcBearing(d[0],d[1],d[2]);
+  if(!hits.length){
+    var sameBore=BEARINGS.filter(function(b){return Math.abs(b[1]-d[0])<0.01;})
+      .map(function(b){return b[0]+" ("+b[1]+"x"+b[2]+"x"+b[3]+")";}).join("، ");
+    box.innerHTML=esc(lang==="ar"
+      ?"لا يوجد رولمان قياسي بمقاس "+d.join("x")+" بالضبط — أعد قياس القطر الداخلي/الخارجي/العرض."+(sameBore?" أكواد بنفس القطر الداخلي: "+sameBore:"")
+      :"No standard bearing at exactly "+d.join("x")+" — re-measure ID/OD/width."+(sameBore?" Same-bore codes: "+sameBore:""));
+    return hits;
+  }
+  box.innerHTML=hits.map(function(h){
+    return "<div><b>"+esc(h.code)+"</b> — "+h.id+"x"+h.od+"x"+h.width+" mm · "+esc(h.type)+
+      ' <button type="button" data-bearing-search="'+esc(h.code)+'">'+
+      esc(lang==="ar"?"ابحث في القاعدة":"Search catalog")+"</button></div>";
+  }).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-bearing-search]"),function(b){
+    b.addEventListener("click",function(){
+      document.getElementById("q").value=b.getAttribute("data-bearing-search");render();
+      document.getElementById("q").scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  });
+  return hits;
+}
+
+/* ============ Unknown part / supplier inquiry (Arabic + English + Chinese) ============ */
+function unknownInquiry(specs,type,model,notes){
+  specs=String(specs||"").trim();type=String(type||"").trim();
+  model=String(model||"").trim();notes=String(notes||"").trim();
+  var lines=[];
+  lines.push("السلام عليكم، عندي قطعة رقمها ممسوح وأحتاج بديلها:");
+  if(type)lines.push("نوع القطعة: "+type);
+  lines.push("المقاسات المقاسة: "+specs);
+  if(model)lines.push("المعدة / الموديل: "+model);
+  if(notes)lines.push("ملاحظات: "+notes);
+  lines.push("هل متوفرة عندكم؟ أرسلوا لي الرقم الأصلي والسعر والكمية الدنيا ومدة التوصيل. شكرًا.");
+  lines.push("");
+  lines.push("Hello, I have a part with a worn-out number and need its replacement:");
+  if(type)lines.push("Part type: "+type);
+  lines.push("Measured specs: "+specs);
+  if(model)lines.push("Machine / model: "+model);
+  if(notes)lines.push("Notes: "+notes);
+  lines.push("Is it available? Please send the OEM part number, price, minimum quantity and delivery time. Thank you.");
+  lines.push("");
+  lines.push("您好，我有一个零件号码已磨损，需要找替代件：");
+  if(type)lines.push("零件类型："+type);
+  lines.push("测量尺寸："+specs);
+  if(model)lines.push("设备/型号："+model);
+  if(notes)lines.push("备注："+notes);
+  lines.push("请问有货吗？请提供原厂零件号、价格、最小起订量和交货时间。谢谢。");
+  return lines.join("\n");
+}
+function genUnknown(){
+  var out=document.getElementById("uOut");
+  out.value=unknownInquiry(document.getElementById("uSpecs").value,
+    document.getElementById("uType").value,document.getElementById("uModel").value,
+    document.getElementById("uNotes").value);
+  return out.value;
+}
+
 /* ============ Wire up ============ */
 document.getElementById("q").addEventListener("input",render);
 document.getElementById("fBrand").addEventListener("change",function(){buildFilters();render();});
@@ -740,12 +877,30 @@ document.getElementById("cancelBtn").addEventListener("click",closeModal);
 document.getElementById("modalBg").addEventListener("click",function(e){if(e.target===this)closeModal();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
 document.getElementById("vinBtn").addEventListener("click",decodeVin);
+document.getElementById("bearingBtn").addEventListener("click",runBearingCalc);
+document.getElementById("bearingIn").addEventListener("keydown",function(e){if(e.key==="Enter")runBearingCalc();});
+document.getElementById("unknownBtn").addEventListener("click",function(){
+  document.getElementById("unknownBg").style.display="flex";
+  document.getElementById("uSpecs").focus();});
+document.getElementById("uClose").addEventListener("click",function(){
+  document.getElementById("unknownBg").style.display="none";});
+document.getElementById("unknownBg").addEventListener("click",function(e){
+  if(e.target===this)this.style.display="none";});
+document.getElementById("uGen").addEventListener("click",genUnknown);
+document.getElementById("uCopy").addEventListener("click",function(){
+  var out=document.getElementById("uOut");
+  if(!out.value)genUnknown();
+  function done(){toast(lang==="ar"?"تم نسخ الاستفسار ✓":"Inquiry copied ✓");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(out.value).then(done,function(){out.select();document.execCommand("copy");done();});
+  }else{out.select();document.execCommand("copy");done();}
+});
 document.getElementById("vin").addEventListener("keydown",function(e){if(e.key==="Enter")decodeVin();});
 document.getElementById("partForm").addEventListener("submit",async function(e){
   e.preventDefault();var f=e.target;
   var p={oem:f.elements.oem.value.trim(),cross:f.elements.cross.value.trim(),nameEn:f.elements.nameEn.value.trim(),
     nameAr:f.elements.nameAr.value.trim(),brandModel:f.elements.brandModel.value.trim(),category:f.elements.category.value,
-    smacc:f.elements.smacc.value.trim(),shelf:f.elements.shelf.value.trim(),notes:f.elements.notes.value.trim()};
+    dimensions:f.elements.dimensions.value.trim(),smacc:f.elements.smacc.value.trim(),shelf:f.elements.shelf.value.trim(),notes:f.elements.notes.value.trim()};
   if(!p.oem)return;
   var newId=normId(p.oem);
   if(editingId&&editingId!==newId){parts=parts.filter(function(x){return x.id!==editingId;});await removeOne(editingId);}
@@ -776,7 +931,7 @@ document.getElementById("jsonFile").addEventListener("change",function(){
     if(!Array.isArray(list)||!list.length)throw new Error("bad");
     parts=list.filter(function(p){return p&&p.oem;}).map(function(p){
       return{id:normId(p.oem),oem:String(p.oem),cross:p.cross||"",nameEn:p.nameEn||"",nameAr:p.nameAr||"",
-        brandModel:p.brandModel||"",category:p.category||"Filters",smacc:p.smacc||"",shelf:p.shelf||"",notes:p.notes||""};});
+        brandModel:p.brandModel||"",category:p.category||"Filters",dimensions:p.dimensions||"",smacc:p.smacc||"",shelf:p.shelf||"",notes:p.notes||""};});
     await persistAll();buildFilters();render();toast(t().restored(parts.length));
   }).catch(function(){toast(t().badFile);});
 });
@@ -790,7 +945,7 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
-  isActivated:isActivated,verifyCode:verifyCode,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
+  isActivated:isActivated,verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode);
