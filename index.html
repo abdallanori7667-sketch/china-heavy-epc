@@ -139,7 +139,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
       <button id="exportCsvBtn" type="button">تصدير CSV</button>
       <button id="backupBtn" type="button">نسخة احتياطية JSON</button>
       <button id="restoreBtn" type="button">استعادة JSON</button>
-      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (30)</button>
+      <button id="resetBtn" class="danger" type="button">إعادة تعيين للبذرة (40)</button>
       <button id="relockBtn" type="button">قفل التطبيق (إعادة التفعيل)</button>
       <input id="csvFile" type="file" accept=".csv,.txt" hidden>
       <input id="jsonFile" type="file" accept=".json" hidden>
@@ -183,7 +183,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 
 <script>
 "use strict";
-/* ============ Seed data: 30 GCC / Saudi-spec high-turnover parts ============ */
+/* ============ Seed data: 40 GCC / Saudi-spec high-turnover parts ============ */
 var SEED=[
 ["612600081335","FS19765, PL420","Fuel Water Separator Filter","فلتر ديزل فاصل ماء","Weichai WP10/WP12 / SHACMAN F3000/X3000 / SDLG","Filters"],
 ["612600070324","LF9009, 1000428205","Engine Oil Filter","فلتر زيت مكينة","Weichai WP10/WP12 / SHACMAN / XCMG LW500FN","Filters"],
@@ -214,13 +214,23 @@ var SEED=[
 ["16Y-18-00014","154-27-12272","Final Drive Floating Seal Group","طقم صوفة حديد درايف","Shantui SD16 / Komatsu D65","Undercarriage"],
 ["16Y-40-09000","203-30-00220","Heavy-Duty Track Roller","رولمان جنزير سفلي","Shantui SD16 / SANY SY215C","Undercarriage"],
 ["0281002937","612630060138","Coolant Temperature Sensor","حساس حرارة ماء","Weichai WP10/WP12 / SHACMAN","Electrical"],
-["803502452","24V Solenoid","Hydraulic Cut-Off Solenoid Valve","بلف كهرباء أمان هيدروليك","XCMG / SANY / LiuGong","Electrical"]
+["803502452","24V Solenoid","Hydraulic Cut-Off Solenoid Valve","بلف كهرباء أمان هيدروليك","XCMG / SANY / LiuGong","Electrical"],
+["1315 304 159","1315304159, 81.32420.0085","ZF 16S Synchronizer Ring 3rd/4th Gear","نحاسة تزامن جيربوكس الثالث والرابع","ZF 16S151 / 16S181 / SHACMAN / HOWO","Transmission"],
+["1315 298 084","1315298084, 81.32401.6085","ZF 16S Overhaul Gasket & Seal Kit","طقم إصلاح وجه وصوف جيربوكس كامل","ZF 16S151 / 16S221","Transmission"],
+["0734 319 675","0734319675, 120x140x13","ZF Output Shaft Oil Seal","صوفة فلنجة جيربوكس خلفية","ZF 16S151 / 16S181 / 16S221","Transmission"],
+["0734 310 316","0734310316, 48x65x10","ZF Input Shaft Oil Seal","صوفة عمود دبرياج جيربوكس أمامية","ZF 16S151 / 16S181","Transmission"],
+["0501 215 156","0501215156","ZF Range Splitter Control Valve","بلف تحويل جيربوكس علوي","ZF 16S151 / 16S181 / 16S221","Transmission"],
+["1315 307 014","1315307014","ZF Shift Fork 1st/2nd Gear","شوكة تعشيق الأول والثاني","ZF 16S151 / 16S181","Transmission"],
+["0750 131 053","0750131053, P550138","ZF 4WG200 Transmission Oil Filter","فلتر زيت جيربوكس شيول","ZF 4WG180 / 4WG200 / XCMG / SDLG / LiuGong","Filters"],
+["0501 210 702","0501210702","ZF 4WG200 Gear Selector Control Valve","بلف تعشيق كهربائي جيربوكس شيول","ZF 4WG180 / 4WG200 / XCMG LW500FN","Transmission"],
+["0734 317 371","0734317371","ZF Torque Converter Seal Ring Kit","طقم شنابر طنجرة جيربوكس شيول","ZF 4WG180 / 4WG200","Transmission"],
+["4644 302 325","4644302325","ZF 4WG200 Clutch Friction Disc","كلتشات جيربوكس شيول فايبر","ZF 4WG180 / 4WG200 / LiuGong CLG856H","Transmission"]
 ];
 var CATEGORIES=["Filters","Cooling System","Engine","Transmission","Hydraulics","Axle & Drivetrain","Brakes","Electrical","Undercarriage"];
-var KNOWN_BRANDS=["Weichai","SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu"];
+var KNOWN_BRANDS=["Weichai","SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu","ZF"];
 function seedParts(){return SEED.map(function(r,i){return{id:normId(r[0]),oem:r[0],cross:r[1],nameEn:r[2],nameAr:r[3],brandModel:r[4],category:r[5],smacc:"SMACC-"+(1001+i),shelf:"A-"+String(i+1).padStart(2,"0"),notes:""};});}
 function normId(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
-function normSearch(s){return String(s||"").toLowerCase().replace(/[\s\-_\/,]+/g,"");}
+function normSearch(s){return String(s||"").toLowerCase().replace(/[\s\-_\/,.]+/g,"");}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
 /* ============ Storage: IndexedDB with localStorage fallback ============ */
@@ -240,16 +250,30 @@ function idbTx(store,mode,fn){return new Promise(function(res,rej){
   var r=fn(st); if(r)r.onsuccess=function(){out=r.result;};
   tx.oncomplete=function(){res(out);}; tx.onerror=function(){rej(tx.error);};
 });}
+var SEED_VERSION=2; /* v2: +10 ZF Transmission parts (31-40) */
+function mergeMissingSeed(){
+  var have={};parts.forEach(function(p){have[p.id||normId(p.oem)]=1;});
+  /* only parts added after seed v1 (first 30) — never resurrect seed parts the shop deleted */
+  var missing=seedParts().slice(30).filter(function(p){return !have[p.id];});
+  if(missing.length)parts=parts.concat(missing);
+  return missing.length;
+}
 async function loadAll(){
   idb=await openDB();
   if(idb){
     var seeded=await idbTx("meta","readonly",function(st){return st.get("seeded");});
     parts=await idbTx("parts","readonly",function(st){return st.getAll();})||[];
-    if(!seeded){parts=seedParts();await persistAll();
-      await idbTx("meta","readwrite",function(st){return st.put({k:"seeded",v:1});});}
+    if(!seeded){parts=seedParts();await persistAll();}
+    else if((seeded.v||1)<SEED_VERSION){ /* migrate existing shop DB: add new seed parts only, never overwrite/delete shop data */
+      if(mergeMissingSeed())await persistAll();}
+    if(!seeded||(seeded.v||1)<SEED_VERSION)
+      await idbTx("meta","readwrite",function(st){return st.put({k:"seeded",v:SEED_VERSION});});
   }else{
     try{parts=JSON.parse(localStorage.getItem(DB_NAME)||"null");}catch(e){parts=null;}
+    var ver=0;try{ver=parseInt(localStorage.getItem(DB_NAME+"-seedver")||"0",10)||0;}catch(e){}
     if(!parts){parts=seedParts();persistAll();}
+    else if(ver<SEED_VERSION){if(mergeMissingSeed())persistAll();}
+    try{localStorage.setItem(DB_NAME+"-seedver",String(SEED_VERSION));}catch(e){}
   }
 }
 async function persistAll(){
@@ -271,26 +295,26 @@ ar:{title:"كتالوج قطع المعدات والشاحنات الصينية"
 stTotal:"إجمالي القطع",stShown:"المعروضة الآن",stBrands:"علامة / مصنع",stCats:"نظام / فئة",searchH:"البحث الفوري والفلاتر",
 searchL:"بحث برقم القطعة، البديل، الاسم، SMACC، الرف…",brandL:"العلامة Brand",modelL:"الموديل Model",catL:"النظام System",
 vinH:"مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)",vinBtn:"فك الرقم",dataH:"إدارة بيانات المحل",
-impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (30)",relock:"قفل التطبيق (إعادة التفعيل)",
+impCsv:"استيراد CSV / Excel (SMACC)",expCsv:"تصدير CSV",backup:"نسخة احتياطية JSON",restore:"استعادة JSON",reset:"إعادة تعيين للبذرة (40)",relock:"قفل التطبيق (إعادة التفعيل)",
 footer:"بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB) — خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.",
 all:"الكل",empty:"لا توجد قطع مطابقة — جرّب كلمة بحث أخرى أو امسح الفلاتر.",edit:"تعديل",notes:"ملاحظات",
 heads:["رقم القطعة OEM","البدائل Cross-Ref","الاسم","العلامة / الموديل","النظام","SMACC","الرف",""],
 count:function(a,b){return "عرض "+a+" من "+b+" قطعة";},jump:"عرض قطعها المطابقة",unknown:"بادئة غير معروفة — جرّب LZG أو LZZ أو موديلًا مثل LW500FN / SY215C.",
 saved:"تم الحفظ",deleted:"تم الحذف",imported:function(a,u){return "الاستيراد: "+a+" جديدة، "+u+" محدّثة";},
-restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (30 قطعة). متأكد؟",
+restored:function(n){return "تمت الاستعادة: "+n+" قطعة";},confirmReset:"إعادة التعيين ستحذف كل بياناتك الحالية وتعيد البذرة (40 قطعة). متأكد؟",
 confirmDel:"حذف هذه القطعة نهائيًا؟",dup:"رقم OEM موجود مسبقًا — سيتم تحديث القطعة الحالية.",addT:"إضافة قطعة",editT:"تعديل قطعة",
 cancel:"إلغاء",save:"حفظ",del:"حذف",badFile:"ملف غير صالح — تحقق من الصيغة والأعمدة."},
 en:{title:"China Heavy Equipment & Truck EPC",subtitle:"Online Smart Parts Catalog — internet connection required",add:"+ Add Part",lang:"العربية / RTL",
 stTotal:"Total Parts",stShown:"Currently Shown",stBrands:"Brands",stCats:"Systems",searchH:"Instant Search & Filters",
 searchL:"Search OEM, cross-ref, name, SMACC, shelf…",brandL:"Brand",modelL:"Model",catL:"System Category",
 vinH:"VIN / Serial Decoder",vinBtn:"Decode",dataH:"Shop Data Management",
-impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (30)",relock:"Lock App (Re-activate)",
+impCsv:"Import CSV / Excel (SMACC)",expCsv:"Export CSV",backup:"JSON Backup",restore:"Restore JSON",reset:"Reset to Seed (40)",relock:"Lock App (Re-activate)",
 footer:"Your data is stored locally in this browser (IndexedDB) — take a JSON backup regularly and keep it off-device.",
 all:"All",empty:"No matching parts — try another search or clear filters.",edit:"Edit",notes:"Notes",
 heads:["OEM Part No.","Cross-Reference","Name","Brand / Model","System","SMACC","Shelf",""],
 count:function(a,b){return "Showing "+a+" of "+b+" parts";},jump:"Show matching parts",unknown:"Unknown prefix — try LZG, LZZ, or a model like LW500FN / SY215C.",
 saved:"Saved",deleted:"Deleted",imported:function(a,u){return "Import: "+a+" added, "+u+" updated";},
-restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 30-part seed. Sure?",
+restored:function(n){return "Restored: "+n+" parts";},confirmReset:"Reset deletes all current data and restores the 40-part seed. Sure?",
 confirmDel:"Delete this part permanently?",dup:"OEM already exists — the existing part will be updated.",addT:"Add Part",editT:"Edit Part",
 cancel:"Cancel",save:"Save",del:"Delete",badFile:"Invalid file — check format and columns."}
 };
@@ -329,7 +353,7 @@ function applyLang(){
 
 /* ============ Filters & rendering ============ */
 function brandsOf(p){var s=" "+p.brandModel+" ";return KNOWN_BRANDS.filter(function(b){return s.toLowerCase().indexOf(b.toLowerCase())>=0;});}
-function modelsOf(p){var m=String(p.brandModel).toUpperCase().match(/\b[A-Z]{1,4}\d{2,4}[A-Z]{0,3}\b/g)||[];
+function modelsOf(p){var m=String(p.brandModel).toUpperCase().match(/\b(?:[A-Z]{1,4}\d{2,4}[A-Z]{0,3}|\d{1,2}[A-Z]{1,2}\d{2,4})\b/g)||[];
   return m.filter(function(x,i){return m.indexOf(x)===i&&!/^\d+$/.test(x);});}
 function fillSelect(id,vals,keep){
   var el=document.getElementById(id),cur=keep?el.value:"";
