@@ -105,6 +105,13 @@ body.locked header,body.locked main,body.locked footer,body.locked .modal-bg,bod
 .vin-chip.save{background:#143026;border-color:#266d53;color:#7ef2c2}
 .vin-chip.danger{background:#33191d;border-color:#7a2e35;color:#ff9aa4}
 .vin-saved-tag{display:inline-block;background:#143026;color:#7ef2c2;border:1px solid #266d53;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin-inline-start:6px}
+.vin-conf{height:10px;background:#0d1117;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0;max-width:520px}
+.vin-conf i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.vin-infer{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;line-height:1.9}
+.vin-infer .vin-q{font-weight:800;color:var(--acc2)}
+.vin-infer .vin-note{color:var(--mut);font-size:13px}
+.vin-oldrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.vin-oldrow input{max-width:260px}
 a.imgbtn,button.imgbtn{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--acc2);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:var(--panel2);white-space:nowrap}
 a.imgbtn:hover,button.imgbtn:hover{border-color:var(--acc)}
 .empty .xrefbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
@@ -14794,12 +14801,27 @@ function updateVinHint(){
   var wmiNote=(det.type==="vin"&&["FAW","Foton","Dongfeng"].indexOf(det.brand)>=0)
     ?"<br>"+esc(lang==="ar"?"المصنّع معروف من رمز WMI ("+det.code+") فقط — لا يُستنتج الموديل أو المحرك من باقي الخانات؛ تحقق من بليتة المعدة."
       :"Manufacturer identified from the WMI ("+det.code+") only — model/engine are not inferred from the remaining characters; verify on the machine plate."):"";
+  var inferLine="";
+  if(det.type==="vin"&&det.fullVin){
+    var inf=inferVin(det.compact,{});
+    if(inf.ok)inferLine="<br>"+esc(lang==="ar"?"استدلال الشاسيه: ثقة ":"VIN inference: confidence ")
+      +inf.confidence+"% — "+esc(vinInferVerdict(inf))
+      +(inf.models.length?esc(lang==="ar"?" · موديلات مرشحة: ":" · candidate models: ")+vinCandLine(inf.models.slice(0,3)):"")
+      +(inf.engines.length?esc(lang==="ar"?" · مكاين مرشحة: ":" · candidate engines: ")+vinCandLine(inf.engines.slice(0,3)):"")
+      +" <button type='button' class='imgbtn' id='vinInferBtn'>"
+      +esc(lang==="ar"?"السؤال الفاصل":"Deciding question")+"</button>";
+  }
   box.innerHTML="🚛 <b>"+esc(det.raw.toUpperCase())+"</b> ← "+esc(kind)+" — <b>"+esc(det.label)+"</b>"+savedBadge
-    +(det.yearInfo?"<br>"+vinYearText(det):"")+wmiNote+savedWarn
+    +(det.yearInfo?"<br>"+vinYearText(det):"")+wmiNote+savedWarn+inferLine
     +(noParts?"<br>"+esc(d.vinNoParts):"")
     +" <button type='button' class='imgbtn' id='vinInqBtn'>📋 "+esc(d.vinInqBtn)+"</button>"+chipsHtml;
   box.style.display="block";
   document.getElementById("vinInqBtn").addEventListener("click",copyVinInquiry);
+  var inferBtn=document.getElementById("vinInferBtn");
+  if(inferBtn)inferBtn.addEventListener("click",function(){
+    document.getElementById("vin").value=det.compact;decodeVin();
+    document.getElementById("vinResult").scrollIntoView({behavior:"smooth",block:"center"});
+  });
   Array.prototype.forEach.call(box.querySelectorAll("[data-vact]"),function(btn){
     btn.addEventListener("click",function(){
       var act=btn.getAttribute("data-vact");
@@ -14983,14 +15005,186 @@ var VIN_RULES=[
 {pre:"CLG",brand:"LiuGong",ar:"معدة ليوقونق — مثل CLG856H شيول.",en:"LiuGong machine — e.g. CLG856H loader.",jump:"LiuGong"},
 {pre:"SD",brand:"Shantui",ar:"بلدوزر شانتوي — مثل SD16 / SD22، جنزير ورولمان وصوف حديد.",en:"Shantui bulldozer — e.g. SD16 / SD22, undercarriage.",jump:"SD16"}
 ];
+/* ============ VIN inference engine (محرك استدلال الشاسيه) ============
+   VIN alone never decides engine/gearbox/body factory-exact. WMI nominates the
+   brand; model/engine candidates come ONLY from parts already in the catalog
+   (counted live from brandModel — a candidate with zero existing parts is
+   never shown). Confidence: WMI 35 + confirmed model badge 25 + confirmed
+   engine plate 40 + exact old-part-number match in catalog 20, capped 95.
+   >=85 confirmed, 55-84 probable, <55 unresolved (never assert). The
+   discriminating question asks for the one physical fact that separates the
+   remaining candidates. No part number or compatibility is invented. */
+var VIN_MODEL_VOCAB=["X3000","F3000","M3000","A7","T7H","C7H","G7","CA3310","CA3250","JH6","J6","LW500FN","LW300FN","XE215C","SY215C","SY365H","LG956L","LG958L","LG936L","CLG842","CLG856H","SD16","SD22","655D","656D","320D2","950GC"];
+var VIN_ENGINE_VOCAB=["WD615","WD618","WP10","WP12","MC11","WP6G125E22","WP6","YC6105","YC6108","YC6M","C6121","SC11","SC9DF300","6CT","QSL9","ISLE340","ISDE"];
+var VIN_POOL_BRANDS={"HOWO":["HOWO","SINOTRUK","Sitrak"]};
+function vinTokenIn(upperBm,token){
+  var bm=" "+upperBm+" ",i=bm.indexOf(token);
+  while(i>=0){
+    var before=bm.charAt(i-1),after=bm.charAt(i+token.length);
+    if(!/[A-Z0-9]/.test(before)&&!/[A-Z0-9]/.test(after))return true;
+    i=bm.indexOf(token,i+1);
+  }
+  return false;
+}
+function inferVin(vin,evidence){
+  evidence=evidence||{};
+  var compact=String(vin||"").trim().toUpperCase().replace(/[\s-]/g,"");
+  var det=detectVinWmi(compact);
+  if(!det||det.type!=="vin")
+    return{ok:false,vin:compact,brand:"",confidence:0,verdict:"unknown",
+      models:[],engines:[],poolParts:0,linkedParts:0,question:"plate",
+      evidence:{model:"",engine:"",oldPart:"",oldPartMatched:false,oldPartOem:""}};
+  var brands=VIN_POOL_BRANDS[det.brand]||[det.brand];
+  var pool=parts.filter(function(pt){
+    return brandsOf(pt).some(function(b){return brands.indexOf(b)>=0;});});
+  var uppers=pool.map(function(pt){return String(pt.brandModel||"").toUpperCase();});
+  function candidates(vocab){
+    var counts={};vocab.forEach(function(t){counts[t]=0;});
+    uppers.forEach(function(bm){vocab.forEach(function(t){
+      if(vinTokenIn(bm,t))counts[t]++;});});
+    var list=vocab.map(function(t){return{token:t,parts:counts[t]};})
+      .filter(function(x){return x.parts>0;})
+      .sort(function(a,b){return b.parts-a.parts;});
+    /* Drop one-part noise mentions (e.g. a cross-brand note) unless that
+       would empty the candidate list entirely. */
+    var strong=list.filter(function(x){return x.parts>=5;});
+    return (strong.length?strong:list).slice(0,6);
+  }
+  var models=candidates(VIN_MODEL_VOCAB),engines=candidates(VIN_ENGINE_VOCAB);
+  function known(list,token){return list.some(function(x){return x.token===token;})?token:"";}
+  var evModel=known(models,String(evidence.model||"").toUpperCase());
+  var evEngine=known(engines,String(evidence.engine||"").toUpperCase());
+  var engineSource=evEngine?"plate":"";
+  if(!evEngine&&det.fullVin&&vinProfiles[compact]&&vinProfiles[compact].engine){
+    var savedUp=String(vinProfiles[compact].engine).toUpperCase();
+    for(var i=0;i<engines.length;i++)
+      if(vinTokenIn(savedUp,engines[i].token)){evEngine=engines[i].token;engineSource="saved";break;}
+  }
+  var oldNorm=normId(evidence.oldPart||"");
+  var oldMatch=oldNorm?pool.filter(function(pt){
+    return normId(pt.oem)===oldNorm||String(pt.cross||"").split(/[,/]/)
+      .some(function(c){return normId(c)===oldNorm;});}):[];
+  var confidence=Math.min(95,35+(evModel?25:0)+(evEngine?40:0)+(oldMatch.length?20:0));
+  var linked=pool.filter(function(pt,idx){
+    return(!evModel||vinTokenIn(uppers[idx],evModel))
+        &&(!evEngine||vinTokenIn(uppers[idx],evEngine));}).length;
+  var question=confidence>=85?"none"
+    :(!evEngine&&engines.length>1&&!evidence.unknownEngine?"engine"
+    :(!evModel&&models.length>1&&!evidence.unknownModel?"model":"oldPart"));
+  return{ok:true,vin:compact,brand:det.brand,label:det.label,fullVin:det.fullVin,
+    year:det.yearInfo?det.yearInfo.year:"",vds:compact.slice(3,8),
+    poolParts:pool.length,models:models,engines:engines,
+    evidence:{model:evModel,engine:evEngine,engineSource:engineSource,
+      oldPart:String(evidence.oldPart||""),oldPartMatched:oldMatch.length>0,
+      oldPartOem:oldMatch.length?oldMatch[0].oem:"",
+      unknownEngine:!!evidence.unknownEngine,unknownModel:!!evidence.unknownModel},
+    confidence:confidence,
+    verdict:confidence>=85?"confirmed":confidence>=55?"probable":"unresolved",
+    linkedParts:linked,question:question};
+}
+var vinInferState=null;
+function vinInferVerdict(r){
+  if(lang==="ar")return r.verdict==="confirmed"?"مؤكدة"
+    :r.verdict==="probable"?"محتملة — تحتاج حسم":"غير محسومة — ما نجزم";
+  return r.verdict==="confirmed"?"Confirmed"
+    :r.verdict==="probable"?"Probable — needs one deciding fact":"Unresolved — do not assert";
+}
+function vinCandLine(list){
+  return list.map(function(x){return esc(x.token)+" ("+x.parts+")";}).join(" · ");
+}
+function renderVinInfer(){
+  var box=document.getElementById("vinResult"),st=vinInferState;
+  if(!st)return;
+  var r=inferVin(st.vin,st.evidence);st.result=r;
+  var ar=lang==="ar";
+  var html="<b>"+esc(st.brandLabel)+"</b> — "+esc(st.desc)
+    +"<div class='vin-infer'><b>"+(ar?"محرك استدلال الشاسيه":"VIN inference engine")+"</b> · "
+    +esc(r.brand)+(r.year?" · "+esc(r.year):"")
+    +"<br>"+(ar?"ثقة الترشيح":"Nomination confidence")+": <b>"+r.confidence+"%</b> — "+esc(vinInferVerdict(r))
+    +"<div class='vin-conf'><i style='width:"+r.confidence+"%'></i></div>";
+  if(r.models.length)html+=(ar?"موديلات مرشحة من قطع موجودة: ":"Candidate models from existing parts: ")+vinCandLine(r.models)+"<br>";
+  if(r.engines.length)html+=(ar?"مكاين مرشحة من قطع موجودة: ":"Candidate engines from existing parts: ")+vinCandLine(r.engines)+"<br>";
+  if(r.evidence.model||r.evidence.engine)
+    html+=(ar?"المؤكد من البليتة/البادج: ":"Confirmed from plate/badge: ")
+      +esc([r.evidence.model,r.evidence.engine].filter(Boolean).join(" · "))
+      +(r.evidence.engineSource==="saved"?(ar?" (من ملف الشاسيه المحفوظ)":" (from saved VIN profile)"):"")+"<br>";
+  html+=(ar?"قطع موجودة مرتبطة بالترشيح الحالي: ":"Existing parts linked to current nomination: ")
+    +"<b>"+r.linkedParts+"</b>"+(ar?" من ":" of ")+r.poolParts+"<br>";
+  if(r.question==="engine"||r.question==="model"){
+    var isEng=r.question==="engine",list=isEng?r.engines:r.models;
+    html+="<span class='vin-q'>"+(ar
+      ?(isEng?"سؤال فاصل: شنو مكتوب على بليتة المكينة؟":"سؤال فاصل: شنو بادج الموديل على الكابينة؟")
+      :(isEng?"Deciding question: what does the engine plate say?":"Deciding question: what is the model badge on the cab?"))
+      +"</span><div class='vin-chips'>"
+      +list.map(function(x){
+        return "<button type='button' class='vin-chip' data-vinfer='"+(isEng?"engine":"model")+":"+esc(x.token)+"'>"+esc(x.token)+"</button>";}).join("")
+      +"<button type='button' class='vin-chip' data-vinfer='unknown'>"+(ar?"ما عارف":"Don't know")+"</button></div>";
+  }else if(r.question==="oldPart"){
+    html+="<span class='vin-q'>"+(ar?"سؤال فاصل: رقم القطعة القديمة المطبوع عليها؟":"Deciding question: the number printed on the old part?")+"</span>";
+  }
+  html+="<div class='vin-oldrow'><input id='vinOldPart' type='text' autocomplete='off' placeholder='"
+    +(ar?"رقم القطعة القديمة (اختياري)":"Old part number (optional)")+"' value='"+esc(r.evidence.oldPart)+"'>"
+    +"<button type='button' id='vinOldBtn'>"+(ar?"تحقق من الرقم":"Check number")+"</button>"
+    +"<button type='button' class='primary' id='vinInferShow'>"+(ar?"عرض القطع المرتبطة":"Show linked parts")+"</button></div>";
+  if(r.evidence.oldPart)
+    html+=r.evidence.oldPartMatched
+      ?"<br>✓ "+(ar?"الرقم موجود في الكتالوج: ":"Number found in catalog: ")+esc(r.evidence.oldPartOem)
+      :"<br>⚠️ "+(ar?"الرقم غير موجود في الكتالوج الحالي — ما أضفنا ولا اخترعنا شي.":"Number not in current catalog — nothing added or invented.");
+  html+="<div class='vin-note'>"+(ar
+    ?"الترشيح من رمز المصنّع (WMI) وقطع موجودة فقط. رقم الشاسيه وحده ما يحسم المكينة أو القير أو البودي بدقة المصنع — الحسم من البليتة أو القياس أو رقم القطعة القديمة."
+    :"Nomination is from the WMI plus existing parts only. VIN alone does not factory-decide engine, gearbox or body — the plate, a measurement, or the old part number decides.")
+    +"</div></div>";
+  box.style.display="block";box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll("[data-vinfer]"),function(btn){
+    btn.addEventListener("click",function(){
+      var v=btn.getAttribute("data-vinfer");
+      if(v==="unknown"){
+        if(r.question==="engine")st.evidence.unknownEngine=true;
+        else if(r.question==="model")st.evidence.unknownModel=true;
+      }else{
+        var parts2=v.split(":");st.evidence[parts2[0]]=parts2[1];
+      }
+      renderVinInfer();applyVinInferFilter(false);
+    });
+  });
+  document.getElementById("vinOldBtn").addEventListener("click",function(){
+    st.evidence.oldPart=document.getElementById("vinOldPart").value.trim();
+    renderVinInfer();
+    if(st.result.evidence.oldPartMatched)applyVinInferFilter(false);
+  });
+  document.getElementById("vinInferShow").addEventListener("click",function(){
+    applyVinInferFilter(true);});
+}
+function applyVinInferFilter(scroll){
+  if(!vinInferState||!vinInferState.result)return false;
+  var r=vinInferState.result;
+  document.getElementById("q").value="";
+  var ss=document.getElementById("ssModel");
+  if(ss)ss.value=r.evidence.engine||r.evidence.model||"";
+  var fb=document.getElementById("fBrand");
+  var hasBrand=Array.prototype.some.call(fb.options,function(o){return o.value===r.brand;});
+  if(hasBrand){fb.value=r.brand;buildFilters();fb.value=r.brand;}
+  var fm=document.getElementById("fModel");
+  if(r.evidence.model&&Array.prototype.some.call(fm.options,function(o){return o.value===r.evidence.model;}))
+    fm.value=r.evidence.model;
+  render();
+  if(scroll)document.getElementById("q").scrollIntoView({behavior:"smooth",block:"center"});
+  return true;
+}
 function decodeVin(){
   var v=document.getElementById("vin").value.trim().toUpperCase().replace(/[\s-]/g,"");
   var box=document.getElementById("vinResult");box.style.display="block";
   if(!v){box.innerHTML=esc(t().unknown);return;}
   var rule=null;
   for(var i=0;i<VIN_RULES.length;i++){if(v.indexOf(VIN_RULES[i].pre)===0){rule=VIN_RULES[i];break;}}
-  if(!rule){ /* maybe a model code anywhere */
+  if(!rule){
     for(var j=0;j<VIN_RULES.length;j++){if(v.indexOf(VIN_RULES[j].pre)>=0){rule=VIN_RULES[j];break;}}
+  }
+  var det=detectVinWmi(v);
+  if(det&&det.type==="vin"){
+    vinInferState={vin:v,brandLabel:rule?rule.brand:det.label,
+      desc:rule?(lang==="ar"?rule.ar:rule.en):det.label,evidence:{}};
+    renderVinInfer();return;
   }
   if(!rule){box.innerHTML=esc(t().unknown);return;}
   var desc=lang==="ar"?rule.ar:rule.en;
@@ -16547,6 +16741,7 @@ window.EPC={getParts:function(){return JSON.parse(JSON.stringify(parts));},impor
   vinProfiles:function(){return JSON.parse(JSON.stringify(vinProfiles));},
   deletedIds:function(){return JSON.parse(JSON.stringify(deletedIds));},
   isValidVin:isValidVin,vinYearInfo:vinYearInfo,saveVinProfile:saveVinProfile,deleteVinProfile:deleteVinProfile,
+  inferVin:inferVin,vinInferState:function(){return vinInferState?JSON.parse(JSON.stringify(vinInferState)):null;},
   setVinQuickFilter:setVinQuickFilter,makeBackup:makeBackup,restoreJSONText:restoreJSONText,
   tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();},
   addToOrder:addToOrder,changeOrderQty:changeOrderQty,removeOrderItem:removeOrderItem,
