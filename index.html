@@ -60,6 +60,9 @@ tr:hover td{background:#222936}
 html[dir="ltr"] #toast{transform:translateX(-50%)}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 .count{color:var(--mut);font-size:13px;margin-bottom:10px}
+.showmore{display:none;text-align:center;padding:14px 10px 4px}
+.showmore button{font-size:15px;padding:12px 30px}
+.showmore .sm-count{display:block;color:var(--mut);font-size:13px;margin-bottom:8px}
 .overlay{position:fixed;inset:0;background:var(--bg);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
 .overlay.show{display:flex}
 .gatebox{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:16px;padding:34px 30px;width:min(440px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.55)}
@@ -338,6 +341,10 @@ details.struct{margin-top:12px}details.struct summary{cursor:pointer;color:var(-
         <tbody id="tbody"></tbody>
       </table>
       <div class="empty" id="empty" style="display:none"></div>
+    </div>
+    <div class="showmore" id="showMoreWrap">
+      <span class="sm-count" id="showMoreCount"></span>
+      <button id="showMoreBtn" class="primary" type="button">عرض المزيد / Show more</button>
     </div>
   </section>
 
@@ -14772,11 +14779,39 @@ function filtered(){
       if(o.indexOf(k)>=0||c.indexOf(k)>=0)return 2;return 3;}
     return rank(a)-rank(b)||a.oem.localeCompare(b.oem);});
 }
+/* ============ Pagination: render cap only — search/filter always run on the full parts list ============ */
+var PAGE_SIZE=100,displayLimit=PAGE_SIZE,lastFilterKey=null;
+function currentFilterKey(){
+  return ["q","fBrand","fModel","fCat","ssVin","ssModel","ssPart","ssDesc"].map(function(id){
+    var el=document.getElementById(id);return el?el.value:"";}).join("\u0001")
+    +"\u0001"+sectionFilter;
+}
+function showMoreResults(){displayLimit+=PAGE_SIZE;render();return displayLimit;}
 function render(){
   var rows=filtered(),d=t();
+  /* Reset the cap whenever search/filters change. Key is read AFTER filtered()
+     because auto-search (VIN/engine) may adjust the brand/model/category fields. */
+  var fKey=currentFilterKey();
+  if(fKey!==lastFilterKey){lastFilterKey=fKey;displayLimit=PAGE_SIZE;}
+  var visible=Math.min(displayLimit,rows.length);
   document.getElementById("stTotal").textContent=parts.length;
-  document.getElementById("stShown").textContent=rows.length;
-  document.getElementById("countLine").textContent=d.count(rows.length,parts.length);
+  document.getElementById("stShown").textContent=visible;
+  document.getElementById("countLine").textContent=lang==="ar"
+    ?"عرض "+visible+" من "+rows.length+" نتيجة مطابقة (إجمالي القطع "+parts.length+")"
+    :"Showing "+visible+" of "+rows.length+" matching results (total parts "+parts.length+")";
+  var smWrap=document.getElementById("showMoreWrap");
+  if(smWrap){
+    var remaining=rows.length-visible;
+    smWrap.style.display=remaining>0?"block":"none";
+    if(remaining>0){
+      document.getElementById("showMoreCount").textContent=lang==="ar"
+        ?"المعروض "+visible+" من "+rows.length+" — تبقّى "+remaining
+        :"Showing "+visible+" of "+rows.length+" — "+remaining+" remaining";
+      var smBtn=document.getElementById("showMoreBtn");
+      smBtn.textContent=lang==="ar"?"عرض المزيد / Show more":"Show more / عرض المزيد";
+      smBtn.onclick=showMoreResults;
+    }
+  }
   document.getElementById("empty").style.display=rows.length?"none":"block";
   var qNow=document.getElementById("q").value.trim();
   var unknownNum=!rows.length&&qNow&&/[0-9A-Za-z]/.test(qNow)&&!/[\u0600-\u06FF]/.test(qNow);
@@ -14789,7 +14824,7 @@ function render(){
   var aiBtn=document.getElementById("aiCopyBtn");
   if(aiBtn)aiBtn.addEventListener("click",function(){copyAiCrossRef(aiBtn.getAttribute("data-pn"));});
   updatePrefixHint();updateVinHint();
-  document.getElementById("tbody").innerHTML=rows.map(function(p){
+  document.getElementById("tbody").innerHTML=rows.slice(0,displayLimit).map(function(p){
     var name=lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr);
     var name2=lang==="ar"?p.nameEn:p.nameAr;
     return "<tr><td><div class='oem'>"+esc(p.oem)+"</div></td>"+
@@ -14982,7 +15017,8 @@ function setLocked(locked){
       var el=document.getElementById(id);if(el)el.innerHTML="";});
     ["stTotal","stShown","stBrands","stCats"].forEach(function(id){
       var el=document.getElementById(id);if(el)el.textContent="0";});
-    var cl=document.getElementById("countLine");if(cl)cl.textContent="";}
+    var cl=document.getElementById("countLine");if(cl)cl.textContent="";
+    var sm=document.getElementById("showMoreWrap");if(sm)sm.style.display="none";}
 }
 function startApp(){
   if(appStarted){applyLang();return;}
@@ -16364,6 +16400,10 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   decode:function(v){document.getElementById("vin").value=v;decodeVin();
     return document.getElementById("vinResult").textContent;},
   search:function(q){document.getElementById("q").value=q;render();return filtered().length;},
+  paginationState:function(){return{pageSize:PAGE_SIZE,limit:displayLimit,
+    shown:document.querySelectorAll("#tbody tr").length,
+    showMoreVisible:document.getElementById("showMoreWrap").style.display!=="none"};},
+  showMore:showMoreResults,
   isActivated:isActivated,decodePrefix:decodePrefix,detectVinWmi:detectVinWmi,detectEnginePlate:detectEnginePlate,detectAutoSearch:detectAutoSearch,vinInquiry:vinInquiry,copyVinInquiry:copyVinInquiry,autoSearchState:function(){return autoSearch;},partImageUrl:partImageUrl,filterCrossRefUrl:filterCrossRefUrl,aiCrossRefPrompt:aiCrossRefPrompt,copyAiCrossRef:copyAiCrossRef,aiCompatPrompt:aiCompatPrompt,copyAiCompat:copyAiCompat,mapCategory:mapCategory,categories:function(){return CATEGORIES.slice();},verifyCode:verifyCode,calcBearing:calcBearing,parseDims:parseDims,unknownInquiry:unknownInquiry,genUnknown:genUnknown,setVisualImage:setVisualImage,clearVisualImage:clearVisualImage,visualAiPrompt:visualAiPrompt,copyVisualPrompt:copyVisualPrompt,handleVisualPaste:handleVisualPaste,visualState:function(){return{hasImage:!!visualImageData,name:visualImageName};},runBearingCalc:runBearingCalc,updateOnline:updateOnline,isDemo:function(){return demoMode;},demoExpired:function(){return demoExpired;},isDesktopDevice:isDesktopDevice,demoMobileBlocked:function(){return demoMobileBlocked;},installState:function(){return{promptReady:!!deferredInstallPrompt,barShown:document.getElementById("installBar").classList.contains("show"),helpShown:document.getElementById("installHelp").classList.contains("show")};},
   vinProfiles:function(){return JSON.parse(JSON.stringify(vinProfiles));},
   deletedIds:function(){return JSON.parse(JSON.stringify(deletedIds));},
