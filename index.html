@@ -688,8 +688,7 @@ function migrateSeed(prevVer){
   return changed;
 }
 async function loadAll(){
-  if(demoLocked()){parts=seedParts();return;}
-  if(typeof loadCustomersDocs==="function")loadCustomersDocs(); /* demo is isolated in-memory: never reads/writes shop data */
+  if(demoLocked()){parts=seedParts();return;} /* demo is isolated in-memory: never reads/writes shop data */
   idb=await openDB();
   if(idb){
     var seeded=await idbTx("meta","readonly",function(st){return st.get("seeded");});
@@ -706,6 +705,7 @@ async function loadAll(){
     else if(ver<SEED_VERSION){if(migrateSeed(ver||1))persistAll();}
     try{localStorage.setItem(DB_NAME+"-seedver",String(SEED_VERSION));}catch(e){}
   }
+  if(typeof loadCustomersDocs==="function")await loadCustomersDocs();
 }
 async function persistAll(){
   if(demoLocked())return false;
@@ -1302,12 +1302,17 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-add-order]"),function(b){
     b.addEventListener("click",function(){addToOrder(b.getAttribute("data-add-order"));});
   });
+  return rows;
 }
 function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.style.display="block";
   clearTimeout(el._h);el._h=setTimeout(function(){el.style.display="none";},3200);}
 
 /* ============ VIN / Serial decoder ============ */
 var VIN_RULES=[
+{pre:"LFW",brand:"FAW",ar:"شاحنة FAW — تحقق من الموديل والمحرك من بليتة المعدة.",en:"FAW truck — verify model and engine on the machine plate.",jump:"FAW"},
+{pre:"LVB",brand:"Foton",ar:"شاحنة Foton — تحقق من الموديل والمحرك من بليتة المعدة.",en:"Foton truck — verify model and engine on the machine plate.",jump:"Foton"},
+{pre:"LFT",brand:"Foton",ar:"شاحنة Foton — تحقق من الموديل والمحرك من بليتة المعدة.",en:"Foton truck — verify model and engine on the machine plate.",jump:"Foton"},
+{pre:"LGA",brand:"Dongfeng",ar:"شاحنة Dongfeng — تحقق من الموديل والمحرك من بليتة المعدة.",en:"Dongfeng truck — verify model and engine on the machine plate.",jump:"Dongfeng"},
 {pre:"LZG",brand:"SHACMAN",ar:"شاحنة شاكمان (Shaanxi Automobile) — غالبًا F3000/X3000 بمحرك Weichai WP10/WP12 وجير Fast Gear ودفرنس Hande.",en:"SHACMAN truck (Shaanxi Automobile) — typically F3000/X3000, Weichai WP10/WP12, Fast Gear, Hande axles.",jump:"SHACMAN"},
 {pre:"LZZ",brand:"SINOTRUK HOWO",ar:"شاحنة سينوتراك هاوو — غالبًا A7/T7H بمحرك Sinotruk/Weichai.",en:"SINOTRUK HOWO truck — typically A7/T7H.",jump:"HOWO"},
 {pre:"LW",brand:"XCMG",ar:"شيول XCMG (Wheel Loader) — مثل LW300FN / LW500FN، هيدروليك وفلاتر وتبريد.",en:"XCMG wheel loader — e.g. LW300FN / LW500FN.",jump:"LW"},
@@ -1992,7 +1997,7 @@ function renderOrder(){
           "<b>"+it.qty+"</b>"+
           "<button type='button' data-oqty='"+esc(it.id)+"' data-delta='1' aria-label='+'>+</button></div></td>"+
           "<td><button type='button' class='danger' data-oremove='"+esc(it.id)+"'>"+esc(d.remove)+"</button></td></tr>";
-      }).join("")+"</tbody></table></div>";
+      }).join("")+"</tbody></table></div>"+backBtn;
     Array.prototype.forEach.call(box.querySelectorAll("[data-oqty]"),function(b){
       b.addEventListener("click",function(){
         changeOrderQty(b.getAttribute("data-oqty"),parseInt(b.getAttribute("data-delta"),10));});
@@ -2236,8 +2241,8 @@ document.getElementById("resetBtn").addEventListener("click",async function(){
 
 
 /* ============ Upgrade: brands directory, customers, docs/diagrams, compare, info ============
-   Annual subscription model (updates/support) is commercial, handled outside the app:
-   no prices and no expiry lock inside the catalog. Demo stays in-memory; writes blocked. */
+   Technical catalog only: no prices and no payment inside the app.
+   Demo stays in-memory; writes blocked. */
 var customers=[],docsList=[],customersLoaded=false;
 var DOC_TYPES=["parts-pdf","service-manual","operator-manual","brochure","diagram"];
 function docTypeLabel(x){var ar={"parts-pdf":"كتالوج قطع PDF","service-manual":"كتيب صيانة","operator-manual":"كتيب تشغيل","brochure":"بروشور فني","diagram":"مخطط تفجيري"};
@@ -2300,18 +2305,31 @@ async function loadCustomersDocs(){
   }catch(e){}
   renderBrandGrid();renderDocs();
 }
-async function persistCustomersDocs(replaceAll){
+async function persistCustomers(replaceAll){
   if(demoLocked())return false;
   try{
     if(idb&&idb.objectStoreNames.contains("customers")){
       await idbTx("customers","readwrite",function(st){if(replaceAll)st.clear();customers.forEach(function(c){st.put(c);});});
-      await idbTx("docs","readwrite",function(st){if(replaceAll)st.clear();docsList.forEach(function(d){st.put(d);});});
     }else{
       localStorage.setItem("china-heavy-epc-customers",JSON.stringify(customers));
+    }
+    return true;
+  }catch(e){return false;}
+}
+async function persistDocs(replaceAll){
+  if(demoLocked())return false;
+  try{
+    if(idb&&idb.objectStoreNames.contains("docs")){
+      await idbTx("docs","readwrite",function(st){if(replaceAll)st.clear();docsList.forEach(function(d){st.put(d);});});
+    }else{
       localStorage.setItem("china-heavy-epc-docs-meta",JSON.stringify(docsList.map(docMeta)));
     }
     return true;
   }catch(e){return false;}
+}
+async function persistCustomersDocs(replaceAll){
+  var a=await persistCustomers(replaceAll),b=await persistDocs(replaceAll);
+  return a&&b;
 }
 /* --- Section nav + brand grid --- */
 function sectionLabels(){return lang==="ar"
@@ -2334,7 +2352,8 @@ function renderBrandGrid(){
     sectionFilter==="powertrain"?["powertrain"]:["trucks","heavy","powertrain"];
   var brands=[];
   groups.forEach(function(g){(BRAND_GROUPS[g]||[]).forEach(function(b){if(brands.indexOf(b)<0)brands.push(b);});});
-  if(sectionFilter==="powertrain")brands=brands.concat(WEICHAI_SERIES,ENGINE_FILTERS);
+  if(sectionFilter==="powertrain")brands=brands.concat(WEICHAI_SERIES,ENGINE_FILTERS)
+    .filter(function(b,i,a){return a.indexOf(b)===i;});
   var cur=document.getElementById("fBrand").value;
   document.getElementById("brandGrid").innerHTML=brands.map(function(b){
     var n=brandCount(b),dn=docCount(b);
@@ -2473,7 +2492,7 @@ function renderCustomers(){
     b.addEventListener("click",async function(){
       if(demoBlock())return;
       customers=customers.filter(function(c){return c.id!==b.getAttribute("data-cust-del");});
-      await persistCustomersDocs(true);renderCustomers();});});
+      await persistCustomers(true);renderCustomers();});});
 }
 function pickCustomer(id){
   var c=customers.filter(function(x){return x.id===id;})[0];if(!c)return false;
@@ -2499,7 +2518,7 @@ document.getElementById("custSaveBtn").addEventListener("click",async function()
     city:document.getElementById("custCity").value,notes:document.getElementById("custNotes").value,
     machines:machine?[{label:machine,vin:"",engine:""}]:[]});
   if(!c){toast(lang==="ar"?"اسم العميل مطلوب":"Customer name required");return;}
-  customers.push(c);await persistCustomersDocs(false);
+  customers.push(c);await persistCustomers(false);
   ["custName","custPhone","custCompany","custCity","custMachine","custNotes"].forEach(function(id){
     document.getElementById(id).value="";});
   renderCustomers();pickCustomer(c.id);});
@@ -2548,7 +2567,7 @@ function renderDocs(){
     b.addEventListener("click",async function(){
       if(demoBlock())return;
       docsList=docsList.filter(function(d){return d.id!==b.getAttribute("data-doc-del");});
-      await persistCustomersDocs(true);renderDocs();renderBrandGrid();});});
+      await persistDocs(true);renderDocs();renderBrandGrid();});});
 }
 document.getElementById("docBrandFilter").addEventListener("change",renderDocs);
 document.getElementById("docModelFilter").addEventListener("change",renderDocs);
@@ -2625,7 +2644,7 @@ document.getElementById("docSaveBtn").addEventListener("click",async function(){
     if(file)d.blob=file;
     docsList.push(d);
   }
-  var ok=await persistCustomersDocs(false);
+  var ok=await persistDocs(false);
   if(!ok&&file)toast(lang==="ar"?"تعذر حفظ الملف محليًا — جرّب رابط https":"Could not store file locally — try an https link");
   document.getElementById("docModalBg").style.display="none";
   ["docTitle","docBrand","docModel","docUrl","docCallouts"].forEach(function(id){document.getElementById(id).value="";});
@@ -2637,6 +2656,7 @@ function openDoc(id){
   if(!isImg){
     var href=d.blob?URL.createObjectURL(d.blob):d.url;
     if(href)window.open(href,"_blank","noopener");
+    if(d.blob&&href)setTimeout(function(){URL.revokeObjectURL(href);},60000);
     return true;
   }
   diagramDoc=d;diagramZoom=1;diagramRot=0;diagramAuthor=false;
@@ -2685,11 +2705,13 @@ function renderHotspots(){
 function showHotspot(i){
   var h=diagramDoc.hotspots[i];if(!h)return;
   var box=document.getElementById("diagramInfo");
+  var backBtn=(diagramDoc.callouts&&diagramDoc.callouts.length)
+    ?" <button type='button' id='hotBackBtn'>"+(lang==="ar"?"عودة للأرقام":"Back to callouts")+"</button>":"";
   if(h.items.length===1){
     var it=h.items[0],p=parts.filter(function(x){return x.id===normId(it.oem);})[0];
     box.innerHTML="<b>"+esc(it.oem)+"</b> — "+esc(p?(lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr)):it.note)+
       " · "+(lang==="ar"?"الكمية في القسم":"Section Qty")+": "+it.qtyInSection+
-      (p?" <button type='button' class='primary' id='hotAddBtn'>🛒 "+esc(ot().add)+"</button>":"");
+      (p?" <button type='button' class='primary' id='hotAddBtn'>🛒 "+esc(ot().add)+"</button>":"")+backBtn;
     var ab=document.getElementById("hotAddBtn");
     if(ab)ab.addEventListener("click",function(){addToOrder(p.id);});
   }else{
@@ -2703,6 +2725,8 @@ function showHotspot(i){
     Array.prototype.forEach.call(box.querySelectorAll("[data-hot-add]"),function(b){
       b.addEventListener("click",function(){addToOrder(b.getAttribute("data-hot-add"));});});
   }
+  var bb=document.getElementById("hotBackBtn");
+  if(bb)bb.addEventListener("click",function(){renderCallouts(diagramDoc);});
 }
 document.getElementById("diagramImg").addEventListener("click",async function(e){
   if(!diagramAuthor||!diagramDoc||demoBlock())return;
@@ -2712,7 +2736,7 @@ document.getElementById("diagramImg").addEventListener("click",async function(e)
   if(!oem)return;
   var items=oem.split(",").map(function(v){return{oem:v.trim(),note:"",qtyInSection:1};}).filter(function(v){return v.oem;});
   diagramDoc.hotspots.push({callout:String(diagramDoc.hotspots.length+1),x:x,y:y,items:items});
-  await persistCustomersDocs(false);renderHotspots();renderDocs();
+  await persistDocs(false);renderHotspots();renderDocs();
 });
 document.getElementById("diagZoomIn").addEventListener("click",function(){diagramZoom=Math.min(4,diagramZoom*1.25);applyDiagramTransform();});
 document.getElementById("diagZoomOut").addEventListener("click",function(){diagramZoom=Math.max(.25,diagramZoom/1.25);applyDiagramTransform();});
@@ -2731,15 +2755,15 @@ function openInfoModal(){
   var y=new Date().getFullYear();
   document.getElementById("t-infoH").textContent=lang==="ar"?"الترخيص والخصوصية والدعم":"License, Privacy & Support";
   document.getElementById("infoBody").innerHTML=lang==="ar"
-    ?"<p><b>الترخيص والاشتراك:</b> السنة الأولى 5,000 ر.س شاملة تفعيل المحل، ثم اشتراك 1,500 ر.س سنويًا للتحديثات والدعم. التحديثات تصل على نفس الرابط دون إعادة تثبيت ودون مساس ببيانات المحل. لا أسعار قطع ولا دفع داخل التطبيق.</p>"+
+    ?"<p><b>الترخيص:</b> كتالوج تقني لاستخدام المحل. التحديثات تصل على نفس الرابط دون إعادة تثبيت ودون مساس ببيانات المحل. لا أسعار قطع ولا دفع داخل التطبيق.</p>"+
      "<p><b>ملكية البيانات والخصوصية:</b> بيانات المحل (القطع والعملاء والطلبات والكتالوجات) ملك للمحل ومحفوظة محليًا في متصفح هذا الجهاز (IndexedDB) فقط. خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز؛ ملفات الكتالوجات المرفقة لا تدخل النسخة وتُعاد إرفاقها يدويًا على جهاز جديد.</p>"+
      "<p><b>الدقة:</b> الكتالوج أداة مساعدة تقنية ولا يضمن تطابق أي قطعة بنسبة كاملة — تحقق دائمًا من بليتة المعدة والقطعة الفعلية قبل الطلب.</p>"+
-     "<p><b>سجل التحديثات والدعم:</b> الإصدار v"+SEED_VERSION+" — 2026-12-17: دليل ماركات وأقسام، مقارنة قطع، مكتبة كتالوجات ومخططات بأرقام قابلة للنقر، سلة وعميل وأمر بيع وطباعة بلا أسعار، نسخ احتياطي v3. الدعم والتحديثات ضمن الاشتراك السنوي أعلاه.</p>"+
+     "<p><b>سجل التحديثات والدعم:</b> الإصدار v"+SEED_VERSION+" — 2026-12-17: دليل ماركات وأقسام، مقارنة قطع، مكتبة كتالوجات ومخططات بأرقام قابلة للنقر، سلة وعميل وأمر بيع وطباعة بلا أسعار، نسخ احتياطي v3.</p>"+
      "<p>© "+y+" China Heavy EPC Pro</p>"
-    :"<p><b>License & Subscription:</b> First year SAR 5,000 including shop activation, then SAR 1,500/year for updates and support. Updates arrive on the same link without reinstalling or touching shop data. No part prices and no in-app payment.</p>"+
+    :"<p><b>License:</b> A technical catalog for shop use. Updates arrive on the same link without reinstalling or touching shop data. No part prices and no in-app payment.</p>"+
      "<p><b>Data ownership & privacy:</b> Shop data (parts, customers, orders, catalogs) belongs to the shop and is stored locally in this device's browser (IndexedDB) only. Take a JSON backup regularly and keep it off-device; attached catalog files are not in the backup and must be re-attached manually on a new device.</p>"+
      "<p><b>Accuracy:</b> This catalog is a technical aid and does not guarantee any part match in full — always verify against the machine plate and the physical part before ordering.</p>"+
-     "<p><b>Changelog & support:</b> Version v"+SEED_VERSION+" — 2026-12-17: brand/section directory, part compare, catalog & diagram library with clickable callouts, basket/customer/sales order/print with no prices, backup v3. Support and updates are covered by the annual subscription above.</p>"+
+     "<p><b>Changelog & support:</b> Version v"+SEED_VERSION+" — 2026-12-17: brand/section directory, part compare, catalog & diagram library with clickable callouts, basket/customer/sales order/print with no prices, backup v3.</p>"+
      "<p>© "+y+" China Heavy EPC Pro</p>";
   document.getElementById("infoModalBg").style.display="flex";
   return true;
@@ -2757,7 +2781,7 @@ document.addEventListener("keydown",function(e){
 });
 /* Wrap render/applyLang to refresh upgrade UI */
 var _render0=render;
-render=function(){_render0();renderGroupChips(filtered());renderBrandGrid();renderCompareBar();};
+render=function(){var rows=_render0();renderGroupChips(rows||[]);renderBrandGrid();renderCompareBar();return rows;};
 var _applyLang0=applyLang;
 applyLang=function(){_applyLang0();renderBrandGrid();renderDocs();renderCompareBar();
   document.getElementById("customerPickBtn").textContent=lang==="ar"?"اختيار / إنشاء عميل":"Select / Create Customer";
@@ -2779,7 +2803,12 @@ applyLang=function(){_applyLang0();renderBrandGrid();renderDocs();renderCompareB
   document.getElementById("diagRotate").textContent=lang==="ar"?"تدوير 90°":"Rotate 90°";
   document.getElementById("diagAuthorBtn").textContent=lang==="ar"?"وضع إضافة نقاط":"Add Pins Mode";
   document.getElementById("diagCloseBtn").textContent=lang==="ar"?"إغلاق":"Close";
-  document.getElementById("infoCloseBtn").textContent=lang==="ar"?"إغلاق":"Close";};
+  document.getElementById("infoCloseBtn").textContent=lang==="ar"?"إغلاق":"Close";
+  var tr=lang==="ar"
+    ?{"t-structH":"بحث منظّم","t-ssVinL":"VIN / شاصي","t-ssModelL":"موديل","t-ssPartL":"جزء من رقم القطعة","t-ssDescL":"الوصف","ssClearBtn":"مسح البحث المنظّم","t-custH":"دليل العملاء","t-custNewH":"+ عميل جديد","t-custNameL":"الاسم *","t-custPhoneL":"الجوال","t-custCompanyL":"الشركة","t-custCityL":"المدينة","t-custMachineL":"المعدة / VIN","t-custNotesL":"ملاحظات","custCloseBtn":"إغلاق","custSaveBtn":"حفظ واختيار"}
+    :{"t-structH":"Structured Search","t-ssVinL":"VIN / Chassis","t-ssModelL":"Model","t-ssPartL":"Partial Part Number","t-ssDescL":"Description","ssClearBtn":"Clear Structured Search","t-custH":"Customer Directory","t-custNewH":"+ New Customer","t-custNameL":"Name *","t-custPhoneL":"Phone","t-custCompanyL":"Company","t-custCityL":"City","t-custMachineL":"Machine / VIN","t-custNotesL":"Notes","custCloseBtn":"Close","custSaveBtn":"Save & Select"};
+  Object.keys(tr).forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=tr[id];});
+  document.getElementById("custSearch").placeholder=lang==="ar"?"بحث بالاسم أو الجوال":"Search by name or phone";};
 
 
 /* Exposed for automated verification */
@@ -2805,7 +2834,7 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   compareIds:function(){return compareIds.slice();},toggleCompare:toggleCompare,clearCompare:clearCompare,
   compareWhatsAppText:compareWhatsAppText,
   brandDirectoryStats:brandDirectoryStats,setSectionView:setSectionView,openInfoModal:openInfoModal,
-  parseCallouts:parseCallouts,
+  parseCallouts:parseCallouts,persistCustomers:persistCustomers,persistDocs:persistDocs,
   setSection:function(x){return setSectionView(x);}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode&&!demoMobileBlocked);
