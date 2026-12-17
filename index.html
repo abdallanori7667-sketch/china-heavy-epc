@@ -68,7 +68,16 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:22px}
 .gatebox p{color:var(--mut);line-height:1.8;font-size:14px;margin-bottom:18px}
 .gatebox input{text-align:center;font-size:19px;letter-spacing:2px;direction:ltr;text-transform:uppercase;margin-bottom:12px}
 .gatebox button{width:100%;padding:13px;font-size:16px}
-#gateError{color:var(--bad);font-weight:700;min-height:22px;margin-bottom:10px;font-size:14px}
+#gateError{color:var(--bad);font-weight:700;min-height:22px;margin-bottom:10px;font-size:14px;line-height:1.7}
+body.locked header,body.locked main,body.locked footer,body.locked .modal-bg,body.locked #orderCard,body.locked #compareBar,body.locked #toast,body.locked #printSheet{display:none!important}
+.gatebox .brandline{font-size:15px;color:var(--acc2);font-weight:800;line-height:1.6;margin-bottom:4px}
+.gatebox .brandline span{display:block}
+.gatebox label{text-align:start;font-size:13px;color:var(--txt)}
+.gate-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.gate-tools button{width:100%;padding:10px;font-size:14px}
+.gate-help{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;color:var(--mut);font-size:13px;line-height:1.9;text-align:start}
+.gate-help a{color:var(--acc2);font-weight:700}
+.gate-ver{color:var(--mut);font-size:12px;margin-top:12px}
 #offlineScreen{z-index:200}
 #demoBanner{display:none;background:linear-gradient(90deg,#f5a623,#ffb93e);color:#14171c;font-weight:800;text-align:center;padding:11px 16px;font-size:15px}
 #demoBanner.show{display:block}
@@ -165,7 +174,7 @@ details.struct{margin-top:12px}details.struct summary{cursor:pointer;color:var(-
 @media print{#orderCard,#compareBar,#brandsCard,#docsCard,#sectionNav,.modal-bg,footer{display:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="overlay" id="offlineScreen" role="alertdialog" aria-modal="true">
   <div class="gatebox">
     <div class="officon">📡</div>
@@ -177,18 +186,28 @@ details.struct{margin-top:12px}details.struct summary{cursor:pointer;color:var(-
 <div class="overlay" id="gateScreen" role="dialog" aria-modal="true">
   <div class="gatebox">
     <div class="mark">EPC</div>
-    <h2>China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة</h2>
+    <div class="brandline"><span dir="ltr">China Heavy EPC Pro</span><span>نظام الكتالوج الذكي للمعدات الثقيلة</span></div>
     <h2>تفعيل المحل / Shop Activation</h2>
     <p>أدخل كود التفعيل الخاص بمحلك لفتح الكتالوج. يُطلب مرة واحدة فقط على هذا الجهاز.<br><span dir="ltr">Enter your shop activation code to unlock the catalog. Asked once on this device.</span></p>
-    <div id="gateError"></div>
-    <input id="gateInput" type="text" autocomplete="off" placeholder="EPC-XXXX-XXXX" aria-label="Activation code">
+    <div id="gateError" role="alert" aria-live="polite"></div>
+    <label for="gateInput">كود التفعيل / Activation Code</label>
+    <input id="gateInput" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EPC-XXXX-XXXX" aria-label="كود التفعيل / Activation code">
+    <div class="gate-tools">
+      <button id="gateShowBtn" type="button" aria-pressed="false">إظهار الكود / Show</button>
+      <button id="gatePasteBtn" type="button">لصق الكود / Paste</button>
+    </div>
     <button id="gateBtn" class="primary" type="button">تفعيل / Activate</button>
+    <div class="gate-help">
+      <b>مساعدة:</b> كود التفعيل يصلك من مزوّد البرنامج بعد إتمام اتفاق المحل. إذا فقدت الكود أو غيّرت الجهاز، تواصل مع المزوّد الذي سلّمك البرنامج لاسترداده — لا تشارك الكود مع محل آخر.<br>
+      <span dir="ltr"><b>Help:</b> Your activation code is issued by the program provider after your shop agreement. If you lost it or changed device, contact the provider who delivered the program to recover it — do not share the code with another shop.</span>
+    </div>
+    <div class="gate-ver" id="gateVersion"></div>
   </div>
 </div>
 <div class="overlay" id="demoDesktopNotice" role="alertdialog" aria-modal="true">
   <div class="gatebox">
     <div class="mark">EPC</div>
-    <h2>China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة</h2>
+    <div class="brandline"><span dir="ltr">China Heavy EPC Pro</span><span>نظام الكتالوج الذكي للمعدات الثقيلة</span></div>
     <p>هذه النسخة التجريبية مخصصة لشاشة الكمبيوتر فقط — يرجى فتح الرابط من كمبيوتر المحل لبدء جلستك التجريبية الوحيدة</p>
     <p dir="ltr">This trial is for desktop screens only — please open the link on the shop computer to start your one-time trial session.</p>
   </div>
@@ -2192,18 +2211,18 @@ var SEED=[
 ["DZ91149330027", "DZ91149330027", "Middle axle housing — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["81.35600.6264", "81.35600.6264", "In the middle of the bridge CO.,LTD. — SHACMAN", "In the middle of the bridge CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114320214", "DZ9114320214", "In the middle of the bridge — SHACMAN", "In the middle of the bridge SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ1640240032", "DZ1640240032", "Bracket assembly right rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ1640240034", "DZ1640240034", "Bracket assembly right  rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ1640240030", "DZ1640240030", "Bracket assembly right rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ1640240120", "DZ1640240120", "Bracket assembly right rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ13241240070", "DZ13241240070", "Bracket assembly left CO.,LTD. rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.27421.0151", "81.27421.0151", "Senso r — SHACMAN", "Senso r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.41890.0044", "81.41890.0044", "Suppor t — SHACMAN", "Suppor t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9112952069", "DZ9112952069", "Mudguar d — SHACMAN", "Mudguar d SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9112952066", "DZ9112952066", "Front frnde r — SHACMAN", "Front frnde r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ95259959130", "DZ95259959130", "The fende r — SHACMAN", "The fende r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9112952065", "DZ9112952065", "Rear fende r CO.,LTD. — SHACMAN", "Rear fende r CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.66410.0086", "81.66410.0086", "The fende r — SHACMAN", "The fende r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ1640240032", "DZ1640240032", "Bracket assembly right rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ1640240034", "DZ1640240034", "Bracket assembly right  rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ1640240030", "DZ1640240030", "Bracket assembly right rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ1640240120", "DZ1640240120", "Bracket assembly right rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ13241240070", "DZ13241240070", "Bracket assembly left CO.,LTD. rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.27421.0151", "81.27421.0151", "Sensor — SHACMAN", "Sensor SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.41890.0044", "81.41890.0044", "Support — SHACMAN", "Support SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9112952069", "DZ9112952069", "Mudguard — SHACMAN", "Mudguard SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9112952066", "DZ9112952066", "Front fender — SHACMAN", "Front fender SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ95259959130", "DZ95259959130", "The fender — SHACMAN", "The fender SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9112952065", "DZ9112952065", "Rear fender CO.,LTD. — SHACMAN", "Rear fender CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.66410.0086", "81.66410.0086", "The fender — SHACMAN", "The fender SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9112330038", "DZ9112330038", "Front drive axle housing — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["199000330006", "199000330006", "Air vent assembly — SHACMAN", "مجموعة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199100410006", "199100410006", "Steering kunckle pin — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
@@ -2212,10 +2231,10 @@ var SEED=[
 ["DZ9114420671", "DZ9114420671", "Bevel gear pair 5.73 front — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["90003326546", "90003326546", "Bearing CO.,LTD. — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199012320121", "199012320121", "Ring — SHACMAN", "حلقة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199012320103", "199012320103", "Bearing sea t — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["190003326236", "190003326236", "Bearin g — SHACMAN", "Bearin g SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199012320103", "199012320103", "Bearing seat — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["190003326236", "190003326236", "Bearing — SHACMAN", "Bearing SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ91149320000", "DZ91149320000", "Main drive housin CO.,LTD. g — SHACMAN", "Main drive housin CO.,LTD. g SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["99012320173-76", "99012320173-76", "Adjusting washe r — SHACMAN", "Adjusting washe r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["99012320173-76", "99012320173-76", "Adjusting washer — SHACMAN", "Adjusting washer SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199012320110", "199012320110", "Flange assembly(ф=165) — SHACMAN", "مجموعة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114320902", "DZ9114320902", "Axle seal ring — SHACMAN", "حلقة إحكام SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["99112320030/0184", "99112320030/0184", "Axle seal ring — SHACMAN", "حلقة إحكام SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
@@ -2224,10 +2243,10 @@ var SEED=[
 ["199012320198Z", "199012320198Z", "Diff. assy. — SHACMAN", "Diff. assy. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199112340021", "199112340021", "Ring gear Bracket CO.,LTD. — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["199000420049", "199000420049", "Ring gear — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
-["188000410069", "188000410069", "Needle roller bearin g — SHACMAN", "Needle roller bearin g SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["188000340017", "188000340017", "bushin g — SHACMAN", "جلبة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["188000420003", "188000420003", "Central gea r CO.,LTD. — SHACMAN", "Central gea r CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["188000440010", "188000440010", "Additional gaske t — SHACMAN", "Additional gaske t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["188000410069", "188000410069", "Needle roller bearing — SHACMAN", "Needle roller bearing SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["188000340017", "188000340017", "bushing — SHACMAN", "جلبة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["188000420003", "188000420003", "Central gear CO.,LTD. — SHACMAN", "Central gear CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["188000440010", "188000440010", "Additional gasket — SHACMAN", "Additional gasket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199100420003", "199100420003", "Planet carrier assy. — SHACMAN", "Planet carrier assy. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9112340214", "DZ9112340214", "Cover — SHACMAN", "غطاء SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["1-99-934-013", "1-99-934-013", "Bearing — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2259,15 +2278,15 @@ var SEED=[
 ["199000410114", "199000410114", "Spacing collar CO.,LTD. — SHACMAN", "Spacing collar CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9100410452", "DZ9100410452", "Steering knuckle assy. — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9100410452-XLB", "DZ9100410452-XLB", "Steering knuckle repair ki t — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["188000410029", "188000410029", "Bus h — SHACMAN", "Bus h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["188000410029", "188000410029", "Bush — SHACMAN", "Bush SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["AZ9100410032/36", "AZ9100410032/36", "Front cylinder bracket (left)(right ) — SHACMAN", "سلندر SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["188000410038", "188000410038", "Break hoof pi n — SHACMAN", "Break hoof pi n SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9112410013", "DZ9112410013", "Steering trapezium arm CO.,LTD. (left ) — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9112410014", "DZ9112410014", "Steering trapezium arm (right ) — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["81.46711.6725", "81.46711.6725", "Steering tie ro d — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199000410104", "199000410104", "Front wheel bol t — SHACMAN", "عجلة/جنط SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["199000410104", "199000410104", "Front wheel bolt — SHACMAN", "عجلة/جنط SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["81.44301.0146", "81.44301.0146", "Front wheel hu b — SHACMAN", "عجلة/جنط SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["1160-3001141", "1160-3001141", "Hex.scre w — SHACMAN", "Hex.scre w SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["1160-3001141", "1160-3001141", "Hex.screw — SHACMAN", "Hex.screw SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.44201.0143", "81.44201.0143", "Steering knuckle assy CO.,LTD. . — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["HD90009410196", "HD90009410196", "Front wheel hu b — SHACMAN", "عجلة/جنط SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["81.46705.0267", "81.46705.0267", "Steering knuckle arm (left) — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
@@ -2302,7 +2321,7 @@ var SEED=[
 ["DZ9100430090", "DZ9100430090", "Steering tie rod — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["199100430014", "199100430014", "Steering drag link CO.,LTD. — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ93259470002", "DZ93259470002", "Pitman arm — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9100430017", "DZ9100430017", "Steering drag lin k — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ9100430017", "DZ9100430017", "Steering drag link — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9100470238", "DZ9100470238", "Pitman ar m — SHACMAN", "Pitman ar m SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9100470213", "DZ9100470213", "Drop ar m CO.,LTD. — SHACMAN", "Drop ar m CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9100470215", "DZ9100470215", "Drop ar m — SHACMAN", "Drop ar m SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2314,10 +2333,10 @@ var SEED=[
 ["DZ93319470001", "DZ93319470001", "Pitman arm — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9118430017", "DZ9118430017", "Drag link CO.,LTD. — SHACMAN", "Drag link CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ91189430003", "DZ91189430003", "Drag link — SHACMAN", "Drag link SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ9118430019", "DZ9118430019", "Drag lin k — SHACMAN", "Drag lin k SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.46610.6780", "81.46610.6780", "Drag lin k — SHACMAN", "Drag lin k SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9118430019", "DZ9118430019", "Drag link — SHACMAN", "Drag link SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.46610.6780", "81.46610.6780", "Drag link — SHACMAN", "Drag link SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ95259470008", "DZ95259470008", "Pitman ar m CO.,LTD. — SHACMAN", "Pitman ar m CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.46610.6791", "81.46610.6791", "Drag lin k — SHACMAN", "Drag lin k SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.46610.6791", "81.46610.6791", "Drag link — SHACMAN", "Drag link SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9118430021", "DZ9118430021", "Drag link — SHACMAN", "Drag link SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9118430027", "DZ9118430027", "Drag link — SHACMAN", "Drag link SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9100430011", "DZ9100430011", "Drag link — SHACMAN", "Drag link SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
@@ -2342,17 +2361,17 @@ var SEED=[
 ["DZ93319470015", "DZ93319470015", "Hydraulic cylinder sheath — SHACMAN", "سلندر SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Hydraulics (الهيدروليك والطرمبات)"],
 ["DZ9100610021", "DZ9100610021", "TyreAssembly CO.,LTD. — SHACMAN", "مجموعة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ91006100618", "DZ91006100618", "Carriage wheel Assembl — SHACMAN", "عجلة/جنط SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199014320119", "199014320119", "Housing reduce r — SHACMAN", "Housing reduce r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199014320119", "199014320119", "Housing reducer — SHACMAN", "Housing reducer SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199014320076", "199014320076", "Rocker ar m — SHACMAN", "Rocker ar m SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199014320259", "199014320259", "Cross axle bo x — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["179100360018", "179100360018", "Working cylinde CO.,LTD. r — SHACMAN", "Working cylinde CO.,LTD. r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199014330125", "199014330125", "Operation handle assy . — SHACMAN", "Operation handle assy . SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199014320175", "199014320175", "Cove r — SHACMAN", "Cove r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199014320141", "199014320141", "Middle axle bearing sea t — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
-["179100710003", "179100710003", "Pressuer senso r — SHACMAN", "Pressuer senso r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.35631.0006", "81.35631.0006", "Shift cylinde r — SHACMAN", "Shift cylinde r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
-["586330015", "586330015", "Magnetic plu g CO.,LTD. — SHACMAN", "Magnetic plu g CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.35614.0006", "81.35614.0006", "Selector for k — SHACMAN", "Selector for k SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199014320175", "199014320175", "Cover — SHACMAN", "Cover SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199014320141", "199014320141", "Middle axle bearing seat — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
+["179100710003", "179100710003", "Pressuer sensor — SHACMAN", "Pressuer sensor SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.35631.0006", "81.35631.0006", "Shift cylinder — SHACMAN", "Shift cylinder SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
+["586330015", "586330015", "Magnetic plug CO.,LTD. — SHACMAN", "Magnetic plug CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.35614.0006", "81.35614.0006", "Selector fork — SHACMAN", "Selector fork SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.25503.0244", "81.25503.0244", "Pressuer sensor — SHACMAN", "حساس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Electrical & Sensors (الكهرباء والحساسات)"],
 ["81.35301.6094", "81.35301.6094", "Housing reducer — SHACMAN", "Housing reducer SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.35412.0013", "81.35412.0013", "Locating cowl — SHACMAN", "Locating cowl SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2386,8 +2405,8 @@ var SEED=[
 ["6312N", "6312N", "Bearing — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114320706", "DZ9114320706", "Diff. assy . — SHACMAN", "Diff. assy . SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["HD91129320050", "HD91129320050", "Diff. assy . — SHACMAN", "Diff. assy . SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9114320136", "DZ9114320136", "Differential loc k CO.,LTD. — SHACMAN", "Differential loc k CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
-["199114320031", "199114320031", "Perforation shaf t — SHACMAN", "Perforation shaf t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9114320136", "DZ9114320136", "Differential lock CO.,LTD. — SHACMAN", "Differential lock CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
+["199114320031", "199114320031", "Perforation shaft — SHACMAN", "Perforation shaft SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199014320067", "199014320067", "Axle shaft gear washer(front) — SHACMAN", "وردة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["DZ9114320138", "DZ9114320138", "Perforation shaft — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199014320071", "199014320071", "Axle shaft gear washer(rear) — SHACMAN", "وردة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
@@ -2405,10 +2424,10 @@ var SEED=[
 ["81.35610.0031", "81.35610.0031", "Passive column gear CO.,LTD. — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["DZ9112320920", "DZ9112320920", "Oil seal — SHACMAN", "أويل سيل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.35601.0009", "81.35601.0009", "Pass axle bo x — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
-["81.35612.0015", "81.35612.0015", "Shift sleev e — SHACMAN", "Shift sleev e SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
-["81.35611.0016", "81.35611.0016", "Master axl e — SHACMAN", "Master axl e SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.93020.0449", "81.93020.0449", "Spindle bushin g — SHACMAN", "بنز SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.35204.0017", "81.35204.0017", "Washe r CO.,LTD. — SHACMAN", "Washe r CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.35612.0015", "81.35612.0015", "Shift sleeve — SHACMAN", "Shift sleeve SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
+["81.35611.0016", "81.35611.0016", "Master axle — SHACMAN", "Master axle SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.93020.0449", "81.93020.0449", "Spindle bushing — SHACMAN", "بنز SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.35204.0017", "81.35204.0017", "Washer CO.,LTD. — SHACMAN", "Washer CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["06.31420.0402", "06.31420.0402", "Gear DIN625¨ 6212C 3 — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["81.35604.0021", "81.35604.0021", "Perforation shaft — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["HD95129320010", "HD95129320010", "Grease packing — SHACMAN", "Grease packing SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2418,12 +2437,12 @@ var SEED=[
 ["81.35608.0025", "81.35608.0025", "Cross axle — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["81.35614.0001", "81.35614.0001", "Selector fork CO.,LTD. — SHACMAN", "Selector fork CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.35204.0030", "81.35204.0030", "Axle shaft gear washer — SHACMAN", "وردة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
-["81.35609.0009", "81.35609.0009", "Planet gea r — SHACMAN", "Planet gea r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.35609.0009", "81.35609.0009", "Planet gear — SHACMAN", "Planet gear SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114320693", "DZ9114320693", "Pinion and crown whee  l — SHACMAN", "بنز SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199014320174", "199014320174", "Oil flak e — SHACMAN", "Oil flak e SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9114320689", "DZ9114320689", "Pinion and crown whee l — SHACMAN", "بنز SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199014320129", "199014320129", "Bearing sea t CO.,LTD. — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["31311", "31311", "Bearin g — SHACMAN", "Bearin g SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9114320689", "DZ9114320689", "Pinion and crown wheel — SHACMAN", "بنز SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199014320129", "199014320129", "Bearing seat CO.,LTD. — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["31311", "31311", "Bearing — SHACMAN", "Bearing SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9112340222", "DZ9112340222", "Drive shaft — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9112340221", "DZ9112340221", "Drive shaft — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["F19901432016501", "F19901432016501", "Diff. assy. — SHACMAN", "Diff. assy. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2438,10 +2457,10 @@ var SEED=[
 ["199014320137", "199014320137", "Passive column gear — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["SZ939000371", "SZ939000371", "Rear axle housing CO.,LTD. — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["SZ939000139", "SZ939000139", "Rear axle assembly — SHACMAN", "مجموعة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
-["DZ91149330028", "DZ91149330028", "Rear axle housin g — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
-["DZ9112330596", "DZ9112330596", "Rear axle housin g — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
+["DZ91149330028", "DZ91149330028", "Rear axle housing — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
+["DZ9112330596", "DZ9112330596", "Rear axle housing — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["PDZ9112320160", "PDZ9112320160", "In the middle of the bridg CO.,LTD. e — SHACMAN", "In the middle of the bridg CO.,LTD. e SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.35100.6428", "81.35100.6428", "In the middle of the bridg e — SHACMAN", "In the middle of the bridg e SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.35100.6428", "81.35100.6428", "In the middle of the bridge — SHACMAN", "In the middle of the bridge SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9112320670", "DZ9112320670", "Passive taper gear — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["81.35199.6524", "81.35199.6524", "Passive taper gear — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["190003078645", "190003078645", "Drive shaft oil seal — SHACMAN", "أويل سيل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2465,10 +2484,10 @@ var SEED=[
 ["81.35502.0129", "81.35502.0129", "Drive shaft — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.50211.0030", "81.50211.0030", "Brake shoe roller pin CO.,LTD. — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["81.50110.0144", "81.50110.0144", "Rear brake drum — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["190003326167", "190003326167", "Bearin g — SHACMAN", "Bearin g SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["06.32499.0046", "06.32499.0046", "Bearin g — SHACMAN", "Bearin g SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199012340121", "199012340121", "Ring gea r CO.,LTD. — SHACMAN", "حلقة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.35111.0021", "81.35111.0021", "Ring gea r — SHACMAN", "حلقة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["190003326167", "190003326167", "Bearing — SHACMAN", "Bearing SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["06.32499.0046", "06.32499.0046", "Bearing — SHACMAN", "Bearing SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199012340121", "199012340121", "Ring gear CO.,LTD. — SHACMAN", "حلقة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.35111.0021", "81.35111.0021", "Ring gear — SHACMAN", "حلقة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["188000420014", "188000420014", "Snap spring — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["06.29020.0301", "06.29020.0301", "Snap spring — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["199012340027", "199012340027", "O-ring — SHACMAN", "أورينج SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2514,28 +2533,28 @@ var SEED=[
 ["81.97610.0115", "81.97610.0115", "Front brake shoe return spring — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["199012340122", "199012340122", "Planet gear — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["81.50211.0018", "81.50211.0018", "Return spring pin — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ91129340107", "DZ91129340107", "Gear ring beare r — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
-["DZ91129340025", "DZ91129340025", "Cove r — SHACMAN", "Cove r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ91129340107", "DZ91129340107", "Gear ring bearer — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
+["DZ91129340025", "DZ91129340025", "Cover — SHACMAN", "Cover SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["FDZ9112342010", "FDZ9112342010", "Planet carrier assy . — SHACMAN", "Planet carrier assy . SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199012340076", "199012340076", "Central gear washe r — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
+["199012340076", "199012340076", "Central gear washer — SHACMAN", "ترس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["168000340015", "168000340015", "Stop washer — SHACMAN", "وردة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.50110.0232", "81.50110.0232", "Front brake drum — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["81.50200.6686", "81.50200.6686", "Front brake shoe assy. — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["81.50221.0535", "81.50221.0535", "Upper brake lining — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["81.51101.6265", "81.51101.6265", "Front cylinder CO.,LTD. — SHACMAN", "سلندر SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.50221.0540", "81.50221.0540", "Upper brake lining — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["81.50301.0223", "81.50301.0223", "Left brake camshaf t — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
+["81.50301.0223", "81.50301.0223", "Left brake camshaft — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["81.50301.0224", "81.50301.0224", "Right brake camshaf  t — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["81.50610.6231", "81.50610.6231", "Front slack adjusting ar m — SHACMAN", "Front slack adjusting ar m SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9112440094", "DZ9112440094", "Brake ar m — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["DZ9112440091", "DZ9112440091", "Front cylinder bracket CO.,LTD. (left ) — SHACMAN", "سلندر SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9112440092", "DZ9112440092", "Front cylinder bracket (right ) — SHACMAN", "سلندر SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.50101.0223/0224", "81.50101.0223/0224", "Brake prevented dust ca p — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["199112440001", "199112440001", "Front brake dru m — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["199100440001", "199100440001", "Left brake camshaf t — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
+["199112440001", "199112440001", "Front brake drum — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
+["199100440001", "199100440001", "Left brake camshaft — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["F99000440031", "F99000440031", "Front brake shoe assy  . — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["199000440029M", "199000440029M", "Lower brake linin g — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["199000440027M", "199000440027M", "Upper brake linin g — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
+["199000440029M", "199000440029M", "Lower brake lining — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
+["199000440027M", "199000440027M", "Upper brake lining — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["199100440002", "199100440002", "Right brake camshaft — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["188000340040", "188000340040", "Front slack adjusting arm — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["AZ8800360130", "AZ8800360130", "Front cylinder — SHACMAN", "سلندر SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2544,13 +2563,13 @@ var SEED=[
 ["199000340070", "199000340070", "Rear brake shoe with lining assy. — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["199000340068", "199000340068", "Rear brake lining CO.,LTD. — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["199112340026", "199112340026", "Left brake camshaft — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["199112340027", "199112340027", "Right brake camshaf t — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
+["199112340027", "199112340027", "Right brake camshaft — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["199000340062", "199000340062", "Front brake baseplat  e — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["DZ9100340017", "DZ9100340017", "Camshaft bus h — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9100340017", "DZ9100340017", "Camshaft bush — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199112340012", "199112340012", "Brake prevented dust ca p — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["199000340064", "199000340064", "Brake shoe pi n — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["AZ9100368303", "AZ9100368303", "Rear brake cylinde r — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["199014340042", "199014340042", "Chamber bracke t — SHACMAN", "Chamber bracke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["AZ9100368303", "AZ9100368303", "Rear brake cylinder — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
+["199014340042", "199014340042", "Chamber bracket — SHACMAN", "Chamber bracket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199000340057", "199000340057", "Left slack adjusting ar m — SHACMAN", "Left slack adjusting ar m SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199000340056", "199000340056", "Right slack adjusting ar m — SHACMAN", "Right slack adjusting ar m SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199014340041", "199014340041", "Camshaft bracket — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2561,12 +2580,12 @@ var SEED=[
 ["DZ9100770032", "DZ9100770032", "ABS cable assembly — SHACMAN", "مجموعة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["AZ9100360067", "AZ9100360067", "Four circuit protection CO.,LTD. valve — SHACMAN", "بلف SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ93189360006/04", "DZ93189360006/04", "Rubber — SHACMAN", "Rubber SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.52151.6094", "81.52151.6094", "Four circuit protection valv e — SHACMAN", "Four circuit protection valv e SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.52151.6094", "81.52151.6094", "Four circuit protection valve — SHACMAN", "Four circuit protection valve SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["AZ9100368471", "AZ9100368471", "Air dryer assy . — SHACMAN", "Air dryer assy . SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["DZ9100369472", "DZ9100369472", "Air dryer assy . — SHACMAN", "Air dryer assy . SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["DZ95189362020", "DZ95189362020", "Air dryer assy . — SHACMAN", "Air dryer assy . SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["DZ91189360016", "DZ91189360016", "Air dryer assy . CO.,LTD. — SHACMAN", "Air dryer assy . CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["DZ93189270001", "DZ93189270001", "Pnumatic hor n — SHACMAN", "Pnumatic hor n SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ93189270001", "DZ93189270001", "Pnumatic horn — SHACMAN", "Pnumatic horn SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.25301.6066", "81.25301.6066", "Pnumatic horn — SHACMAN", "Pnumatic horn SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Electrical & Sensors (الكهرباء والحساسات)"],
 ["AZ9100360310", "AZ9100360310", "Cheek valve — SHACMAN", "بلف SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9100360330", "DZ9100360330", "Trailer valve — SHACMAN", "بلف SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2582,11 +2601,11 @@ var SEED=[
 ["DZ93189360194", "DZ93189360194", "Air tank — SHACMAN", "تانك SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["199100360173", "199100360173", "Fasterning strap CO.,LTD. — SHACMAN", "Fasterning strap CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.51401.0210", "81.51401.0210", "Air tank — SHACMAN", "تانك SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["199100360108", "199100360108", "Fasterning stra p — SHACMAN", "Fasterning stra p SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.97460.6037", "81.97460.6037", "Fasterning stra p — SHACMAN", "Fasterning stra p SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199100360101", "199100360101", "Distance plat e — SHACMAN", "Distance plat e SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["280550029", "280550029", "Scre w — SHACMAN", "Scre w SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["06.67760.0514", "06.67760.0514", "Fasterning stra p CO.,LTD. — SHACMAN", "Fasterning stra p CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199100360108", "199100360108", "Fasterning strap — SHACMAN", "Fasterning strap SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.97460.6037", "81.97460.6037", "Fasterning strap — SHACMAN", "Fasterning strap SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199100360101", "199100360101", "Distance plate — SHACMAN", "Distance plate SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["280550029", "280550029", "Screw — SHACMAN", "Screw SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["06.67760.0514", "06.67760.0514", "Fasterning strap CO.,LTD. — SHACMAN", "Fasterning strap CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ95189362002", "DZ95189362002", "Fitting assemble for assistant us e — SHACMAN", "Fitting assemble for assistant us e SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.52101.6269", "81.52101.6269", "Pressure limited — SHACMAN", "Pressure limited SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.51260.6054", "81.51260.6054", "Valve — SHACMAN", "بلف SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2596,18 +2615,18 @@ var SEED=[
 ["81.46132.0076", "81.46132.0076", "Ripple pipe assy — SHACMAN", "ماسورة/خرطوم SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ93189470031", "DZ93189470031", "Steering column assy CO.,LTD. — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9112470001", "DZ9112470001", "Steering column assy — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ93189470038", "DZ93189470038", "Steering column ass y — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ9112470030", "DZ9112470030", "Handl whee l — SHACMAN", "Handl whee l SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ97189460504", "DZ97189460504", "Handl whee l — SHACMAN", "Handl whee l SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["SZ946000718", "SZ946000718", "Handl whee l — SHACMAN", "Handl whee l SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ93189470038", "DZ93189470038", "Steering column assy — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ9112470030", "DZ9112470030", "Handl wheel — SHACMAN", "Handl wheel SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ97189460504", "DZ97189460504", "Handl wheel — SHACMAN", "Handl wheel SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["SZ946000718", "SZ946000718", "Handl wheel — SHACMAN", "Handl wheel SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.46122.6112", "81.46122.6112", "Steering drive shaf CO.,LTD. t — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["SZ946000001", "SZ946000001", "Steering drive shaf t — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["AZ9719470044", "AZ9719470044", "Steering drive shaf t — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ95189470085", "DZ95189470085", "Steering oil tan k — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ95189470084", "DZ95189470084", "Steering oil tan k — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["SZ946000001", "SZ946000001", "Steering drive shaft — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["AZ9719470044", "AZ9719470044", "Steering drive shaft — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ95189470085", "DZ95189470085", "Steering oil tank — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ95189470084", "DZ95189470084", "Steering oil tank — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ95189470088", "DZ95189470088", "Turn the oil tank filte  r — SHACMAN", "تانك SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ95319470085", "DZ95319470085", "Steering oil tan k — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ9100130037", "DZ9100130037", "Steering oil tan k — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ95319470085", "DZ95319470085", "Steering oil tank — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ9100130037", "DZ9100130037", "Steering oil tank — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ91189470033", "DZ91189470033", "Steering oil tank — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ91319470190", "DZ91319470190", "Steering oil tank — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ95189470063", "DZ95189470063", "Steering oil tank — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
@@ -2622,12 +2641,12 @@ var SEED=[
 ["DZ9100470108", "DZ9100470108", "High pressure hose — SHACMAN", "ماسورة/خرطوم SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114516440", "DZ9114516440", "Fram assey CO.,LTD. — SHACMAN", "Fram assey CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114510880", "DZ9114510880", "Front cross member assy — SHACMAN", "Front cross member assy SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9114510520", "DZ9114510520", "Front cross member ass y — SHACMAN", "Front cross member ass y SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9114510520", "DZ9114510520", "Front cross member assy — SHACMAN", "Front cross member assy SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ93189510202", "DZ93189510202", "Front cross member ass  y — SHACMAN", "Front cross member ass  y SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ95319931160", "DZ95319931160", "Synthetic bumper bracket ® — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Body & Cab (البودي والكابينة)"],
 ["DZ95319931150", "DZ95319931150", "Synthetic bumper bracket(L ) — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Body & Cab (البودي والكابينة)"],
-["DZ9100930111", "DZ9100930111", "Towing hoo k CO.,LTD. — SHACMAN", "Towing hoo k CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9100520010", "DZ9100520010", "Front spring front bracke t — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ9100930111", "DZ9100930111", "Towing hook CO.,LTD. — SHACMAN", "Towing hook CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9100520010", "DZ9100520010", "Front spring front bracket — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ95259521411", "DZ95259521411", "Front spring front bracket — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["81.41301.6091", "81.41301.6091", "Front spring front bracket — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9114526270", "DZ9114526270", "Rear Bracket Assembly (Left) — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2636,10 +2655,10 @@ var SEED=[
 ["DZ9118526021", "DZ9118526021", "Middle bracket (R) — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9118520010", "DZ9118520010", "Front spring front bracket CO.,LTD. — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9118521020", "DZ9118521020", "Front spring front bracket — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ9118521014", "DZ9118521014", "Bracke t — SHACMAN", "Bracke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.41304.0053", "81.41304.0053", "bus h — SHACMAN", "bus h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9118521014", "DZ9118521014", "Bracket — SHACMAN", "Bracket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.41304.0053", "81.41304.0053", "bush — SHACMAN", "bush SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.43402.6115", "81.43402.6115", "Leaf spring righ CO.,LTD. t — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ9118526013", "DZ9118526013", "Leaf spring righ t — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ9118526013", "DZ9118526013", "Leaf spring right — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["81.43402.611501", "81.43402.611501", "1nd of front spring — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ911852601301", "DZ911852601301", "1nd of front spring — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["81.43402.611502", "81.43402.611502", "2nd of front spring — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
@@ -2664,10 +2683,10 @@ var SEED=[
 ["199000520086", "199000520086", "\"U\" bolt — SHACMAN", "مسمار SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199100520007", "199100520007", "Front spring shackle CO.,LTD. bolt — SHACMAN", "مسمار SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ95319522020", "DZ95319522020", "Bracket Assembly — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199100520034", "199100520034", "Front spring shackl e — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ9114520005", "DZ9114520005", "Front spring shackle bol t — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199014520304", "199014520304", "Spring bas e CO.,LTD. — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199100520065", "199100520065", "Front spring shackle bol t — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["199100520034", "199100520034", "Front spring shackle — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["DZ9114520005", "DZ9114520005", "Front spring shackle bolt — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["199014520304", "199014520304", "Spring base CO.,LTD. — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["199100520065", "199100520065", "Front spring shackle bolt — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9100529004", "DZ9100529004", "Leaf spring left — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9100529005", "DZ9100529005", "Leaf spring right — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ95259680012", "DZ95259680012", "Front axle shock absorber — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
@@ -2676,16 +2695,16 @@ var SEED=[
 ["81.43705.0213", "81.43705.0213", "Bracket — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.43740.0171", "81.43740.0171", "Shock absorber bracket CO.,LTD. — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["81.43705.0223", "81.43705.0223", "Bracket — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["SZ967000736", "SZ967000736", "Bracke t — SHACMAN", "Bracke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["SZ967000713", "SZ967000713", "Bracke t — SHACMAN", "Bracke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["Q151B16100TF2", "Q151B16100TF2", "Hex Bol t CO.,LTD. — SHACMAN", "Hex Bol t CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.43740.0147", "81.43740.0147", "Shock absorber bracke t — SHACMAN", "Shock absorber bracke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["Q151B24115TF2", "Q151B24115TF2", "Hex Bol t — SHACMAN", "Hex Bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["SZ967000736", "SZ967000736", "Bracket — SHACMAN", "Bracket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["SZ967000713", "SZ967000713", "Bracket — SHACMAN", "Bracket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["Q151B16100TF2", "Q151B16100TF2", "Hex Bolt CO.,LTD. — SHACMAN", "Hex Bolt CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.43740.0147", "81.43740.0147", "Shock absorber bracket — SHACMAN", "Shock absorber bracket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["Q151B24115TF2", "Q151B24115TF2", "Hex Bolt — SHACMAN", "Hex Bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114680010", "DZ9114680010", "Shock absorber bracke  t — SHACMAN", "Shock absorber bracke  t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199100680048", "199100680048", "Stabilizer ass y — SHACMAN", "Stabilizer ass y SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199100680055", "199100680055", "Front stabilizer bracke t — SHACMAN", "Front stabilizer bracke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["199100680048", "199100680048", "Stabilizer assy — SHACMAN", "Stabilizer assy SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["199100680055", "199100680055", "Front stabilizer bracket — SHACMAN", "Front stabilizer bracket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["199100680054", "199100680054", "Front stabilizer bus CO.,LTD. h — SHACMAN", "Front stabilizer bus CO.,LTD. h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199100680053", "199100680053", "Bracke t — SHACMAN", "Bracke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199100680053", "199100680053", "Bracket — SHACMAN", "Bracket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9100680027", "DZ9100680027", "Plate — SHACMAN", "صاجة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9100680024", "DZ9100680024", "Fixture splint — SHACMAN", "Fixture splint SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9100680065", "DZ9100680065", "Support — SHACMAN", "Support SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2693,27 +2712,27 @@ var SEED=[
 ["199012680025", "199012680025", "Joint fork — SHACMAN", "وصلة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199114680004", "199114680004", "Front axle shock absorber CO.,LTD. — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["81.43722.6054", "81.43722.6054", "Fixture splint — SHACMAN", "Fixture splint SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.43722.6055", "81.43722.6055", "Fixture splin t — SHACMAN", "Fixture splin t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.43715.6063", "81.43715.6063", "Stabilizer ass y — SHACMAN", "Stabilizer ass y SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["81.43704.0074", "81.43704.0074", "Two-slit bus h — SHACMAN", "Two-slit bus h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.43722.6055", "81.43722.6055", "Fixture splint — SHACMAN", "Fixture splint SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.43715.6063", "81.43715.6063", "Stabilizer assy — SHACMAN", "Stabilizer assy SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["81.43704.0074", "81.43704.0074", "Two-slit bush — SHACMAN", "Two-slit bush SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.43740.0133", "81.43740.0133", "Leaf Right Shacke t — SHACMAN", "Leaf Right Shacke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9114686041", "DZ9114686041", "Stablizer ro d CO.,LTD. — SHACMAN", "Stablizer ro d CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.43722.0063", "81.43722.0063", "Rear stabilizer bus h — SHACMAN", "Rear stabilizer bus h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["81.43718.5091", "81.43718.5091", "Stablizer bracke t — SHACMAN", "Stablizer bracke t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.43722.0068", "81.43722.0068", "Two-slit bus h — SHACMAN", "Two-slit bus h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.43704.0061", "81.43704.0061", "Two-slit bus h — SHACMAN", "Two-slit bus h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.43722.0063", "81.43722.0063", "Rear stabilizer bush — SHACMAN", "Rear stabilizer bush SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
+["81.43718.5091", "81.43718.5091", "Stablizer bracket — SHACMAN", "Stablizer bracket SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.43722.0068", "81.43722.0068", "Two-slit bush — SHACMAN", "Two-slit bush SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.43704.0061", "81.43704.0061", "Two-slit bush — SHACMAN", "Two-slit bush SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.43701.6926", "81.43701.6926", "Shocker (rear ) — SHACMAN", "Shocker (rear ) SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["199100680046", "199100680046", "Shocker (rear ) CO.,LTD. — SHACMAN", "Shocker (rear ) CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["81.43701.6837", "81.43701.6837", "Shocker (rear ) — SHACMAN", "Shocker (rear ) SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199114680014/25", "199114680014/25", "Down bracket joint seat and for k — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Body & Cab (البودي والكابينة)"],
-["81.43705.0179", "81.43705.0179", "Down bracket joint seat and for k — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Body & Cab (البودي والكابينة)"],
-["178000680032", "178000680032", "Cli p — SHACMAN", "Cli p SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199114680014/25", "199114680014/25", "Down bracket joint seat and fork — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Body & Cab (البودي والكابينة)"],
+["81.43705.0179", "81.43705.0179", "Down bracket joint seat and fork — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Body & Cab (البودي والكابينة)"],
+["178000680032", "178000680032", "Clip — SHACMAN", "Clip SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199100520012", "199100520012", "Front Brake t CO.,LTD. — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["81.41307.0043", "81.41307.0043", "Front Brake t — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
 ["199100520013", "199100520013", "Front Brake t — SHACMAN", "فرامل SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Brakes & Air System (الفرامل والهواء)"],
-["81.41307.6016", "81.41307.6016", "Rear Bracket Assembl y — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199112520081", "199112520081", "Bracke t CO.,LTD. — SHACMAN", "Bracke t CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["SZ952000900", "SZ952000900", "Rear Bracket Assembl y — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.41307.6016", "81.41307.6016", "Rear Bracket Assembly — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199112520081", "199112520081", "Bracket CO.,LTD. — SHACMAN", "Bracket CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["SZ952000900", "SZ952000900", "Rear Bracket Assembly — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199100520018", "199100520018", "Front spring shackle — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9112526056", "DZ9112526056", "Saddle Clamp Bolt — SHACMAN", "مسمار SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Electrical & Sensors (الكهرباء والحساسات)"],
 ["199100520037", "199100520037", "Saddle Clamp Bolt — SHACMAN", "مسمار SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Electrical & Sensors (الكهرباء والحساسات)"],
@@ -2730,18 +2749,18 @@ var SEED=[
 ["DZ95259525140", "DZ95259525140", "V Brace rod — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ95259525150", "DZ95259525150", "V Brace rod CO.,LTD. — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.41401.6011", "81.41401.6011", "Rear spring washer — SHACMAN", "وردة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["Q151C20240TF2", "Q151C20240TF2", "Hex Bol t — SHACMAN", "Hex Bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["Q151C20260TF2", "Q151C20260TF2", "Hex Bol t — SHACMAN", "Hex Bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["06.01494.4718", "06.01494.4718", "Hex Bol t — SHACMAN", "Hex Bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["06.01494.4734", "06.01494.4734", "Hex Bol t — SHACMAN", "Hex Bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["Q151B1885TF2", "Q151B1885TF2", "Hex Bol t CO.,LTD. — SHACMAN", "Hex Bol t CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["06.02202.1013", "06.02202.1013", "Hex Bol t — SHACMAN", "Hex Bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.96210.0508", "81.96210.0508", "凸-shape bus h — SHACMAN", "凸-shape bus h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ9114526111", "DZ9114526111", "Balance shaft housin g — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.41302.0030", "81.41302.0030", "Stop washe r — SHACMAN", "Stop washe r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["06.02815.9021", "06.02815.9021", "Hex Bol t — SHACMAN", "Hex Bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["Q151B1475TF2", "Q151B1475TF2", "Hex Bol t CO.,LTD. — SHACMAN", "Hex Bol t CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["Q151B1450TF2", "Q151B1450TF2", "Hex Bol t — SHACMAN", "Hex Bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["Q151C20240TF2", "Q151C20240TF2", "Hex Bolt — SHACMAN", "Hex Bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["Q151C20260TF2", "Q151C20260TF2", "Hex Bolt — SHACMAN", "Hex Bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["06.01494.4718", "06.01494.4718", "Hex Bolt — SHACMAN", "Hex Bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["06.01494.4734", "06.01494.4734", "Hex Bolt — SHACMAN", "Hex Bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["Q151B1885TF2", "Q151B1885TF2", "Hex Bolt CO.,LTD. — SHACMAN", "Hex Bolt CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["06.02202.1013", "06.02202.1013", "Hex Bolt — SHACMAN", "Hex Bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.96210.0508", "81.96210.0508", "凸-shape bush — SHACMAN", "凸-shape bush SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9114526111", "DZ9114526111", "Balance shaft housing — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.41302.0030", "81.41302.0030", "Stop washer — SHACMAN", "Stop washer SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["06.02815.9021", "06.02815.9021", "Hex Bolt — SHACMAN", "Hex Bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["Q151B1475TF2", "Q151B1475TF2", "Hex Bolt CO.,LTD. — SHACMAN", "Hex Bolt CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["Q151B1450TF2", "Q151B1450TF2", "Hex Bolt — SHACMAN", "Hex Bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.96210.0379", "81.96210.0379", "Bushion rubber — SHACMAN", "جلبة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["06.11251.2005", "06.11251.2005", "Hex self-locking nut — SHACMAN", "صامولة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114520215", "DZ9114520215", "Balancing shaft assy — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2750,12 +2769,12 @@ var SEED=[
 ["DZ91259520222", "DZ91259520222", "Ring — SHACMAN", "حلقة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199114520136", "199114520136", "Bearing seal cover CO.,LTD. — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199114520042", "199114520042", "Bearing — SHACMAN", "رولمان بلي SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199114520035", "199114520035", "Balance shaft housin g — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ91259525035", "DZ91259525035", "Balance shaft housin g — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ91259520038", "DZ91259520038", "Balance shaft housin g — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199014520191", "199014520191", "Bus h — SHACMAN", "Bus h SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["AZ9114520188", "AZ9114520188", "Stop washe r CO.,LTD. — SHACMAN", "Stop washe r CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199014520265", "199014520265", "Stop washe r — SHACMAN", "Stop washe r SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199114520035", "199114520035", "Balance shaft housing — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ91259525035", "DZ91259525035", "Balance shaft housing — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ91259520038", "DZ91259520038", "Balance shaft housing — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199014520191", "199014520191", "Bush — SHACMAN", "Bush SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["AZ9114520188", "AZ9114520188", "Stop washer CO.,LTD. — SHACMAN", "Stop washer CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199014520265", "199014520265", "Stop washer — SHACMAN", "Stop washer SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ91259520212", "DZ91259520212", "Balance shaft cover — SHACMAN", "عمود SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["Q151B1655TF2", "Q151B1655TF2", "Hex screw — SHACMAN", "Hex screw SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114520240", "DZ9114520240", "Rear spring plate assy. — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
@@ -2766,15 +2785,15 @@ var SEED=[
 ["DZ91259525274", "DZ91259525274", "Up push rod assy. — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199014520174", "199014520174", "Up push rod assy . — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ91259525275", "DZ91259525275", "Down push rod new mode  l — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["190003800007", "190003800007", "Thrust bol t — SHACMAN", "Thrust bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["199014520175", "199014520175", "Down push rod new mode l — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["190003803974", "190003803974", "Thrust bol t CO.,LTD. — SHACMAN", "Thrust bol t CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["190003800008", "190003800008", "Thrust bol t — SHACMAN", "Thrust bol t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["190003800007", "190003800007", "Thrust bolt — SHACMAN", "Thrust bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199014520175", "199014520175", "Down push rod new model — SHACMAN", "ذراع SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["190003803974", "190003803974", "Thrust bolt CO.,LTD. — SHACMAN", "Thrust bolt CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["190003800008", "190003800008", "Thrust bolt — SHACMAN", "Thrust bolt SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114520230", "DZ9114520230", "Rear spring plate assy . — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ911452023002", "DZ911452023002", "Spring plate 2 — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["199014520800", "199014520800", "Scre w — SHACMAN", "Scre w SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["199014520800", "199014520800", "Screw — SHACMAN", "Screw SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ911452023004", "DZ911452023004", "Spring plate 4 — SHACMAN", "سوستة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["DZ9114520240ZXS", "DZ9114520240ZXS", "Scre w CO.,LTD. — SHACMAN", "Scre w CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ9114520240ZXS", "DZ9114520240ZXS", "Screw CO.,LTD. — SHACMAN", "Screw CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ9114524037", "DZ9114524037", "Bracket（rear left ） — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9114524004", "DZ9114524004", "Bracket（rear right） — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
 ["DZ9114524036", "DZ9114524036", "Bracket（ front right） — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
@@ -2784,12 +2803,12 @@ var SEED=[
 ["DZ1640230240", "DZ1640230240", "Bracket assembly right — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ1640230220", "DZ1640230220", "Bracket assembly CO.,LTD. left — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["DZ1640230160", "DZ1640230160", "Bracket assembly left — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ1640230210", "DZ1640230210", "Bracket assembly righ t — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ1640230210", "DZ1640230210", "Bracket assembly right — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["81.41890.5059P", "81.41890.5059P", "Bracket assembly left fron  t — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.41890.5168", "81.41890.5168", "Bracket assembly left rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.41890.5061", "81.41890.5061", "Bracket assembly left rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["DZ1640240031", "DZ1640240031", "Bracket assembly left CO.,LTD. rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["81.41890.5060", "81.41890.5060", "Bracket assembly right rea r — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.41890.5168", "81.41890.5168", "Bracket assembly left rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.41890.5061", "81.41890.5061", "Bracket assembly left rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["DZ1640240031", "DZ1640240031", "Bracket assembly left CO.,LTD. rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["81.41890.5060", "81.41890.5060", "Bracket assembly right rear — SHACMAN", "قاعدة/كتيفة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["26013314030-80", "26013314030-80", "Transmission hanger assy. — SHACMAN", "Transmission hanger assy. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Transmission & Clutch (الجيربوكس والدبرياج)"],
 ["SZ940000017", "SZ940000017", "Front drive axle — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["DZ9000410039", "DZ9000410039", "Steering knuckle assy. — SHACMAN", "دركسيون SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
@@ -2799,9 +2818,9 @@ var SEED=[
 ["199100410009", "199100410009", "axle sleeve CO.,LTD. — SHACMAN", "أكس SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Axles & Differential (الدفرنسات والكارونة)"],
 ["199100410002", "199100410002", "bushing — SHACMAN", "جلبة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
 ["199000410031/32", "199000410031/32", "Steering tie rod arm assembly (left)(right ) — SHACMAN", "مجموعة SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
-["188000410049", "188000410049", "Bearin g — SHACMAN", "Bearin g SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["6311/C3GB/T276-94", "6311/C3GB/T276-94", "Bearin g CO.,LTD. — SHACMAN", "Bearin g CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
-["HD91009420006", "HD91009420006", "Constant velocity universal join t — SHACMAN", "Constant velocity universal join t SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"]
+["188000410049", "188000410049", "Bearing — SHACMAN", "Bearing SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["6311/C3GB/T276-94", "6311/C3GB/T276-94", "Bearing CO.,LTD. — SHACMAN", "Bearing CO.,LTD. SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"],
+["HD91009420006", "HD91009420006", "Constant velocity universal joint — SHACMAN", "Constant velocity universal joint SHACMAN", "SHACMAN F3000/X3000/M3000 / Chassis & Spare Parts", "Engine (المكينة)"]
 ,
 /* Pan Mondial New Products 2026 pins & bushings Volvo/JCB/Caterpillar: 274 unique OEM verbatim */
 ["11015609", "11015609", "Bushing — Volvo", "جلبة Volvo", "Volvo Machines / Pins & Bushings (Pan Mondial)", "Chassis, Suspension & Undercarriage (الشاسيه والسست والباكت)"],
@@ -5540,6 +5559,15 @@ function migrateSeed(prevVer){
   }
   return changed;
 }
+var DISTORTED_NAMES={"Bearin g":"Bearing","bearin g":"bearing","Hex Bol t":"Hex Bolt","Bol t":"Bolt","bol t":"bolt","Bracke t":"Bracket","bracke t":"bracket","Washe r":"Washer","washe r":"washer","Scre w":"Screw","scre w":"screw","Cove r":"Cover","Bus h":"Bush","bus h":"bush","bushin g":"bushing","Suppor t":"Support","Senso r":"Sensor","senso r":"sensor","Mudguar d":"Mudguard","Cli p":"Clip","rea r":"rear","lin k":"link","whee l":"wheel","ass y":"assy","fende r":"fender","frnde r":"fender","gea r":"gear","housin g":"housing","stra p":"strap","for k":"fork","shaf t":"shaft","tan k":"tank","sea t":"seat","cylinde r":"cylinder","camshaf t":"camshaft","gaske t":"gasket","reduce r":"reducer","plu g":"plug","loc k":"lock","sleev e":"sleeve","axl e":"axle","bridg e":"bridge","linin g":"lining","valv e":"valve","hor n":"horn","plat e":"plate","hoo k":"hook","righ t":"right","splin t":"splint","Assembl y":"Assembly","join t":"joint","beare r":"bearer","dru m":"drum","shackl e":"shackle","bas e":"base","mode l":"model"};
+function fixDistortedNames(list){
+  var changed=false;
+  (list||[]).forEach(function(p){["nameEn","nameAr"].forEach(function(k){
+    if(!p[k])return;var v=p[k];
+    Object.keys(DISTORTED_NAMES).forEach(function(a){v=v.split(a).join(DISTORTED_NAMES[a]);});
+    if(v!==p[k]){p[k]=v;changed=true;}});});
+  return changed;
+}
 async function loadAll(){
   if(demoLocked()){parts=seedParts();return;} /* demo is isolated in-memory: never reads/writes shop data */
   idb=await openDB();
@@ -5558,6 +5586,8 @@ async function loadAll(){
     else if(ver<SEED_VERSION){if(migrateSeed(ver||1))persistAll();}
     try{localStorage.setItem(DB_NAME+"-seedver",String(SEED_VERSION));}catch(e){}
   }
+  var _fixed=fixDistortedNames(parts);
+  if(_fixed&&!demoLocked())await persistAll();
   if(typeof loadCustomersDocs==="function")await loadCustomersDocs();
 }
 async function persistAll(){
@@ -6312,16 +6342,40 @@ async function verifyCode(code){
   return fnv1a(c)===ACTIVATION_FNV;
 }
 function isActivated(){try{return localStorage.getItem(ACTIVATION_KEY)==="1";}catch(e){return false;}}
+var appStarted=false;
+function setLocked(locked){
+  document.body.classList.toggle("locked",!!locked);
+  ["header","main","footer"].forEach(function(tag){
+    var el=document.querySelector(tag);if(!el)return;
+    if(locked){el.setAttribute("aria-hidden","true");el.inert=true;}
+    else{el.removeAttribute("aria-hidden");el.inert=false;}});
+  if(locked){ /* wipe any rendered catalog so nothing sits behind the gate */
+    ["tbody","brandGrid","groupChips","sectionNav"].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.innerHTML="";});
+    ["stTotal","stShown","stBrands","stCats"].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.textContent="0";});
+    var cl=document.getElementById("countLine");if(cl)cl.textContent="";}
+}
+function startApp(){
+  if(appStarted){applyLang();return;}
+  appStarted=true;
+  loadAll().then(function(){applyLang();}).catch(function(){parts=seedParts();applyLang();});
+}
 function showGate(show){document.getElementById("gateScreen").classList.toggle("show",!!show);
+  setLocked(!!show&&!demoMode);
   if(show)setTimeout(function(){document.getElementById("gateInput").focus();},50);}
 async function tryActivate(){
   var input=document.getElementById("gateInput"),err=document.getElementById("gateError");
+  if(!normalizeCode(input.value)){
+    err.textContent="أدخل كود التفعيل أولًا. / Please enter the activation code first.";
+    input.focus();return false;
+  }
   if(await verifyCode(input.value)){
     try{localStorage.setItem(ACTIVATION_KEY,"1");}catch(e){}
-    err.textContent="";input.value="";showGate(false);applyInstallUI();toast(lang==="ar"?"تم تفعيل المحل ✓":"Shop activated ✓");
+    err.textContent="";input.value="";showGate(false);setLocked(false);startApp();applyInstallUI();toast(lang==="ar"?"تم تفعيل المحل ✓":"Shop activated ✓");
     return true;
   }
-  err.textContent=lang==="ar"?"كود التفعيل غير صحيح — تحقق وحاول مرة أخرى.":"Invalid activation code — check and try again.";
+  err.textContent="كود التفعيل غير صحيح — تحقق وحاول مرة أخرى. / Invalid activation code — check and try again.";
   input.select();return false;
 }
 function updateOnline(){
@@ -6333,6 +6387,18 @@ window.addEventListener("offline",updateOnline);
 window.addEventListener("online",updateOnline);
 document.getElementById("gateBtn").addEventListener("click",tryActivate);
 document.getElementById("gateInput").addEventListener("keydown",function(e){if(e.key==="Enter")tryActivate();});
+document.getElementById("gateShowBtn").addEventListener("click",function(){
+  var input=document.getElementById("gateInput"),show=input.type==="password";
+  input.type=show?"text":"password";this.setAttribute("aria-pressed",String(show));
+  this.textContent=show?"إخفاء الكود / Hide":"إظهار الكود / Show";input.focus();});
+document.getElementById("gatePasteBtn").addEventListener("click",async function(){
+  var input=document.getElementById("gateInput"),err=document.getElementById("gateError");
+  try{var txt=await navigator.clipboard.readText();
+    if(txt&&txt.trim()){input.value=txt.trim();err.textContent="";input.focus();}
+    else err.textContent="الحافظة فارغة — انسخ الكود أولًا. / Clipboard is empty — copy the code first.";
+  }catch(e){err.textContent="تعذّر اللصق التلقائي — الصق يدويًا بـ Ctrl+V. / Auto-paste unavailable — paste manually with Ctrl+V.";input.focus();}
+});
+document.getElementById("gateVersion").textContent="الإصدار / Version v"+SEED_VERSION+" — China Heavy EPC Pro";
 document.getElementById("relockBtn").addEventListener("click",function(){
   try{localStorage.removeItem(ACTIVATION_KEY);}catch(e){}
   showGate(true);
@@ -6386,7 +6452,7 @@ function applyDemoUI(){
     document.getElementById("gateError").textContent=
       "انتهت التجربة على هذا الجهاز — أدخل كود تفعيل المحل للمتابعة. / Demo already used on this device — enter the shop activation code to continue.";
   }
-  renderOrder();
+  if(appStarted)renderOrder();
   applyInstallUI();
 }
 /* If the trial link was opened on a phone then the window becomes a desktop
@@ -6394,6 +6460,7 @@ function applyDemoUI(){
 window.addEventListener("resize",function(){
   if(demoMobileBlocked&&isDesktopDevice()){
     initDemo();applyDemoUI();showGate(!isActivated()&&!demoMode&&!demoMobileBlocked);
+    if(demoMode||isActivated()){setLocked(false);startApp();}
   }
 });
 
@@ -7691,7 +7758,7 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   setSection:function(x){return setSectionView(x);}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode&&!demoMobileBlocked);
-loadAll().then(function(){applyLang();}).catch(function(){parts=seedParts();applyLang();});
+if(isActivated()||demoMode){setLocked(false);startApp();}else setLocked(true);
 </script>
 </body>
 </html>
