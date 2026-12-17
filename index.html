@@ -1997,7 +1997,7 @@ function renderOrder(){
           "<b>"+it.qty+"</b>"+
           "<button type='button' data-oqty='"+esc(it.id)+"' data-delta='1' aria-label='+'>+</button></div></td>"+
           "<td><button type='button' class='danger' data-oremove='"+esc(it.id)+"'>"+esc(d.remove)+"</button></td></tr>";
-      }).join("")+"</tbody></table></div>"+backBtn;
+      }).join("")+"</tbody></table></div>";
     Array.prototype.forEach.call(box.querySelectorAll("[data-oqty]"),function(b){
       b.addEventListener("click",function(){
         changeOrderQty(b.getAttribute("data-oqty"),parseInt(b.getAttribute("data-delta"),10));});
@@ -2721,7 +2721,7 @@ function showHotspot(i){
         var p=parts.filter(function(x){return x.id===normId(it.oem);})[0];
         return "<tr><td><b>"+esc(it.oem)+"</b></td><td>"+esc(p?(lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr)):it.note)+
           "</td><td>"+it.qtyInSection+"</td><td>"+(p?"<button type='button' data-hot-add='"+esc(p.id)+"'>🛒 "+esc(ot().add)+"</button>":"")+"</td></tr>";}).join("")+
-      "</tbody></table></div>";
+      "</tbody></table></div>"+backBtn;
     Array.prototype.forEach.call(box.querySelectorAll("[data-hot-add]"),function(b){
       b.addEventListener("click",function(){addToOrder(b.getAttribute("data-hot-add"));});});
   }
