@@ -15644,7 +15644,11 @@ document.getElementById("orderCloseBtn").addEventListener("click",function(){
   document.getElementById("orderCard").classList.remove("open");});
 
 /* ============ Wire up ============ */
-document.getElementById("q").addEventListener("input",render);
+var qDebounceTimer=null;
+document.getElementById("q").addEventListener("input",function(){
+  clearTimeout(qDebounceTimer);
+  qDebounceTimer=setTimeout(render,150);
+});
 document.getElementById("fBrand").addEventListener("change",function(){buildFilters();render();});
 document.getElementById("fModel").addEventListener("change",render);
 document.getElementById("fCat").addEventListener("change",render);
