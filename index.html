@@ -110,8 +110,59 @@ a.imgbtn:hover,button.imgbtn:hover{border-color:var(--acc)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:disabled:hover{border-color:var(--line)}
 .officon{font-size:52px;margin-bottom:14px}
+
+.order-add{margin-bottom:6px}
+.ordergrid{display:grid;grid-template-columns:2fr 1fr 2fr;gap:10px;margin-bottom:12px}
+.order-table{min-width:640px}
+.qtyctl{display:flex;align-items:center;gap:6px}
+.qtyctl button{padding:4px 12px;font-size:16px;line-height:1.2}
+.qtyctl b{min-width:30px;text-align:center;font-size:16px}
+#orderTotal{font-weight:800;color:var(--acc2);margin:12px 0;font-size:16px}
+.saved-order{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#161b22;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.saved-order .meta{line-height:1.7}
+#printSheet{display:none}
+@media(max-width:900px){.ordergrid{grid-template-columns:1fr}}
+@media print{
+@page{margin:14mm}
+body{background:#fff}
+body>*{display:none!important}
+#printSheet{display:block!important;background:#fff;color:#000;font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:6px}
+#printSheet .ps-head{text-align:center;border-bottom:3px solid #000;padding-bottom:10px;margin-bottom:14px}
+#printSheet .ps-head h1{font-size:22px;color:#000}
+#printSheet .ps-head .ps-sub{font-size:15px;font-weight:700;margin-top:4px}
+#printSheet .ps-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin-bottom:14px;font-size:14px;line-height:1.8}
+#printSheet table{width:100%;min-width:0;border-collapse:collapse;background:#fff}
+#printSheet th{background:#eee;color:#000;border:1px solid #000;padding:8px;font-size:13px;text-align:start}
+#printSheet td{border:1px solid #000;padding:8px;font-size:13px;color:#000;vertical-align:top}
+#printSheet tr:hover td{background:#fff}
+#printSheet .ps-total{font-weight:800;font-size:15px;margin-top:12px}
+#printSheet .ps-notes{margin-top:10px;font-size:14px;line-height:1.8}
+#printSheet .ps-sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:44px;font-size:14px}
+}
 @media(max-width:900px){.searchrow{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}h1{font-size:18px}}
 @media(max-width:560px){.searchrow{grid-template-columns:1fr}.vinrow{grid-template-columns:1fr}main{padding:12px}}
+#sectionNav{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin-bottom:12px}#sectionNav button{white-space:nowrap;flex:0 0 auto}
+#sectionNav button.active{background:var(--acc);color:#14171c;border-color:var(--acc)}
+#brandGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.brand-card{text-align:start;padding:12px;line-height:1.5}
+.brand-card .mono{display:inline-flex;min-width:38px;height:38px;padding:0 6px;align-items:center;justify-content:center;background:var(--acc);color:#14171c;border-radius:8px;font-weight:900;margin-inline-end:8px}
+.brand-card small{color:var(--mut);display:block}
+.brand-card.active{border-color:var(--acc)}
+.group-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#orderCard{position:fixed;top:0;inset-inline-end:0;width:min(560px,96vw);height:100dvh;overflow-y:auto;z-index:80;transform:translateX(-110%);transition:transform .25s;border-radius:0;box-shadow:0 0 40px rgba(0,0,0,.6)}
+html[dir="ltr"] #orderCard{transform:translateX(110%)}
+#orderCard.open{transform:translateX(0)!important}
+#compareBar{display:none;position:fixed;bottom:16px;inset-inline-start:16px;z-index:70;background:var(--panel2);border:1px solid var(--acc);border-radius:10px;padding:10px;gap:8px;align-items:center}
+#compareBar.show{display:flex}
+.cmp-table{min-width:640px}.diff-row td{background:#3a2c12!important}
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.doc-card{background:#161b22;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.7}
+#diagramWrap{position:relative;overflow:auto;background:#111;border:1px solid var(--line);border-radius:10px;max-height:70vh}
+#diagramStage{position:relative;transform-origin:center;margin:auto;width:fit-content}
+#diagramImg{display:block;max-width:100%}
+.hotspot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;padding:0;background:var(--acc);color:#14171c;font-weight:900;border:2px solid #fff}
+details.struct{margin-top:12px}details.struct summary{cursor:pointer;color:var(--acc2);font-weight:700}
+@media print{#orderCard,#compareBar,#brandsCard,#docsCard,#sectionNav,.modal-bg,footer{display:none!important}}
 </style>
 </head>
 <body>
@@ -157,6 +208,7 @@ button:disabled:hover{border-color:var(--line)}
   </div>
   <div class="hbtns">
     <button id="langBtn" type="button">English / LTR</button>
+    <button id="orderJumpBtn" type="button">🛒 الطلب (0)</button>
     <button id="addBtn" class="primary" type="button">+ إضافة قطعة</button>
   </div>
 </header>
@@ -169,6 +221,13 @@ button:disabled:hover{border-color:var(--line)}
     <div class="stat"><b id="stCats">0</b><span id="t-stCats">نظام / فئة</span></div>
   </section>
 
+  <section class="card" id="brandsCard">
+    <nav id="sectionNav" aria-label="Sections"></nav>
+    <h2 id="t-brandsH">دليل الماركات والأقسام</h2>
+    <div id="brandGrid"></div>
+    <div class="toolbar" style="margin-top:12px;margin-bottom:0"><button id="brandsClearBtn" type="button">عرض كل الماركات</button></div>
+  </section>
+
   <section class="card">
     <h2 id="t-searchH">البحث الفوري والفلاتر</h2>
     <div class="searchrow">
@@ -178,6 +237,16 @@ button:disabled:hover{border-color:var(--line)}
       <div><label id="t-modelL">الموديل Model</label><select id="fModel"></select></div>
       <div><label id="t-catL">النظام System</label><select id="fCat"></select></div>
     </div>
+    <details class="struct" id="structSearch"><summary id="t-structH">بحث منظّم</summary>
+      <div class="searchrow" style="margin-top:10px">
+        <div><label id="t-ssVinL">VIN / شاصي</label><input id="ssVin" type="search" autocomplete="off"></div>
+        <div><label id="t-ssModelL">موديل</label><input id="ssModel" type="search" autocomplete="off"></div>
+        <div><label id="t-ssPartL">جزء من رقم القطعة</label><input id="ssPart" type="search" autocomplete="off"></div>
+        <div><label id="t-ssDescL">الوصف</label><input id="ssDesc" type="search" autocomplete="off"></div>
+      </div>
+      <div class="toolbar" style="margin-top:10px;margin-bottom:0"><button id="ssClearBtn" type="button">مسح البحث المنظّم</button></div>
+    </details>
+    <div id="groupChips" class="group-chips"></div>
     <div id="prefixHint" role="status"></div>
     <div id="vinHint" role="status"></div>
   </section>
@@ -252,8 +321,99 @@ button:disabled:hover{border-color:var(--line)}
       <div class="empty" id="empty" style="display:none"></div>
     </div>
   </section>
+
+  <section class="card" id="docsCard">
+    <h2 id="t-docsH">مكتبة الكتالوجات والكتيبات والمخططات</h2>
+    <p class="sub" id="t-docsSub" style="margin-bottom:12px">أرفق كتالوجات PDF أو مخططات تملكها قانونيًا، أو روابط https — تبقى على هذا الجهاز.</p>
+    <div class="toolbar">
+      <button id="addDocBtn" class="primary" type="button">+ إضافة كتالوج / كتيب</button>
+      <select id="docBrandFilter" style="width:auto"></select>
+      <select id="docModelFilter" style="width:auto"></select>
+      <select id="docTypeFilter" style="width:auto"></select>
+      <input id="docSearch" type="search" style="width:auto;min-width:180px" placeholder="بحث في الكتالوجات…">
+    </div>
+    <div id="docsGrid" class="doc-grid"></div>
+  </section>
+
+  <section class="card" id="orderCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="t-orderH">🛒 طلب العميل / أمر بيع</h2><button id="orderCloseBtn" type="button">✕</button></div>
+    <div id="editingBanner" style="display:none;color:var(--acc2);font-weight:800;margin-bottom:10px"></div>
+    <div class="toolbar"><button id="customerPickBtn" type="button">اختيار / إنشاء عميل</button></div>
+    <div class="ordergrid">
+      <div><label id="t-ordCustomerL">اسم العميل</label>
+        <input id="ordCustomer" type="text" autocomplete="off" placeholder="اسم العميل"></div>
+      <div><label id="t-ordPhoneL">رقم الجوال (اختياري)</label>
+        <input id="ordPhone" type="tel" autocomplete="off" placeholder="05xxxxxxxx"></div>
+      <div><label id="t-ordMachineL">المعدة / رقم الشاسيه VIN (اختياري)</label>
+        <input id="ordMachine" type="text" autocomplete="off" placeholder="SHACMAN X3000 / LZG…"></div>
+    </div>
+    <div class="field"><label id="t-ordNotesL">ملاحظات الطلب</label>
+      <textarea id="ordNotes" rows="2"></textarea></div>
+    <div id="orderItems"></div>
+    <div id="orderTotal"></div>
+    <div class="toolbar">
+      <button id="ordSaveBtn" class="primary" type="button">💾 حفظ الطلب</button>
+      <button id="ordPrintBtn" type="button">🖨 طباعة الطلب</button>
+      <button id="ordCopyBtn" type="button">📋 نسخ نص الطلب</button>
+      <button id="ordClearBtn" class="danger" type="button">إفراغ السلة</button>
+    </div>
+    <h2 id="t-savedOrdersH" style="margin-top:18px">الطلبات المحفوظة</h2>
+    <div id="savedOrders"></div>
+  </section>
 </main>
-<footer id="t-footer">China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة — بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB)، خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.</footer>
+<footer><span id="t-footer">China Heavy EPC Pro | نظام الكتالوج الذكي للمعدات الثقيلة — بياناتك محفوظة محليًا في هذا المتصفح (IndexedDB)، خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز.</span> <button id="infoBtn" type="button">الترخيص والخصوصية والدعم</button> <span id="footerYear"></span></footer>
+<div id="compareBar"><b id="compareCount"></b><button id="compareOpenBtn" class="primary" type="button">مقارنة</button><button id="compareClearBtn" type="button">مسح</button></div>
+<div class="modal-bg" id="customerModalBg"><div class="modal" role="dialog" aria-modal="true">
+  <h2 id="t-custH">دليل العملاء</h2>
+  <div class="field"><input id="custSearch" type="search" placeholder="بحث بالاسم أو الجوال"></div>
+  <div id="custList"></div>
+  <h3 id="t-custNewH" style="margin:14px 0 10px;color:var(--acc2)">+ عميل جديد</h3>
+  <div class="grid2">
+    <div class="field"><label id="t-custNameL">الاسم *</label><input id="custName"></div>
+    <div class="field"><label id="t-custPhoneL">الجوال</label><input id="custPhone"></div>
+    <div class="field"><label id="t-custCompanyL">الشركة</label><input id="custCompany"></div>
+    <div class="field"><label id="t-custCityL">المدينة</label><input id="custCity"></div>
+    <div class="field"><label id="t-custMachineL">المعدة / VIN</label><input id="custMachine"></div>
+    <div class="field"><label id="t-custNotesL">ملاحظات</label><input id="custNotes"></div>
+  </div>
+  <div class="actions"><button id="custCloseBtn" type="button">إغلاق</button><button id="custSaveBtn" class="primary" type="button">حفظ واختيار</button></div>
+</div></div>
+<div class="modal-bg" id="compareBg"><div class="modal" style="width:min(980px,100%)" role="dialog" aria-modal="true">
+  <h2 id="t-cmpH">مقارنة القطع جنباً إلى جنب</h2>
+  <label style="display:flex;gap:8px;align-items:center"><input id="cmpDiffOnly" type="checkbox" style="width:auto"> <span id="t-cmpDiffL">إظهار الاختلافات فقط</span></label>
+  <div id="compareBody" style="margin-top:12px"></div>
+  <div class="actions"><button id="cmpCloseBtn" type="button">إغلاق</button><button id="cmpCopyBtn" type="button">نسخ جدول المقارنة</button></div>
+</div></div>
+<div class="modal-bg" id="docModalBg"><div class="modal" role="dialog" aria-modal="true">
+  <h2 id="t-docAddH">إضافة كتالوج / كتيب / مخطط</h2>
+  <div class="grid2">
+    <div class="field"><label id="t-docTitleL">العنوان *</label><input id="docTitle"></div>
+    <div class="field"><label id="t-docTypeL">النوع</label><select id="docType"></select></div>
+    <div class="field"><label id="t-docBrandL">الماركة</label><input id="docBrand"></div>
+    <div class="field"><label id="t-docModelL">الموديل</label><input id="docModel"></div>
+    <div class="field"><label id="t-docUrlL">رابط https (اختياري)</label><input id="docUrl" dir="ltr" placeholder="https://…"></div>
+    <div class="field"><label id="t-docFileL">أو ملف PDF / صورة</label><input id="docFile" type="file" accept=".pdf,image/*"></div>
+  </div>
+  <div class="field"><label id="t-docCalloutsL">أرقام المخطط (سطر لكل رقم: 12 = OEM)</label><textarea id="docCallouts" rows="4" dir="ltr" placeholder="12 = 612600081335"></textarea></div>
+  <div class="actions"><button id="docCancelBtn" type="button">إلغاء</button><button id="docSaveBtn" class="primary" type="button">حفظ</button></div>
+</div></div>
+<div class="modal-bg" id="diagramBg"><div class="modal" style="width:min(1000px,100%)" role="dialog" aria-modal="true">
+  <h2 id="diagramTitle">مخطط</h2>
+  <div class="toolbar">
+    <button id="diagZoomIn" type="button">تكبير +</button><button id="diagZoomOut" type="button">تصغير −</button>
+    <button id="diagZoomReset" type="button">إعادة</button><button id="diagRotate" type="button">تدوير 90°</button>
+    <button id="diagAuthorBtn" type="button">وضع إضافة نقاط</button>
+  </div>
+  <div id="diagramWrap"><div id="diagramStage"><img id="diagramImg" alt="Diagram"><div id="hotspotLayer"></div></div></div>
+  <div id="diagramInfo" style="margin-top:12px;line-height:1.8"></div>
+  <div class="actions"><button id="diagCloseBtn" type="button">إغلاق</button></div>
+</div></div>
+<div class="modal-bg" id="infoModalBg"><div class="modal" role="dialog" aria-modal="true">
+  <h2 id="t-infoH">الترخيص والخصوصية والدعم</h2>
+  <div id="infoBody" style="line-height:1.9"></div>
+  <div class="actions"><button id="infoCloseBtn" type="button">إغلاق</button></div>
+</div></div>
+<div id="printSheet" aria-hidden="true"></div>
 
 <div class="modal-bg" id="modalBg">
   <div class="modal" role="dialog" aria-modal="true">
@@ -387,7 +547,7 @@ var CATEGORY_MAP={"Engine":"Engine (المكينة)","Transmission":"Transmissio
 function mapCategory(c){return CATEGORY_MAP[c]||c;}
 var WEICHAI_SERIES=["Weichai WD615 (Mechanical)","Weichai WP10 (Mechanical)","Weichai WP10 (Common Rail Electronic)","Weichai WP12 (430/460HP Electronic)","Weichai WP4 / WP6 (Deutz Series - Loaders)"];
 var ENGINE_FILTERS=["Weichai WD615","Weichai WD618","Weichai WP10","Sinotruk MC11 (MAN)","Deutz WP6G125E22","Cummins 6CT / 6CT375","Cummins 9.3 (QSL9.3)","Cummins 215 (6BT / QSB Excavator)","Cummins CL250","CAT / Shangchai C6121","Shangchai SC11","Shangchai SC9DF300","Yuchai 6105 (YC6105)","Yuchai 6108 (YC6108)"];
-var KNOWN_BRANDS=WEICHAI_SERIES.concat(ENGINE_FILTERS).concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Fast Gear","Hande","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Caterpillar China (كتربلر صيني)","Yuchai Engine (يوتشاي)"]);
+var KNOWN_BRANDS=WEICHAI_SERIES.concat(ENGINE_FILTERS).concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Sitrak","FAW","Beiben","Dongfeng","Foton","JAC","Hongyan","FAST Gearbox","Hande Axle","BeiBen Axle","Fast Gear","Hande","Shangchai","Deutz","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Caterpillar China (كتربلر صيني)","Yuchai Engine (يوتشاي)"]);
 /* SEM, Caterpillar China (كتربلر صيني) and Yuchai Engine (يوتشاي) are separate, independent brands — never merged (Yuchai is NOT Weichai).
    Their model lists include models with no seed part yet, so the cascading Model filter shows them. */
 var BRAND_MODELS={"SEM":["655D","656D","636D","919","922","816D","822D"],
@@ -398,7 +558,17 @@ var BRAND_MODELS={"SEM":["655D","656D","636D","919","922","816D","822D"],
 "Cummins 6CT / 6CT375":["6CT","6CT375"],"Cummins 9.3 (QSL9.3)":["QSL9.3"],
 "Cummins 215 (6BT / QSB Excavator)":["6BT","QSB"],"Cummins CL250":["CL250"],
 "CAT / Shangchai C6121":["C6121"],"Shangchai SC11":["SC11"],"Shangchai SC9DF300":["SC9DF300"],
-"Yuchai 6105 (YC6105)":["YC6105"],"Yuchai 6108 (YC6108)":["YC6108"]};
+"Yuchai 6105 (YC6105)":["YC6105"],"Yuchai 6108 (YC6108)":["YC6108"],
+"Sitrak":["C7H","G7","T7H"],"FAW":["JH6","J6P","J7"],"Beiben":["NG80","V3","V3ET"],
+"Dongfeng":["KL","KR","KX","KC"],"Foton":["Auman EST","Auman GTL","Auman"],
+"JAC":["K7","N-Series","Gallop"],"Hongyan":["Genlyon","Kingkan"],
+"FAST Gearbox":["12JS160","12JS180","12JS200","9JS135"],
+"Hande Axle":["16T","13T","MAN Axle"],"BeiBen Axle":["HL7","HD7"]};
+var BRAND_ALIASES={"Fast Gear":"FAST Gearbox","Hande":"Hande Axle"};
+var BRAND_GROUPS={trucks:["SHACMAN","HOWO","Sitrak","FAW","Beiben","Dongfeng","Foton","JAC","Hongyan"],
+heavy:["XCMG","SANY","SDLG","LiuGong","Shantui","SEM","Caterpillar China (كتربلر صيني)"],
+powertrain:["Weichai WD615","Yuchai Engine (يوتشاي)","Cummins","Shangchai","Deutz","ZF","FAST Gearbox","Hande Axle","BeiBen Axle","Kawasaki","WABCO"]};
+var sectionFilter="all",compareIds=[];
 /* Known dimensions/specs from the seed data itself — never invented for other parts. */
 var SEED_DIMS={"612600060126":"76°C","612600090340":"24V","612600090248":"28V 80A",
 "4301400310":"430mm","4301400320":"430mm","0734 319 675":"120x140x13","0734 310 316":"48x65x10",
@@ -441,10 +611,12 @@ function demoBlock(){if(demoLocked()){toast("معطّل في الوضع التج
 var idb=null;
 function openDB(){return new Promise(function(res){
   if(!window.indexedDB){res(null);return;}
-  var req=indexedDB.open(DB_NAME,1);
+  var req=indexedDB.open(DB_NAME,2);
   req.onupgradeneeded=function(){var db=req.result;
     if(!db.objectStoreNames.contains("parts"))db.createObjectStore("parts",{keyPath:"id"});
-    if(!db.objectStoreNames.contains("meta"))db.createObjectStore("meta",{keyPath:"k"});};
+    if(!db.objectStoreNames.contains("meta"))db.createObjectStore("meta",{keyPath:"k"});
+    if(!db.objectStoreNames.contains("customers"))db.createObjectStore("customers",{keyPath:"id"});
+    if(!db.objectStoreNames.contains("docs"))db.createObjectStore("docs",{keyPath:"id"});};
   req.onsuccess=function(){res(req.result);};
   req.onerror=function(){res(null);};
 });}
@@ -453,7 +625,7 @@ function idbTx(store,mode,fn){return new Promise(function(res,rej){
   var r=fn(st); if(r)r.onsuccess=function(){out=r.result;};
   tx.oncomplete=function(){res(out);}; tx.onerror=function(){rej(tx.error);};
 });}
-var SEED_VERSION=9; /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56); v6: workshop engine filters +10 parts (57-66) + exact-filter remap; v7: +8 Body & Cab / Suspension & Chassis parts (67-74); v8: dimensions/specs field on all parts (known seed dims filled, shop parts get empty); v9: 10-system bumper-to-bumper category tree (old categories remapped, custom kept) + crown wheel/pinion + oil pressure sensor (75-76) */
+var SEED_VERSION=10; /* v10: brand directory/search/order/customer/docs upgrade, no new seed parts */ /* v2: +10 ZF (31-40); v3: Weichai 5 series + WD615/WP6 (41-42); v4: +5 SEM (43-47) +4 Caterpillar China (48-51); v5: +5 Yuchai Engine (52-56); v6: workshop engine filters +10 parts (57-66) + exact-filter remap; v7: +8 Body & Cab / Suspension & Chassis parts (67-74); v8: dimensions/specs field on all parts (known seed dims filled, shop parts get empty); v9: 10-system bumper-to-bumper category tree (old categories remapped, custom kept) + crown wheel/pinion + oil pressure sensor (75-76) */
 /* Pre-v3 generic Weichai brandModel values, by OEM. Migration rewrites brandModel ONLY
    when it still equals the old seed value — a shop-edited brandModel is never replaced,
    and no other field (SMACC/shelf/names/notes) is touched. */
@@ -516,7 +688,8 @@ function migrateSeed(prevVer){
   return changed;
 }
 async function loadAll(){
-  if(demoLocked()){parts=seedParts();return;} /* demo is isolated in-memory: never reads/writes shop data */
+  if(demoLocked()){parts=seedParts();return;}
+  if(typeof loadCustomersDocs==="function")loadCustomersDocs(); /* demo is isolated in-memory: never reads/writes shop data */
   idb=await openDB();
   if(idb){
     var seeded=await idbTx("meta","readonly",function(st){return st.get("seeded");});
@@ -623,7 +796,7 @@ function applyLang(){
   document.getElementById("exportCsvBtn").textContent=d.expCsv;
   document.getElementById("backupBtn").textContent=d.backup;
   document.getElementById("restoreBtn").textContent=d.restore;
-  document.getElementById("resetBtn").textContent=d.reset;
+  document.getElementById("resetBtn").textContent=d.reset.replace("76",String(SEED.length));
   document.getElementById("relockBtn").textContent=d.relock;
   document.getElementById("t-footer").textContent=d.footer;
   document.getElementById("t-notesL").textContent=d.notes;
@@ -631,7 +804,7 @@ function applyLang(){
   document.getElementById("saveBtn").textContent=d.save;
   document.getElementById("deleteBtn").textContent=d.del;
   document.getElementById("theadRow").innerHTML=d.heads.map(function(h){return "<th>"+esc(h)+"</th>";}).join("");
-  buildFilters();render();
+  buildFilters();render();renderOrder();
 }
 
 /* ============ Part-number prefix decoder + China catalog image search ============ */
@@ -963,7 +1136,7 @@ function updateVinHint(){
     return;
   }
   var kind=det.type==="vin"?(det.fullVin?"VIN":"WMI "+det.code):d.vinEngine+" "+det.code;
-  var noParts=["FAW","Foton","Dongfeng"].indexOf(det.brand)>=0;
+  var noParts=!parts.some(function(p){return brandsOf(p).indexOf(det.brand)>=0;});
   var saved=det.fullVin?vinProfiles[det.compact]:null;
   var savedEngineOk=saved&&saved.engine&&allBrandOptions().indexOf(saved.engine)>=0;
   var savedBadge=saved?" <span class='vin-saved-tag'>⭐ "+esc(lang==="ar"?"ملف محفوظ":"Saved profile")
@@ -985,8 +1158,11 @@ function updateVinHint(){
     }
     chipsHtml+="</div>";
   }
+  var wmiNote=(det.type==="vin"&&["FAW","Foton","Dongfeng"].indexOf(det.brand)>=0)
+    ?"<br>"+esc(lang==="ar"?"المصنّع معروف من رمز WMI ("+det.code+") فقط — لا يُستنتج الموديل أو المحرك من باقي الخانات؛ تحقق من بليتة المعدة."
+      :"Manufacturer identified from the WMI ("+det.code+") only — model/engine are not inferred from the remaining characters; verify on the machine plate."):"";
   box.innerHTML="🚛 <b>"+esc(det.raw.toUpperCase())+"</b> ← "+esc(kind)+" — <b>"+esc(det.label)+"</b>"+savedBadge
-    +(det.yearInfo?"<br>"+vinYearText(det):"")+savedWarn
+    +(det.yearInfo?"<br>"+vinYearText(det):"")+wmiNote+savedWarn
     +(noParts?"<br>"+esc(d.vinNoParts):"")
     +" <button type='button' class='imgbtn' id='vinInqBtn'>📋 "+esc(d.vinInqBtn)+"</button>"+chipsHtml;
   box.style.display="block";
@@ -1006,9 +1182,13 @@ function updateVinHint(){
 
 /* ============ Filters & rendering ============ */
 function brandsOf(p){var s=" "+p.brandModel+" ",low=s.toLowerCase();
-  return KNOWN_BRANDS.filter(function(b){
-    if(b.length<=3)return new RegExp("(^|[^A-Za-z])"+b+"([^A-Za-z]|$)","i").test(s); /* SEM/ZF: whole word only */
-    return low.indexOf(b.toLowerCase())>=0;});}
+  var out=KNOWN_BRANDS.filter(function(b){
+    if(b.length<=3)return new RegExp("(^|[^A-Za-z])"+b+"([^A-Za-z]|$)","i").test(s);
+    return low.indexOf(b.toLowerCase())>=0;});
+  Object.keys(BRAND_ALIASES).forEach(function(a){
+    if(out.indexOf(a)>=0&&out.indexOf(BRAND_ALIASES[a])<0)out.push(BRAND_ALIASES[a]);
+    if(out.indexOf(BRAND_ALIASES[a])>=0&&out.indexOf(a)<0)out.push(a);});
+  return out;}
 function modelsOf(p){var up=String(p.brandModel).toUpperCase();
   var m=up.match(/\b(?:[A-Z]{1,4}\d{2,4}[A-Z]{0,3}|\d{1,2}[A-Z]{1,2}\d{2,4})\b/g)||[];
   Object.keys(BRAND_MODELS).forEach(function(b){BRAND_MODELS[b].forEach(function(tok){
@@ -1021,7 +1201,7 @@ function fillSelect(id,vals,keep){
 }
 function buildFilters(){
   var brand=document.getElementById("fBrand").value;
-  var allBrands=[];parts.forEach(function(p){brandsOf(p).forEach(function(b){if(allBrands.indexOf(b)<0)allBrands.push(b);});});
+  var allBrands=KNOWN_BRANDS.slice();parts.forEach(function(p){brandsOf(p).forEach(function(b){if(allBrands.indexOf(b)<0)allBrands.push(b);});});
   allBrands.sort();fillSelect("fBrand",allBrands,true);
   var pool=brand?parts.filter(function(p){return brandsOf(p).indexOf(brand)>=0;}):parts;
   var models=[];pool.forEach(function(p){modelsOf(p).forEach(function(m){if(models.indexOf(m)<0)models.push(m);});});
@@ -1048,10 +1228,18 @@ function filtered(){
   var model=document.getElementById("fModel").value;
   var cat=document.getElementById("fCat").value;
   return parts.filter(function(p){
-    if(det&&det.type==="vin"){
-      if(["FAW","Foton","Dongfeng"].indexOf(det.brand)>=0)return false;
-      if(brandsOf(p).indexOf(det.brand)<0)return false;
+    if(det&&det.type==="vin"&&brandsOf(p).indexOf(det.brand)<0)return false;
+    if(sectionFilter==="trucks"||sectionFilter==="heavy"||sectionFilter==="powertrain"){
+      var grp=BRAND_GROUPS[sectionFilter]||[];
+      var isPow=sectionFilter==="powertrain"&&(WEICHAI_SERIES.concat(ENGINE_FILTERS).some(function(b){return brandsOf(p).indexOf(b)>=0;}));
+      if(!isPow&&!brandsOf(p).some(function(b){return grp.indexOf(b)>=0;}))return false;
     }
+    var ssPartEl=document.getElementById("ssPart"),ssDescEl=document.getElementById("ssDesc"),ssModelEl=document.getElementById("ssModel");
+    if(ssPartEl&&ssPartEl.value.trim()){
+      var sp=normSearch(ssPartEl.value);
+      if(normSearch(p.oem).indexOf(sp)<0&&normSearch(p.cross).indexOf(sp)<0)return false;}
+    if(ssDescEl&&ssDescEl.value.trim()&&normSearch(p.nameAr+" "+p.nameEn).indexOf(normSearch(ssDescEl.value))<0)return false;
+    if(ssModelEl&&ssModelEl.value.trim()&&normSearch(p.brandModel).indexOf(normSearch(ssModelEl.value))<0)return false;
     if(brand&&brandsOf(p).indexOf(brand)<0)return false;
     if(model&&modelsOf(p).indexOf(model)<0)return false;
     if(cat&&p.category!==cat)return false;
@@ -1065,7 +1253,13 @@ function filtered(){
         if(!ok)return false;
       }else if(hay.indexOf(q)<0)return false;}
     return true;
-  }).sort(function(a,b){return a.oem.localeCompare(b.oem);});
+   }).sort(function(a,b){
+    var key=(document.getElementById("ssPart")&&document.getElementById("ssPart").value.trim())||rawQ;
+    var k=normSearch(key);
+    function rank(p){if(!k)return 3;var o=normSearch(p.oem),c=normSearch(p.cross);
+      if(o===k||c===k)return 0;if(o.indexOf(k)===0||c.indexOf(k)===0)return 1;
+      if(o.indexOf(k)>=0||c.indexOf(k)>=0)return 2;return 3;}
+    return rank(a)-rank(b)||a.oem.localeCompare(b.oem);});
 }
 function render(){
   var rows=filtered(),d=t();
@@ -1095,11 +1289,18 @@ function render(){
     "<td class='dims'>"+esc(p.dimensions||"—")+"</td>"+
     "<td class='smacc'>"+esc(p.smacc)+"</td>"+
     "<td class='shelf'>"+esc(p.shelf)+"</td>"+
-    "<td><button type='button' data-edit='"+esc(p.id)+"'"+(demoLocked()?" disabled title='معطّل في الوضع التجريبي / Disabled in demo mode'":"")+">"+esc(d.edit)+"</button>"+
+    "<td><button type='button' class='primary order-add' data-add-order='"+esc(p.id)+"'>🛒 "+esc(ot().add)+"</button><br>"+
+    "<button type='button' data-edit='"+esc(p.id)+"'"+(demoLocked()?" disabled title='معطّل في الوضع التجريبي / Disabled in demo mode'":"")+">"+esc(d.edit)+"</button>"+
+    "<br><button type='button' data-compare='"+esc(p.id)+"'>"+esc(compareIds.indexOf(p.id)>=0?(lang==="ar"?"ضمن المقارنة ✓":"In Compare ✓"):(lang==="ar"?"مقارنة":"Compare"))+"</button>"+
     "<br><a class='imgbtn' target='_blank' rel='noopener' href='"+esc(partImageUrl(p.oem))+"'>📷 "+esc(d.imgBtn)+"</a></td></tr>";
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"),function(b){
     b.addEventListener("click",function(){openModal(b.getAttribute("data-edit"));});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-compare]"),function(b){
+    b.addEventListener("click",function(){toggleCompare(b.getAttribute("data-compare"));});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-add-order]"),function(b){
+    b.addEventListener("click",function(){addToOrder(b.getAttribute("data-add-order"));});
   });
 }
 function toast(msg){var el=document.getElementById("toast");el.textContent=msg;el.style.display="block";
@@ -1319,7 +1520,7 @@ function applyDemoUI(){
   document.getElementById("demoDesktopNotice").classList.toggle("show",demoMobileBlocked&&!isActivated());
   if(demoMode){
     document.getElementById("demoBanner").classList.add("show");
-    ["addBtn","importCsvBtn","exportCsvBtn","backupBtn","restoreBtn","resetBtn"].forEach(function(id){
+    ["addBtn","importCsvBtn","exportCsvBtn","backupBtn","restoreBtn","resetBtn","addDocBtn","custSaveBtn","diagAuthorBtn"].forEach(function(id){
       var b=document.getElementById(id);b.disabled=true;
       b.title="معطّل في الوضع التجريبي / Disabled in demo mode";});
   }
@@ -1327,6 +1528,7 @@ function applyDemoUI(){
     document.getElementById("gateError").textContent=
       "انتهت التجربة على هذا الجهاز — أدخل كود تفعيل المحل للمتابعة. / Demo already used on this device — enter the shop activation code to continue.";
   }
+  renderOrder();
   applyInstallUI();
 }
 /* If the trial link was opened on a phone then the window becomes a desktop
@@ -1520,6 +1722,338 @@ function handleVisualPaste(e){
   return false;
 }
 
+
+/* ============ Customer order / sales order (طلب العميل / أمر بيع) ============
+   Cart + customer + saved sales orders + print sheet. NO prices (pure catalog).
+   Persisted under its OWN localStorage key. In demo mode orders live in memory
+   only: never read from or written to shop storage (same isolation as parts),
+   so the shop can trial the full order flow without polluting real data. */
+var ORDERS_KEY="china-heavy-epc-orders-v1";
+var orderState=null,orderLoaded=false,orderDemoSession=null;
+function ot(){return lang==="ar"
+?{add:"أضف للطلب",orderH:"🛒 طلب العميل / أمر بيع",customer:"اسم العميل",phone:"رقم الجوال (اختياري)",
+  machine:"المعدة / رقم الشاسيه VIN (اختياري)",notes:"ملاحظات الطلب",save:"💾 حفظ الطلب",print:"🖨 طباعة الطلب",
+  copy:"📋 نسخ نص الطلب",clear:"إفراغ السلة",savedH:"الطلبات المحفوظة",
+  emptyCart:"السلة فارغة — اضغط «أضف للطلب» بجانب أي قطعة في الجدول أعلاه.",
+  emptySaved:"لا توجد طلبات محفوظة بعد.",
+  total:function(n,i){return "إجمالي القطع: "+n+" قطعة ("+i+" صنف)";},
+  heads:["رقم القطعة OEM","الاسم","SMACC","الرف","الكمية",""],remove:"حذف",reprint:"🖨 طباعة",copyShort:"📋 نسخ",
+  added:"أُضيفت للطلب ✓",savedOrder:function(no){return "حُفظ الطلب رقم "+no+" ✓";},
+  needItems:"أضف قطعة واحدة على الأقل أولًا",confirmClear:"إفراغ سلة الطلب الحالي؟",
+  confirmDelOrder:"حذف هذا الطلب المحفوظ نهائيًا؟",cleared:"أُفرغت السلة",deletedOrder:"حُذف الطلب",
+  copied:"تم نسخ نص الطلب ✓ جاهز للصق في واتساب",
+  saveFail:"تعذر الحفظ في هذا المتصفح — الطلب باقٍ في هذه الجلسة فقط",
+  jump:"🛒 الطلب",draft:"جديد (غير محفوظ)",orderNo:"رقم الطلب",date:"التاريخ",qty:"الكمية",
+  sheetTitle:"أمر بيع / طلب قطع غيار",totalPieces:"إجمالي عدد القطع",
+  signRecv:"توقيع المستلم: ______________",signSeller:"توقيع البائع: ______________"}
+:{add:"Add to order",orderH:"🛒 Customer Order / Sales Order",customer:"Customer name",phone:"Phone (optional)",
+  machine:"Machine / VIN (optional)",notes:"Order notes",save:"💾 Save Order",print:"🖨 Print Order",
+  copy:"📋 Copy Order Text",clear:"Clear Cart",savedH:"Saved Orders",
+  emptyCart:"Cart is empty — press “Add to order” beside any part in the table above.",
+  emptySaved:"No saved orders yet.",
+  total:function(n,i){return "Total pieces: "+n+" ("+i+" items)";},
+  heads:["OEM Part No.","Name","SMACC","Shelf","Qty",""],remove:"Remove",reprint:"🖨 Print",copyShort:"📋 Copy",
+  added:"Added to order ✓",savedOrder:function(no){return "Order "+no+" saved ✓";},
+  needItems:"Add at least one part first",confirmClear:"Clear the current order cart?",
+  confirmDelOrder:"Delete this saved order permanently?",cleared:"Cart cleared",deletedOrder:"Order deleted",
+  copied:"Order text copied ✓ ready to paste into WhatsApp",
+  saveFail:"Could not save in this browser — order kept for this session only",
+  jump:"🛒 Order",draft:"New (unsaved)",orderNo:"Order No.",date:"Date",qty:"Qty",
+  sheetTitle:"Sales Order / Parts Order",totalPieces:"Total pieces",
+  signRecv:"Received by: ______________",signSeller:"Seller: ______________"};}
+function emptyCurrentOrder(){return{customer:"",phone:"",machine:"",notes:"",customerId:"",editingNo:null,items:[]};}
+function sanitizeOrderItem(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+  var oem=cleanText(raw.oem,80),id=normId(oem)||cleanText(raw.id,80);
+  if(!oem||!id)return null;
+  var qty=parseInt(raw.qty,10);if(!(qty>=1))qty=1;if(qty>9999)qty=9999;
+  return{id:id,oem:oem,nameAr:cleanText(raw.nameAr,200),nameEn:cleanText(raw.nameEn,200),
+    smacc:cleanText(raw.smacc,80),shelf:cleanText(raw.shelf,80),qty:qty};
+}
+function sanitizeOrder(raw,withMeta){
+  var out=emptyCurrentOrder();
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return withMeta?null:out;
+  out.customer=cleanText(raw.customer,120);out.phone=cleanText(raw.phone,40);
+  out.customerId=cleanText(raw.customerId,80);
+  out.editingNo=parseInt(raw.editingNo,10)>=1?parseInt(raw.editingNo,10):null;
+  out.machine=cleanText(raw.machine,120);out.notes=cleanText(raw.notes,500);
+  var seen={};
+  (Array.isArray(raw.items)?raw.items:[]).slice(0,300).forEach(function(it){
+    var c=sanitizeOrderItem(it);if(!c||seen[c.id])return;seen[c.id]=1;out.items.push(c);});
+  if(withMeta){
+    var no=parseInt(raw.no,10);if(!(no>=1)||!out.items.length)return null;
+    out.no=no;out.date=cleanText(raw.date,40);out.savedAt=cleanText(raw.savedAt,40);
+    out.updatedAt=cleanText(raw.updatedAt,40);
+    out.status=["open","saved","printed","completed"].indexOf(raw.status)>=0?raw.status:"saved";
+    out.editingNo=null;
+  }
+  return out;
+}
+function ensureOrders(){
+  if(orderLoaded&&orderDemoSession===demoLocked())return;
+  orderDemoSession=demoLocked();orderLoaded=true;
+  orderState={current:emptyCurrentOrder(),saved:[],nextNo:1};
+  if(demoLocked())return; /* demo: in-memory only, shop orders never read */
+  var raw=null;
+  try{raw=JSON.parse(localStorage.getItem(ORDERS_KEY)||"null");}catch(e){raw=null;}
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return;
+  orderState.current=sanitizeOrder(raw.current,false);
+  var seenNo={};
+  (Array.isArray(raw.saved)?raw.saved:[]).slice(0,1000).forEach(function(o){
+    var c=sanitizeOrder(o,true);if(!c||seenNo[c.no])return;seenNo[c.no]=1;orderState.saved.push(c);});
+  orderState.saved.sort(function(a,b){return b.no-a.no;});
+  var maxNo=orderState.saved.reduce(function(m,o){return Math.max(m,o.no);},0);
+  var storedNext=parseInt(raw.nextNo,10);
+  orderState.nextNo=Math.max(storedNext>=1?storedNext:1,maxNo+1);
+}
+function persistOrders(){
+  ensureOrders();
+  if(demoLocked())return true; /* demo: memory only, nothing written */
+  try{localStorage.setItem(ORDERS_KEY,JSON.stringify(
+    {current:orderState.current,saved:orderState.saved,nextNo:orderState.nextNo}));return true;}
+  catch(e){return false;}
+}
+function orderPieces(items){return (items||[]).reduce(function(n,it){return n+it.qty;},0);}
+function fmtOrderNo(no){return String(no).padStart(4,"0");}
+function orderDateStr(iso){
+  var d=iso?new Date(iso):new Date();
+  if(isNaN(d.getTime()))return cleanText(iso,40);
+  return d.toLocaleString(lang==="ar"?"ar-SA-u-nu-latn":"en-GB",
+    {year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+}
+function addToOrder(id){
+  ensureOrders();
+  var p=null;parts.forEach(function(x){if(x.id===id)p=x;});
+  if(!p)return false;
+  var found=null;
+  orderState.current.items.forEach(function(it){if(it.id===p.id)found=it;});
+  if(found)found.qty=Math.min(9999,found.qty+1);
+  else orderState.current.items.push({id:p.id,oem:p.oem,nameAr:p.nameAr||"",nameEn:p.nameEn||"",
+    smacc:p.smacc||"",shelf:p.shelf||"",qty:1});
+  var ok=persistOrders();renderOrder();
+  toast(ot().added+" — "+p.oem+(ok?"":" ⚠️"));
+  return true;
+}
+function changeOrderQty(id,delta){
+  ensureOrders();
+  orderState.current.items.forEach(function(it){
+    if(it.id===id)it.qty=Math.max(1,Math.min(9999,it.qty+delta));});
+  persistOrders();renderOrder();
+}
+function removeOrderItem(id){
+  ensureOrders();
+  orderState.current.items=orderState.current.items.filter(function(it){return it.id!==id;});
+  persistOrders();renderOrder();
+}
+function clearCurrentOrder(){
+  ensureOrders();
+  if(!orderState.current.items.length&&!orderState.current.customer)return;
+  if(!confirm(ot().confirmClear))return;
+  orderState.current=emptyCurrentOrder();persistOrders();renderOrder();toast(ot().cleared);
+}
+function saveCurrentOrder(){
+  ensureOrders();
+  if(!orderState.current.items.length){toast(ot().needItems);return null;}
+  var saved=sanitizeOrder(orderState.current,false);
+  var editNo=saved.editingNo;saved.editingNo=null;
+  var existing=editNo?findSavedOrder(editNo):null;
+  if(existing){saved.no=existing.no;saved.date=existing.date||existing.savedAt;
+    saved.savedAt=existing.savedAt;saved.updatedAt=new Date().toISOString();saved.status="saved";
+    orderState.saved=orderState.saved.map(function(o){return o.no===saved.no?saved:o;});
+  }else{saved.no=orderState.nextNo;orderState.nextNo+=1;
+    saved.savedAt=new Date().toISOString();saved.date=saved.savedAt;saved.status="saved";
+    orderState.saved.unshift(saved);}
+  orderState.current=emptyCurrentOrder();
+  var ok=persistOrders();renderOrder();
+  toast(ok?ot().savedOrder(fmtOrderNo(saved.no)):ot().saveFail);
+  return saved;
+}
+function findSavedOrder(no){
+  ensureOrders();var found=null;
+  orderState.saved.forEach(function(o){if(o.no===no)found=o;});
+  return found;
+}
+function reopenSavedOrder(no){
+  ensureOrders();var o=findSavedOrder(no);if(!o)return false;
+  orderState.current=sanitizeOrder(o,false);orderState.current.editingNo=o.no;
+  persistOrders();renderOrder();
+  document.getElementById("orderCard").classList.add("open");
+  toast((lang==="ar"?"تعديل الطلب #":"Editing order #")+fmtOrderNo(o.no));return true;
+}
+function deleteSavedOrder(no){
+  ensureOrders();
+  if(!confirm(ot().confirmDelOrder))return false;
+  orderState.saved=orderState.saved.filter(function(o){return o.no!==no;});
+  persistOrders();renderOrder();toast(ot().deletedOrder);return true;
+}
+function buildPrintHTML(order){
+  var d=ot(),o=order||{};
+  var rows=(o.items||[]).map(function(it,i){
+    var name=lang==="ar"?(it.nameAr||it.nameEn):(it.nameEn||it.nameAr);
+    var name2=lang==="ar"?it.nameEn:it.nameAr;
+    return "<tr><td>"+(i+1)+"</td><td><b>"+esc(it.oem)+"</b></td>"+
+      "<td>"+esc(name)+(name2&&name2!==name?"<br>"+esc(name2):"")+"</td>"+
+      "<td>"+esc(it.smacc||"—")+"</td><td>"+esc(it.shelf||"—")+"</td><td><b>"+it.qty+"</b></td></tr>";
+  }).join("");
+  return "<div dir='"+(lang==="ar"?"rtl":"ltr")+"'>"+
+    "<div class='ps-head'><h1>China Heavy EPC Pro</h1>"+
+    "<div class='ps-sub'>"+esc(d.sheetTitle)+"</div></div>"+
+    "<div class='ps-meta'>"+
+    "<div><b>"+esc(d.orderNo)+":</b> "+esc(o.no?fmtOrderNo(o.no):d.draft)+"</div>"+
+    "<div><b>"+esc(d.date)+":</b> "+esc(orderDateStr(o.date||o.savedAt||""))+"</div>"+
+    "<div><b>"+esc(d.customer)+":</b> "+esc(o.customer||"—")+"</div>"+
+    "<div><b>"+esc(d.phone)+":</b> "+esc(o.phone||"—")+"</div>"+
+    "<div><b>"+esc(d.machine)+":</b> "+esc(o.machine||"—")+"</div></div>"+
+    "<table><thead><tr><th>#</th><th>"+esc(d.heads[0])+"</th><th>"+esc(d.heads[1])+"</th>"+
+    "<th>SMACC</th><th>"+esc(d.heads[3])+"</th><th>"+esc(d.qty)+"</th></tr></thead>"+
+    "<tbody>"+rows+"</tbody></table>"+
+    "<div class='ps-total'>"+esc(d.totalPieces)+": "+orderPieces(o.items)+"</div>"+
+    (o.notes?"<div class='ps-notes'><b>"+esc(d.notes)+":</b> "+esc(o.notes)+"</div>":"")+
+    "<div class='ps-sign'><div>"+esc(d.signRecv)+"</div><div>"+esc(d.signSeller)+"</div></div></div>";
+}
+function orderText(order){
+  ensureOrders();
+  var d=ot(),o=order||orderState.current;
+  var lines=["China Heavy EPC Pro — "+d.sheetTitle,
+    d.orderNo+": "+(o.no?fmtOrderNo(o.no):d.draft),
+    d.date+": "+orderDateStr(o.date||o.savedAt||"")];
+  if(o.customer)lines.push(d.customer+": "+o.customer);
+  if(o.phone)lines.push(d.phone+": "+o.phone);
+  if(o.machine)lines.push(d.machine+": "+o.machine);
+  lines.push("");
+  (o.items||[]).forEach(function(it,i){
+    var name=lang==="ar"?(it.nameAr||it.nameEn):(it.nameEn||it.nameAr);
+    lines.push((i+1)+") "+it.oem+" — "+name+" × "+it.qty+
+      (it.smacc?" | SMACC: "+it.smacc:"")+(it.shelf?" | "+d.heads[3]+": "+it.shelf:""));
+  });
+  lines.push("",d.totalPieces+": "+orderPieces(o.items));
+  if(o.notes)lines.push(d.notes+": "+o.notes);
+  return lines.join("\n");
+}
+function copyOrderText(order){
+  ensureOrders();
+  var o=order||orderState.current;
+  if(!o.items.length){toast(ot().needItems);return false;}
+  var text=orderText(o);
+  function done(){toast(ot().copied);}
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);done();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,fallback);
+  }else fallback();
+  return true;
+}
+function printOrder(order){
+  ensureOrders();
+  var o=order||orderState.current;
+  if(!o.items.length){toast(ot().needItems);return false;}
+  document.getElementById("printSheet").innerHTML=buildPrintHTML(o);
+  try{window.print();}catch(e){}
+  return true;
+}
+function renderOrder(){
+  ensureOrders();
+  var d=ot(),cur=orderState.current;
+  document.getElementById("t-orderH").textContent=d.orderH;
+  document.getElementById("t-ordCustomerL").textContent=d.customer;
+  document.getElementById("t-ordPhoneL").textContent=d.phone;
+  document.getElementById("t-ordMachineL").textContent=d.machine;
+  document.getElementById("t-ordNotesL").textContent=d.notes;
+  document.getElementById("ordCustomer").placeholder=d.customer;
+  document.getElementById("ordSaveBtn").textContent=d.save;
+  document.getElementById("ordPrintBtn").textContent=d.print;
+  document.getElementById("ordCopyBtn").textContent=d.copy;
+  document.getElementById("ordClearBtn").textContent=d.clear;
+  document.getElementById("t-savedOrdersH").textContent=d.savedH;
+  [["ordCustomer","customer"],["ordPhone","phone"],["ordMachine","machine"],["ordNotes","notes"]]
+  .forEach(function(pair){
+    var el=document.getElementById(pair[0]);
+    if(document.activeElement!==el&&el.value!==cur[pair[1]])el.value=cur[pair[1]];
+  });
+  var box=document.getElementById("orderItems");
+  if(!cur.items.length){
+    box.innerHTML="<div class='empty' style='padding:24px 16px'>"+esc(d.emptyCart)+"</div>";
+  }else{
+    box.innerHTML="<div class='tablewrap'><table class='order-table'><thead><tr>"+
+      d.heads.map(function(h){return "<th>"+esc(h)+"</th>";}).join("")+"</tr></thead><tbody>"+
+      cur.items.map(function(it){
+        var name=lang==="ar"?(it.nameAr||it.nameEn):(it.nameEn||it.nameAr);
+        var name2=lang==="ar"?it.nameEn:it.nameAr;
+        return "<tr><td><div class='oem'>"+esc(it.oem)+"</div></td>"+
+          "<td><b>"+esc(name)+"</b>"+(name2?"<div class='cross'>"+esc(name2)+"</div>":"")+"</td>"+
+          "<td class='smacc'>"+esc(it.smacc||"—")+"</td>"+
+          "<td class='shelf'>"+esc(it.shelf||"—")+"</td>"+
+          "<td><div class='qtyctl'><button type='button' data-oqty='"+esc(it.id)+"' data-delta='-1' aria-label='-'>−</button>"+
+          "<b>"+it.qty+"</b>"+
+          "<button type='button' data-oqty='"+esc(it.id)+"' data-delta='1' aria-label='+'>+</button></div></td>"+
+          "<td><button type='button' class='danger' data-oremove='"+esc(it.id)+"'>"+esc(d.remove)+"</button></td></tr>";
+      }).join("")+"</tbody></table></div>";
+    Array.prototype.forEach.call(box.querySelectorAll("[data-oqty]"),function(b){
+      b.addEventListener("click",function(){
+        changeOrderQty(b.getAttribute("data-oqty"),parseInt(b.getAttribute("data-delta"),10));});
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-oremove]"),function(b){
+      b.addEventListener("click",function(){removeOrderItem(b.getAttribute("data-oremove"));});
+    });
+  }
+  var eb=document.getElementById("editingBanner");
+  if(eb){eb.style.display=cur.editingNo?"block":"none";
+    eb.textContent=cur.editingNo?((lang==="ar"?"تعديل الطلب #":"Editing order #")+fmtOrderNo(cur.editingNo)):"";}
+  document.getElementById("orderTotal").textContent=
+    cur.items.length?d.total(orderPieces(cur.items),cur.items.length):"";
+  document.getElementById("orderJumpBtn").textContent=d.jump+" ("+orderPieces(cur.items)+")";
+  var sbox=document.getElementById("savedOrders");
+  if(!orderState.saved.length){
+    sbox.innerHTML="<div class='empty' style='padding:20px 16px'>"+esc(d.emptySaved)+"</div>";
+  }else{
+    sbox.innerHTML=orderState.saved.map(function(o){
+      return "<div class='saved-order'><div class='meta'><b>"+esc(d.orderNo)+" "+fmtOrderNo(o.no)+"</b>"+
+        " — "+esc(orderDateStr(o.date||o.savedAt))+"<br>"+
+        esc(o.customer||"—")+(o.machine?" · "+esc(o.machine):"")+" · "+
+        esc(d.total(orderPieces(o.items),o.items.length))+"</div>"+
+        "<div class='toolbar' style='margin:0'>"+
+        "<button type='button' data-oreopen='"+o.no+"'>"+esc(lang==="ar"?"تعديل / إضافة بنود":"Edit / Add Items")+"</button>"+
+        "<button type='button' data-oprint='"+o.no+"'>"+esc(d.reprint)+"</button>"+
+        "<button type='button' data-ocopy='"+o.no+"'>"+esc(d.copyShort)+"</button>"+
+        "<button type='button' class='danger' data-odelete='"+o.no+"'>"+esc(d.remove)+"</button>"+
+        "</div></div>";
+    }).join("");
+    Array.prototype.forEach.call(sbox.querySelectorAll("[data-oreopen]"),function(b){
+      b.addEventListener("click",function(){reopenSavedOrder(parseInt(b.getAttribute("data-oreopen"),10));});});
+    Array.prototype.forEach.call(sbox.querySelectorAll("[data-oprint]"),function(b){
+      b.addEventListener("click",function(){
+        printOrder(findSavedOrder(parseInt(b.getAttribute("data-oprint"),10)));});
+    });
+    Array.prototype.forEach.call(sbox.querySelectorAll("[data-ocopy]"),function(b){
+      b.addEventListener("click",function(){
+        copyOrderText(findSavedOrder(parseInt(b.getAttribute("data-ocopy"),10)));});
+    });
+    Array.prototype.forEach.call(sbox.querySelectorAll("[data-odelete]"),function(b){
+      b.addEventListener("click",function(){
+        deleteSavedOrder(parseInt(b.getAttribute("data-odelete"),10));});
+    });
+  }
+}
+[["ordCustomer","customer"],["ordPhone","phone"],["ordMachine","machine"],["ordNotes","notes"]]
+.forEach(function(pair){
+  document.getElementById(pair[0]).addEventListener("input",function(){
+    ensureOrders();orderState.current[pair[1]]=this.value;persistOrders();
+  });
+});
+document.getElementById("ordSaveBtn").addEventListener("click",saveCurrentOrder);
+document.getElementById("ordPrintBtn").addEventListener("click",function(){printOrder(null);});
+document.getElementById("ordCopyBtn").addEventListener("click",function(){copyOrderText(null);});
+document.getElementById("ordClearBtn").addEventListener("click",clearCurrentOrder);
+document.getElementById("orderJumpBtn").addEventListener("click",function(){
+  document.getElementById("orderCard").classList.add("open");});
+document.getElementById("orderCloseBtn").addEventListener("click",function(){
+  document.getElementById("orderCard").classList.remove("open");});
+
 /* ============ Wire up ============ */
 document.getElementById("q").addEventListener("input",render);
 document.getElementById("fBrand").addEventListener("change",function(){buildFilters();render();});
@@ -1603,8 +2137,14 @@ document.getElementById("deleteBtn").addEventListener("click",async function(){
   }catch(err){toast(lang==="ar"?"تعذر الحذف في هذا المتصفح — لم تُحذف القطعة":"Could not delete in this browser — part was not deleted");}
 });
 function makeBackup(){
-  return{app:"china-heavy-epc",version:2,exportedAt:new Date().toISOString(),
-    parts:parts,vinProfiles:sanitizeVinProfiles(vinProfiles),deletedIds:sanitizeDeletedIds(deletedIds)};
+  ensureOrders();
+  return{app:"china-heavy-epc",version:3,exportedAt:new Date().toISOString(),
+    parts:parts,vinProfiles:sanitizeVinProfiles(vinProfiles),deletedIds:sanitizeDeletedIds(deletedIds),
+    customers:(typeof customers!=="undefined"?customers:[]).map(sanitizeCustomer).filter(Boolean),
+    orders:{current:sanitizeOrder(orderState.current,false),
+      saved:orderState.saved.map(function(o){return sanitizeOrder(o,true);}).filter(Boolean),
+      nextNo:orderState.nextNo},
+    docsMeta:(typeof docsList!=="undefined"?docsList:[]).map(function(d){return docMeta(d);})};
 }
 function sanitizeRestoredParts(list){
   var seen={},out=[];
@@ -1630,16 +2170,38 @@ async function restoreJSONText(text){
   var isV2=!Array.isArray(data)&&Number(data.version)>=2;
   var nextVins=isV2?sanitizeVinProfiles(data.vinProfiles):{};
   var nextDeleted=isV2?sanitizeDeletedIds(data.deletedIds):{};
+  var nextCustomers=(!Array.isArray(data)&&Number(data.version)>=3&&Array.isArray(data.customers))
+    ?data.customers.map(sanitizeCustomer).filter(Boolean):[];
+  var nextDocsMeta=(!Array.isArray(data)&&Number(data.version)>=3&&Array.isArray(data.docsMeta))
+    ?data.docsMeta.map(sanitizeDocMeta).filter(Boolean):[];
+  var nextOrders=null;
+  if(!Array.isArray(data)&&Number(data.version)>=3&&data.orders&&typeof data.orders==="object"){
+    var seenNo2={},saved2=[];
+    (Array.isArray(data.orders.saved)?data.orders.saved:[]).slice(0,1000).forEach(function(o){
+      var c=sanitizeOrder(o,true);if(!c||seenNo2[c.no])return;seenNo2[c.no]=1;saved2.push(c);});
+    saved2.sort(function(a,b){return b.no-a.no;});
+    var maxNo2=saved2.reduce(function(m,o){return Math.max(m,o.no);},0);
+    nextOrders={current:sanitizeOrder(data.orders.current,false),saved:saved2,
+      nextNo:Math.max(parseInt(data.orders.nextNo,10)>=1?parseInt(data.orders.nextNo,10):1,maxNo2+1)};
+  }
   restored.forEach(function(p){delete nextDeleted[p.id];});
   var prevParts=parts,prevVins=vinProfiles,prevDeleted=deletedIds;
   parts=restored;vinProfiles=nextVins;deletedIds=nextDeleted;
   try{await persistAll();}
   catch(e){parts=prevParts;vinProfiles=prevVins;deletedIds=prevDeleted;throw e;}
   var metaOk=saveLocalMeta();
-  buildFilters();render();
+  var isV3=!Array.isArray(data)&&Number(data.version)>=3;
+  if(isV3&&Array.isArray(data.customers))customers=nextCustomers;
+  if(isV3&&Array.isArray(data.docsMeta))docsList=nextDocsMeta;
+  if(nextOrders){orderState=nextOrders;orderLoaded=true;orderDemoSession=demoLocked();persistOrders();}
+  if(typeof persistCustomersDocs==="function")persistCustomersDocs(true);
+  buildFilters();render();renderOrder();
+  if(typeof renderDocs==="function")renderDocs();
   if(!metaOk)toast(lang==="ar"?"استُعيدت القطع، لكن تعذر حفظ ملفات الشاسيه وسجل الحذف في هذا المتصفح"
     :"Parts restored, but VIN profiles and deleted-parts record could not be saved in this browser");
-  return{parts:parts.length,vinProfiles:Object.keys(vinProfiles).length,deletedIds:Object.keys(deletedIds).length,metaOk:metaOk};
+  var needsReattach=docsList.some(function(d){return d.sourceType==="blob"&&!d.blob;});
+  if(needsReattach)toast(lang==="ar"?"استُعيدت بيانات الكتالوجات — الملفات المرفقة (PDF/صور) تُعاد إرفاقها يدويًا على هذا الجهاز":"Catalog metadata restored — attached PDF/image files must be re-attached manually on this device");
+  return{parts:parts.length,vinProfiles:Object.keys(vinProfiles).length,deletedIds:Object.keys(deletedIds).length,customers:customers.length,orders:orderState.saved.length,docsMeta:docsList.length,needsReattach:needsReattach,metaOk:metaOk};
 }
 document.getElementById("exportCsvBtn").addEventListener("click",function(){if(demoBlock())return;download("china-heavy-epc-"+stamp()+".csv",toCSV(parts),"text/csv;charset=utf-8");});
 document.getElementById("backupBtn").addEventListener("click",function(){
@@ -1661,7 +2223,7 @@ document.getElementById("jsonFile").addEventListener("change",function(){
 });
 document.getElementById("resetBtn").addEventListener("click",async function(){
   if(demoBlock())return;
-  if(!confirm(t().confirmReset))return;
+  if(!confirm(t().confirmReset.replace("76",String(SEED.length))))return;
   var prevParts=parts,prevVins=vinProfiles,prevDeleted=deletedIds;
   parts=seedParts();vinProfiles={};deletedIds={};
   try{await persistAll();}
@@ -1671,6 +2233,554 @@ document.getElementById("resetBtn").addEventListener("click",async function(){
     :"Seed restored, but VIN profiles and deleted-parts record could not be cleared in this browser");
   buildFilters();render();toast(t().restored(parts.length));
 });
+
+
+/* ============ Upgrade: brands directory, customers, docs/diagrams, compare, info ============
+   Annual subscription model (updates/support) is commercial, handled outside the app:
+   no prices and no expiry lock inside the catalog. Demo stays in-memory; writes blocked. */
+var customers=[],docsList=[],customersLoaded=false;
+var DOC_TYPES=["parts-pdf","service-manual","operator-manual","brochure","diagram"];
+function docTypeLabel(x){var ar={"parts-pdf":"كتالوج قطع PDF","service-manual":"كتيب صيانة","operator-manual":"كتيب تشغيل","brochure":"بروشور فني","diagram":"مخطط تفجيري"};
+  var en={"parts-pdf":"Parts Catalog PDF","service-manual":"Service Manual","operator-manual":"Operator's Manual","brochure":"Technical Brochure","diagram":"Exploded Diagram"};
+  return (lang==="ar"?ar:en)[x]||x;}
+function sanitizeCustomer(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+  var name=cleanText(raw.name,120);if(!name)return null;
+  var machines=(Array.isArray(raw.machines)?raw.machines:[]).slice(0,20).map(function(m){
+    if(!m||typeof m!=="object")return null;
+    var label=cleanText(m.label,120),vin=cleanText(m.vin,40),engine=cleanText(m.engine,80);
+    return(label||vin)?{label:label,vin:vin,engine:engine}:null;}).filter(Boolean);
+  return{id:cleanText(raw.id,80)||("c"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),
+    name:name,phone:cleanText(raw.phone,40),company:cleanText(raw.company,120),
+    city:cleanText(raw.city,80),machines:machines,notes:cleanText(raw.notes,300),
+    createdAt:cleanText(raw.createdAt,40)||new Date().toISOString(),
+    updatedAt:cleanText(raw.updatedAt,40)||new Date().toISOString()};
+}
+function sanitizeHotspots(raw){
+  return (Array.isArray(raw)?raw:[]).slice(0,200).map(function(h){
+    if(!h||typeof h!=="object")return null;
+    var x=Number(h.x),y=Number(h.y);if(!(x>=0&&x<=100&&y>=0&&y<=100))return null;
+    var items=(Array.isArray(h.items)?h.items:[]).slice(0,20).map(function(it){
+      if(!it||typeof it!=="object")return null;var oem=cleanText(it.oem,80);if(!oem)return null;
+      var q=parseInt(it.qtyInSection,10);return{oem:oem,note:cleanText(it.note,160),qtyInSection:q>=1?q:1};}).filter(Boolean);
+    return{callout:cleanText(h.callout,20)||String(items.length?1:""),x:x,y:y,items:items};
+  }).filter(Boolean);
+}
+function sanitizeDocMeta(raw){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+  var title=cleanText(raw.title,160);if(!title)return null;
+  var url=cleanText(raw.url,600);
+  if(url&&!/^https:\/\//i.test(url))url="";
+  return{id:cleanText(raw.id,80)||("d"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)),
+    title:title,docType:DOC_TYPES.indexOf(raw.docType)>=0?raw.docType:"parts-pdf",
+    brand:cleanText(raw.brand,80),model:cleanText(raw.model,80),category:cleanText(raw.category,120),
+    subGroup:cleanText(raw.subGroup,80),sourceType:raw.sourceType==="blob"?"blob":"url",
+    fileName:cleanText(raw.fileName,160),mimeType:cleanText(raw.mimeType,80),
+    sizeBytes:Math.max(0,parseInt(raw.sizeBytes,10)||0),url:url,
+    hotspots:sanitizeHotspots(raw.hotspots),
+    callouts:(Array.isArray(raw.callouts)?raw.callouts:[]).slice(0,300).map(function(c){
+      if(!c||typeof c!=="object")return null;var oem=cleanText(c.oem,80);if(!oem)return null;
+      return{n:cleanText(c.n,20),oem:oem};}).filter(Boolean),
+    notes:cleanText(raw.notes,300),
+    addedAt:cleanText(raw.addedAt,40)||new Date().toISOString()};
+}
+function docMeta(d){var m=sanitizeDocMeta(d);return m;}
+async function loadCustomersDocs(){
+  if(customersLoaded||demoLocked())return;customersLoaded=true;
+  try{
+    var db=idb||await openDB();idb=db;
+    if(db&&db.objectStoreNames.contains("customers")){
+      customers=(await idbTx("customers","readonly",function(st){return st.getAll();})||[]).map(sanitizeCustomer).filter(Boolean);
+      docsList=(await idbTx("docs","readonly",function(st){return st.getAll();})||[]).map(function(d){
+        var m=sanitizeDocMeta(d);if(m&&d.blob)m.blob=d.blob;return m;}).filter(Boolean);
+    }else{
+      customers=(JSON.parse(localStorage.getItem("china-heavy-epc-customers")||"[]")).map(sanitizeCustomer).filter(Boolean);
+      docsList=(JSON.parse(localStorage.getItem("china-heavy-epc-docs-meta")||"[]")).map(sanitizeDocMeta).filter(Boolean);
+    }
+  }catch(e){}
+  renderBrandGrid();renderDocs();
+}
+async function persistCustomersDocs(replaceAll){
+  if(demoLocked())return false;
+  try{
+    if(idb&&idb.objectStoreNames.contains("customers")){
+      await idbTx("customers","readwrite",function(st){if(replaceAll)st.clear();customers.forEach(function(c){st.put(c);});});
+      await idbTx("docs","readwrite",function(st){if(replaceAll)st.clear();docsList.forEach(function(d){st.put(d);});});
+    }else{
+      localStorage.setItem("china-heavy-epc-customers",JSON.stringify(customers));
+      localStorage.setItem("china-heavy-epc-docs-meta",JSON.stringify(docsList.map(docMeta)));
+    }
+    return true;
+  }catch(e){return false;}
+}
+/* --- Section nav + brand grid --- */
+function sectionLabels(){return lang==="ar"
+  ?{all:"الكل",trucks:"شاحنات صينية",heavy:"معدات ثقيلة",powertrain:"محركات وقيرات ومحاور",docs:"الكتالوجات والمخططات",tools:"أدوات الفحص والطلب"}
+  :{all:"All",trucks:"Chinese Trucks",heavy:"Heavy Equipment",powertrain:"Engines, Gearboxes & Axles",docs:"Catalogs & Diagrams",tools:"Tools & Orders"};}
+function brandCount(b){return parts.filter(function(p){return brandsOf(p).indexOf(b)>=0;}).length;}
+function docCount(b){return docsList.filter(function(d){return d.brand.toLowerCase()===b.toLowerCase();}).length;}
+function monogram(b){var w=b.replace(/[^A-Za-z ]/g," ").split(/\s+/).filter(Boolean);
+  return ((w[0]||b).slice(0,2)+(w[1]?w[1][0]:"")).toUpperCase();}
+function renderBrandGrid(){
+  var nav=document.getElementById("sectionNav");if(!nav)return;
+  var L=sectionLabels();
+  nav.innerHTML=Object.keys(L).map(function(k){
+    return "<button type='button' data-section='"+k+"' class='"+(sectionFilter===k?"active":"")+"'>"+esc(L[k])+"</button>";}).join("");
+  Array.prototype.forEach.call(nav.querySelectorAll("[data-section]"),function(b){
+    b.addEventListener("click",function(){setSectionView(b.getAttribute("data-section"));});});
+  document.getElementById("t-brandsH").textContent=lang==="ar"?"دليل الماركات والأقسام":"Brands & Categories Directory";
+  document.getElementById("brandsClearBtn").textContent=lang==="ar"?"عرض كل الماركات":"Show All Brands";
+  var groups=sectionFilter==="trucks"?["trucks"]:sectionFilter==="heavy"?["heavy"]:
+    sectionFilter==="powertrain"?["powertrain"]:["trucks","heavy","powertrain"];
+  var brands=[];
+  groups.forEach(function(g){(BRAND_GROUPS[g]||[]).forEach(function(b){if(brands.indexOf(b)<0)brands.push(b);});});
+  if(sectionFilter==="powertrain")brands=brands.concat(WEICHAI_SERIES,ENGINE_FILTERS);
+  var cur=document.getElementById("fBrand").value;
+  document.getElementById("brandGrid").innerHTML=brands.map(function(b){
+    var n=brandCount(b),dn=docCount(b);
+    return "<button type='button' class='brand-card"+(cur===b?" active":"")+"' data-brand-card='"+esc(b)+"'>"+
+      "<span class='mono'>"+esc(monogram(b))+"</span><b>"+esc(b)+"</b>"+
+      "<small>"+n+" "+(lang==="ar"?"قطعة":"parts")+" · "+dn+" "+(lang==="ar"?"كتالوج":"catalogs")+
+      (n===0?" · "+(lang==="ar"?"جاهز للإضافة":"Ready for parts"):"")+"</small></button>";}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-brand-card]"),function(b){
+    b.addEventListener("click",function(){
+      document.getElementById("fBrand").value=b.getAttribute("data-brand-card");
+      buildFilters();renderBrandGrid();render();
+      document.getElementById("countLine").scrollIntoView({behavior:"smooth",block:"center"});});});
+}
+document.getElementById("brandsClearBtn").addEventListener("click",function(){
+  sectionFilter="all";document.getElementById("fBrand").value="";document.getElementById("fModel").value="";
+  buildFilters();renderBrandGrid();render();});
+function setSectionView(k){
+  if(["all","trucks","heavy","powertrain","docs","tools"].indexOf(k)<0)k="all";
+  sectionFilter=k;renderBrandGrid();render();
+  if(k==="docs")document.getElementById("docsCard").scrollIntoView({behavior:"smooth"});
+  if(k==="tools")document.getElementById("orderCard").classList.add("open");
+  return sectionFilter;
+}
+function brandDirectoryStats(){
+  var out={};
+  ["trucks","heavy","powertrain"].forEach(function(g){
+    (BRAND_GROUPS[g]||[]).forEach(function(b){
+      out[b]={group:g,parts:brandCount(b),docs:docCount(b)};});});
+  return out;
+}
+function clearCompare(){compareIds=[];renderCompareBar();render();return compareIds.slice();}
+/* --- Structured search + grouping chips --- */
+["ssVin","ssModel","ssPart","ssDesc"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",function(){
+    if(id==="ssVin"){document.getElementById("q").value=this.value;}
+    render();});});
+document.getElementById("ssClearBtn").addEventListener("click",function(){
+  ["ssVin","ssModel","ssPart","ssDesc"].forEach(function(id){document.getElementById(id).value="";});
+  render();});
+function renderGroupChips(rows){
+  var box=document.getElementById("groupChips");if(!box)return;
+  var q=document.getElementById("q").value.trim();
+  var sp=document.getElementById("ssPart").value.trim();
+  if(!q&&!sp||!rows.length){box.innerHTML="";return;}
+  var byCat={},byBrand={};
+  rows.forEach(function(p){byCat[p.category]=(byCat[p.category]||0)+1;
+    brandsOf(p).slice(0,2).forEach(function(b){byBrand[b]=(byBrand[b]||0)+1;});});
+  function chips(obj,attr){return Object.keys(obj).sort(function(a,b){return obj[b]-obj[a];}).slice(0,6).map(function(k){
+    return "<button type='button' class='vin-chip' data-"+attr+"='"+esc(k)+"'>"+esc(k)+" ("+obj[k]+")</button>";}).join("");}
+  box.innerHTML=chips(byBrand,"chip-brand")+chips(byCat,"chip-cat");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-chip-brand]"),function(b){
+    b.addEventListener("click",function(){document.getElementById("fBrand").value=b.getAttribute("data-chip-brand");buildFilters();render();});});
+  Array.prototype.forEach.call(box.querySelectorAll("[data-chip-cat]"),function(b){
+    b.addEventListener("click",function(){document.getElementById("fCat").value=b.getAttribute("data-chip-cat");render();});});
+}
+/* --- Compare (max 4, no prices) --- */
+function toggleCompare(id){
+  var i=compareIds.indexOf(id);
+  if(i>=0)compareIds.splice(i,1);
+  else if(compareIds.length>=4){toast(lang==="ar"?"الحد الأقصى 4 قطع":"Maximum 4 parts");return false;}
+  else compareIds.push(id);
+  renderCompareBar();render();return true;
+}
+function renderCompareBar(){
+  var bar=document.getElementById("compareBar");
+  bar.classList.toggle("show",compareIds.length>0);
+  document.getElementById("compareCount").textContent=(lang==="ar"?"المقارنة: ":"Compare: ")+compareIds.length+"/4";
+  document.getElementById("compareOpenBtn").textContent=lang==="ar"?"مقارنة":"Compare";
+  document.getElementById("compareClearBtn").textContent=lang==="ar"?"مسح":"Clear";
+}
+function compareRows(){
+  var sel=compareIds.map(function(id){return parts.filter(function(p){return p.id===id;})[0];}).filter(Boolean);
+  var fields=[["OEM","oem"],["Cross-Ref","cross"],[lang==="ar"?"الاسم بالعربي":"Arabic Name","nameAr"],
+    [lang==="ar"?"الاسم بالإنجليزي":"English Name","nameEn"],
+    ["Brand / Model","brandModel"],[lang==="ar"?"النظام":"System","category"],
+    [lang==="ar"?"المقاسات / المواصفات":"Dimensions / Specs","dimensions"],["SMACC","smacc"],
+    [lang==="ar"?"الرف":"Shelf","shelf"],[lang==="ar"?"ملاحظات":"Notes","notes"]];
+  return{sel:sel,fields:fields};
+}
+function renderCompare(){
+  var r=compareRows(),diffOnly=document.getElementById("cmpDiffOnly").checked;
+  document.getElementById("t-cmpH").textContent=lang==="ar"?"مقارنة القطع جنباً إلى جنب":"Side-by-Side Comparison";
+  document.getElementById("t-cmpDiffL").textContent=lang==="ar"?"إظهار الاختلافات فقط":"Differences Only";
+  document.getElementById("cmpCopyBtn").textContent=lang==="ar"?"نسخ كنص واتساب":"Copy as WhatsApp Text";
+  document.getElementById("cmpCloseBtn").textContent=lang==="ar"?"إغلاق":"Close";
+  if(!r.sel.length){document.getElementById("compareBody").innerHTML="<div class='empty'>—</div>";return;}
+  var html="<div class='tablewrap'><table class='cmp-table'><thead><tr><th></th>"+
+    r.sel.map(function(p){return "<th>"+esc(p.oem)+"<br><button type='button' data-cmp-add='"+esc(p.id)+"'>🛒 "+esc(ot().add)+"</button> "+
+      "<button type='button' data-cmp-remove='"+esc(p.id)+"'>✕ "+(lang==="ar"?"إزالة":"Remove")+"</button></th>";}).join("")+"</tr></thead><tbody>";
+  r.fields.forEach(function(f){
+    var vals=r.sel.map(function(p){return String(p[f[1]]||"—");});
+    var diff=vals.some(function(v){return v!==vals[0];});
+    if(diffOnly&&!diff)return;
+    html+="<tr class='"+(diff?"diff-row":"")+"'><th>"+esc(f[0])+"</th>"+
+      vals.map(function(v){return "<td>"+esc(v)+"</td>";}).join("")+"</tr>";});
+  document.getElementById("compareBody").innerHTML=html+"</tbody></table></div>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cmp-add]"),function(b){
+    b.addEventListener("click",function(){addToOrder(b.getAttribute("data-cmp-add"));});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cmp-remove]"),function(b){
+    b.addEventListener("click",function(){toggleCompare(b.getAttribute("data-cmp-remove"));renderCompare();});});
+}
+function compareWhatsAppText(){
+  var r=compareRows();
+  var head=lang==="ar"?"مقارنة قطع ("+r.sel.length+")":"Parts comparison ("+r.sel.length+")";
+  return head+"\n"+r.sel.map(function(p,i){
+    return "\n"+(i+1)+") "+p.oem+"\n"+r.fields.slice(1).map(function(f){
+      return "• "+f[0]+": "+(p[f[1]]||"—");}).join("\n");}).join("\n");
+}
+document.getElementById("compareOpenBtn").addEventListener("click",function(){
+  renderCompare();document.getElementById("compareBg").style.display="flex";});
+document.getElementById("compareClearBtn").addEventListener("click",function(){
+  compareIds=[];renderCompareBar();render();});
+document.getElementById("cmpCloseBtn").addEventListener("click",function(){
+  document.getElementById("compareBg").style.display="none";});
+document.getElementById("cmpDiffOnly").addEventListener("change",renderCompare);
+document.getElementById("cmpCopyBtn").addEventListener("click",function(){
+  var text=compareWhatsAppText();
+  if(navigator.clipboard)navigator.clipboard.writeText(text);
+  toast(lang==="ar"?"تم نسخ المقارنة ✓":"Comparison copied ✓");});
+/* --- Customers --- */
+function renderCustomers(){
+  var q=document.getElementById("custSearch").value.trim().toLowerCase();
+  var list=customers.filter(function(c){return !q||(c.name+" "+c.phone+" "+c.company).toLowerCase().indexOf(q)>=0;});
+  document.getElementById("custList").innerHTML=list.length?list.map(function(c){
+    return "<div class='saved-order'><div class='meta'><b>"+esc(c.name)+"</b>"+
+      (c.phone?" · "+esc(c.phone):"")+(c.company?" · "+esc(c.company):"")+
+      (c.machines.length?"<br>"+c.machines.map(function(m){return esc(m.label+(m.vin?" / "+m.vin:""));}).join(" · "):"")+
+      "</div><div class='toolbar' style='margin:0'>"+
+      "<button type='button' class='primary' data-cust-pick='"+esc(c.id)+"'>"+(lang==="ar"?"اختيار":"Select")+"</button>"+
+      "<button type='button' class='danger' data-cust-del='"+esc(c.id)+"'"+(demoLocked()?" disabled":"")+">"+(lang==="ar"?"حذف":"Delete")+"</button>"+
+      "</div></div>";}).join("")
+    :"<div class='empty' style='padding:18px'>"+(lang==="ar"?"لا عملاء بعد":"No customers yet")+"</div>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cust-pick]"),function(b){
+    b.addEventListener("click",function(){pickCustomer(b.getAttribute("data-cust-pick"));});});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cust-del]"),function(b){
+    b.addEventListener("click",async function(){
+      if(demoBlock())return;
+      customers=customers.filter(function(c){return c.id!==b.getAttribute("data-cust-del");});
+      await persistCustomersDocs(true);renderCustomers();});});
+}
+function pickCustomer(id){
+  var c=customers.filter(function(x){return x.id===id;})[0];if(!c)return false;
+  ensureOrders();
+  orderState.current.customer=c.name;orderState.current.phone=c.phone||"";
+  orderState.current.customerId=c.id;
+  if(c.machines.length)orderState.current.machine=(c.machines[0].label+(c.machines[0].vin?" / "+c.machines[0].vin:"")).trim();
+  persistOrders();renderOrder();
+  document.getElementById("customerModalBg").style.display="none";
+  toast((lang==="ar"?"تم اختيار العميل: ":"Customer selected: ")+c.name);return true;
+}
+document.getElementById("customerPickBtn").addEventListener("click",function(){
+  loadCustomersDocs();renderCustomers();
+  document.getElementById("customerModalBg").style.display="flex";});
+document.getElementById("custCloseBtn").addEventListener("click",function(){
+  document.getElementById("customerModalBg").style.display="none";});
+document.getElementById("custSearch").addEventListener("input",renderCustomers);
+document.getElementById("custSaveBtn").addEventListener("click",async function(){
+  if(demoBlock())return;
+  var machine=document.getElementById("custMachine").value.trim();
+  var c=sanitizeCustomer({name:document.getElementById("custName").value,
+    phone:document.getElementById("custPhone").value,company:document.getElementById("custCompany").value,
+    city:document.getElementById("custCity").value,notes:document.getElementById("custNotes").value,
+    machines:machine?[{label:machine,vin:"",engine:""}]:[]});
+  if(!c){toast(lang==="ar"?"اسم العميل مطلوب":"Customer name required");return;}
+  customers.push(c);await persistCustomersDocs(false);
+  ["custName","custPhone","custCompany","custCity","custMachine","custNotes"].forEach(function(id){
+    document.getElementById(id).value="";});
+  renderCustomers();pickCustomer(c.id);});
+/* --- Docs library + diagram viewer --- */
+var diagramDoc=null,diagramUrl=null,diagramZoom=1,diagramRot=0,diagramAuthor=false;
+function renderDocs(){
+  var grid=document.getElementById("docsGrid");if(!grid)return;
+  document.getElementById("t-docsH").textContent=lang==="ar"?"مكتبة الكتالوجات والكتيبات والمخططات":"Catalogs, Manuals & Diagrams";
+  document.getElementById("addDocBtn").textContent=lang==="ar"?"+ إضافة كتالوج / كتيب":"+ Add Catalog / Manual";
+  document.getElementById("t-docsSub").textContent=lang==="ar"
+    ?"أرفق كتالوجات PDF أو مخططات تملكها قانونيًا، أو روابط https — تبقى على هذا الجهاز."
+    :"Attach PDF catalogs or diagrams you legally own, or https links — they stay on this device.";
+  document.getElementById("docSearch").placeholder=lang==="ar"?"بحث في الكتالوجات…":"Search catalogs…";
+  var bf=document.getElementById("docBrandFilter"),tf=document.getElementById("docTypeFilter"),
+      mf=document.getElementById("docModelFilter"),sf=document.getElementById("docSearch");
+  var brands=[],models=[];
+  docsList.forEach(function(d){
+    if(d.brand&&brands.indexOf(d.brand)<0)brands.push(d.brand);
+    if(d.model&&models.indexOf(d.model)<0)models.push(d.model);});
+  var curB=bf.value,curT=tf.value,curM=mf.value,curS=(sf.value||"").trim().toLowerCase();
+  bf.innerHTML="<option value=''>"+esc(t().all)+"</option>"+brands.map(function(b){return "<option>"+esc(b)+"</option>";}).join("");
+  mf.innerHTML="<option value=''>"+esc(t().all)+"</option>"+models.map(function(b){return "<option>"+esc(b)+"</option>";}).join("");
+  tf.innerHTML="<option value=''>"+esc(t().all)+"</option>"+DOC_TYPES.map(function(x){
+    return "<option value='"+x+"'>"+esc(docTypeLabel(x))+"</option>";}).join("");
+  bf.value=curB;tf.value=curT;mf.value=curM;
+  var list=docsList.filter(function(d){return(!curB||d.brand===curB)&&(!curM||d.model===curM)&&(!curT||d.docType===curT)
+    &&(!curS||(d.title+" "+d.brand+" "+d.model+" "+(d.fileName||"")).toLowerCase().indexOf(curS)>=0);});
+  grid.innerHTML=list.length?list.map(function(d){
+    return "<div class='doc-card'><b>"+esc(d.title)+"</b><br><small>"+esc(docTypeLabel(d.docType))+
+      (d.brand?" · "+esc(d.brand):"")+(d.model?" · "+esc(d.model):"")+
+      (d.hotspots.length?" · "+d.hotspots.length+" 📍":"")+"</small>"+
+      "<div class='toolbar' style='margin:10px 0 0'>"+
+      "<button type='button' class='primary' data-doc-open='"+esc(d.id)+"'>"+(lang==="ar"?"فتح / عرض":"Open / View")+"</button>"+
+      "<button type='button' data-doc-download='"+esc(d.id)+"'>"+(lang==="ar"?"تنزيل":"Download")+"</button>"+
+      "<button type='button' data-doc-edit='"+esc(d.id)+"'"+(demoLocked()?" disabled":"")+">"+(lang==="ar"?"تعديل":"Edit")+"</button>"+
+      "<button type='button' class='danger' data-doc-del='"+esc(d.id)+"'"+(demoLocked()?" disabled":"")+">"+(lang==="ar"?"حذف":"Delete")+"</button>"+
+      "</div></div>";}).join("")
+    :"<div class='empty' style='padding:22px'>"+(lang==="ar"?"لا كتالوجات بعد — أضف كتالوجًا تملكه قانونيًا":"No catalogs yet — add one you legally own")+"</div>";
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-doc-open]"),function(b){
+    b.addEventListener("click",function(){openDoc(b.getAttribute("data-doc-open"));});});
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-doc-download]"),function(b){
+    b.addEventListener("click",function(){downloadDoc(b.getAttribute("data-doc-download"));});});
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-doc-edit]"),function(b){
+    b.addEventListener("click",function(){editDoc(b.getAttribute("data-doc-edit"));});});
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-doc-del]"),function(b){
+    b.addEventListener("click",async function(){
+      if(demoBlock())return;
+      docsList=docsList.filter(function(d){return d.id!==b.getAttribute("data-doc-del");});
+      await persistCustomersDocs(true);renderDocs();renderBrandGrid();});});
+}
+document.getElementById("docBrandFilter").addEventListener("change",renderDocs);
+document.getElementById("docModelFilter").addEventListener("change",renderDocs);
+document.getElementById("docTypeFilter").addEventListener("change",renderDocs);
+document.getElementById("docSearch").addEventListener("input",renderDocs);
+var editingDocId=null;
+function parseCallouts(text){
+  return String(text||"").split(/\n+/).map(function(line){
+    var m=line.match(/^\s*([0-9A-Za-z]+)\s*=\s*(\S+)\s*$/);
+    return m?{n:m[1],oem:m[2]}:null;}).filter(Boolean).slice(0,300);
+}
+function downloadDoc(id){
+  var d=docsList.filter(function(x){return x.id===id;})[0];if(!d)return false;
+  if(d.blob){
+    var u=URL.createObjectURL(d.blob),a=document.createElement("a");
+    a.href=u;a.download=d.fileName||d.title;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u);},4000);return true;
+  }
+  if(d.url){window.open(d.url,"_blank","noopener");return true;}
+  toast(lang==="ar"?"لا ملف مرفق — أعد إرفاقه من تعديل":"No attached file — re-attach it via Edit");return false;
+}
+function editDoc(id){
+  if(demoBlock())return false;
+  var d=docsList.filter(function(x){return x.id===id;})[0];if(!d)return false;
+  editingDocId=id;
+  document.getElementById("docType").innerHTML=DOC_TYPES.map(function(x){
+    return "<option value='"+x+"'>"+esc(docTypeLabel(x))+"</option>";}).join("");
+  document.getElementById("docTitle").value=d.title;
+  document.getElementById("docType").value=d.docType;
+  document.getElementById("docBrand").value=d.brand||"";
+  document.getElementById("docModel").value=d.model||"";
+  document.getElementById("docUrl").value=d.url||"";
+  document.getElementById("docCallouts").value=(d.callouts||[]).map(function(c){return c.n+" = "+c.oem;}).join("\n");
+  document.getElementById("docFile").value="";
+  document.getElementById("docModalBg").style.display="flex";return true;
+}
+document.getElementById("addDocBtn").addEventListener("click",function(){
+  if(demoBlock())return;editingDocId=null;
+  ["docTitle","docBrand","docModel","docUrl","docCallouts"].forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("docFile").value="";
+  document.getElementById("docType").innerHTML=DOC_TYPES.map(function(x){
+    return "<option value='"+x+"'>"+esc(docTypeLabel(x))+"</option>";}).join("");
+  document.getElementById("docModalBg").style.display="flex";});
+document.getElementById("docCancelBtn").addEventListener("click",function(){
+  document.getElementById("docModalBg").style.display="none";});
+document.getElementById("docSaveBtn").addEventListener("click",async function(){
+  if(demoBlock())return;
+  var file=document.getElementById("docFile").files[0];
+  var url=document.getElementById("docUrl").value.trim();
+  if(url&&!/^https:\/\//i.test(url)){toast(lang==="ar"?"الرابط يجب أن يبدأ بـ https://":"URL must start with https://");return;}
+  if(file&&!(file.type==="application/pdf"||file.type.indexOf("image/")===0||/\.(pdf|png|jpe?g|webp|gif)$/i.test(file.name))){
+    toast(lang==="ar"?"الملف يجب أن يكون PDF أو صورة":"File must be a PDF or an image");return;}
+  if(file&&file.size>25*1024*1024&&!confirm(lang==="ar"
+    ?"تنبيه: الملف أكبر من 25MB وقد يبطئ الجهاز أو يفشل حفظه محليًا. متابعة؟"
+    :"Warning: file is larger than 25MB and may be slow or fail to store locally. Continue?"))return;
+  if(!file&&!url&&!editingDocId){toast(lang==="ar"?"اختر ملفًا أو رابطًا":"Choose a file or a URL");return;}
+  var d=sanitizeDocMeta({title:document.getElementById("docTitle").value,
+    docType:document.getElementById("docType").value,brand:document.getElementById("docBrand").value,
+    model:document.getElementById("docModel").value,url:url,
+    sourceType:file?"blob":"url",fileName:file?file.name:"",mimeType:file?file.type:"",
+    sizeBytes:file?file.size:0,hotspots:[],
+    callouts:parseCallouts(document.getElementById("docCallouts").value)});
+  if(!d){toast(lang==="ar"?"العنوان مطلوب":"Title required");return;}
+  if(editingDocId){
+    var idx=docsList.findIndex(function(x){return x.id===editingDocId;});
+    if(idx>=0){
+      var old=docsList[idx];d.id=old.id;d.hotspots=old.hotspots||[];d.addedAt=old.addedAt;
+      if(file)d.blob=file;
+      else if(old.blob){d.blob=old.blob;d.sourceType="blob";d.fileName=old.fileName;d.mimeType=old.mimeType;d.sizeBytes=old.sizeBytes;}
+      docsList[idx]=d;
+    }else docsList.push(d);
+    editingDocId=null;
+  }else{
+    if(file)d.blob=file;
+    docsList.push(d);
+  }
+  var ok=await persistCustomersDocs(false);
+  if(!ok&&file)toast(lang==="ar"?"تعذر حفظ الملف محليًا — جرّب رابط https":"Could not store file locally — try an https link");
+  document.getElementById("docModalBg").style.display="none";
+  ["docTitle","docBrand","docModel","docUrl","docCallouts"].forEach(function(id){document.getElementById(id).value="";});
+  document.getElementById("docFile").value="";
+  renderDocs();renderBrandGrid();});
+function openDoc(id){
+  var d=docsList.filter(function(x){return x.id===id;})[0];if(!d)return false;
+  var isImg=(d.mimeType||"").indexOf("image/")===0||/\.(png|jpe?g|webp|gif)$/i.test(d.fileName||d.url||"");
+  if(!isImg){
+    var href=d.blob?URL.createObjectURL(d.blob):d.url;
+    if(href)window.open(href,"_blank","noopener");
+    return true;
+  }
+  diagramDoc=d;diagramZoom=1;diagramRot=0;diagramAuthor=false;
+  if(diagramUrl)URL.revokeObjectURL(diagramUrl);
+  diagramUrl=d.blob?URL.createObjectURL(d.blob):d.url;
+  document.getElementById("diagramTitle").textContent=d.title;
+  var img=document.getElementById("diagramImg");img.src=diagramUrl;
+  document.getElementById("diagramBg").style.display="flex";
+  applyDiagramTransform();renderHotspots();renderCallouts(d);return true;
+}
+function renderCallouts(d){
+  var box=document.getElementById("diagramInfo");
+  var list=(d&&d.callouts)||[];
+  if(!list.length){box.innerHTML="";return;}
+  box.innerHTML="<b>"+(lang==="ar"?"أرقام المخطط:":"Diagram callouts:")+"</b> "+
+    list.map(function(c,i){
+      return "<button type='button' data-callout='"+i+"'>"+esc(c.n)+" = "+esc(c.oem)+"</button>";}).join(" ");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-callout]"),function(b){
+    b.addEventListener("click",function(){
+      var c=list[parseInt(b.getAttribute("data-callout"),10)];
+      var p=parts.filter(function(x){return x.id===normId(c.oem);})[0];
+      if(p){
+        document.getElementById("diagramBg").style.display="none";
+        document.getElementById("q").value=p.oem;render();
+        document.getElementById("countLine").scrollIntoView({behavior:"smooth",block:"center"});
+      }else{
+        box.innerHTML="<b>"+esc(c.n)+" = "+esc(c.oem)+"</b> — "+
+          (lang==="ar"?"غير مسجلة في قاعدة القطع بعد.":"Not registered in the parts database yet.")+
+          " <a class='imgbtn' target='_blank' rel='noopener' href='"+esc(partImageUrl(c.oem))+"'>📷 "+
+          (lang==="ar"?"بحث بالصورة":"Image search")+"</a> "+
+          "<button type='button' id='calloutBackBtn'>"+(lang==="ar"?"عودة للأرقام":"Back to callouts")+"</button>";
+        document.getElementById("calloutBackBtn").addEventListener("click",function(){renderCallouts(d);});
+      }
+    });});
+}
+function applyDiagramTransform(){
+  document.getElementById("diagramStage").style.transform="scale("+diagramZoom+") rotate("+diagramRot+"deg)";
+}
+function renderHotspots(){
+  var layer=document.getElementById("hotspotLayer");if(!diagramDoc){layer.innerHTML="";return;}
+  layer.innerHTML=diagramDoc.hotspots.map(function(h,i){
+    return "<button type='button' class='hotspot' data-hot='"+i+"' style='left:"+h.x+"%;top:"+h.y+"%'>"+esc(h.callout||String(i+1))+"</button>";}).join("");
+  Array.prototype.forEach.call(layer.querySelectorAll("[data-hot]"),function(b){
+    b.addEventListener("click",function(e){e.stopPropagation();showHotspot(parseInt(b.getAttribute("data-hot"),10));});});
+}
+function showHotspot(i){
+  var h=diagramDoc.hotspots[i];if(!h)return;
+  var box=document.getElementById("diagramInfo");
+  if(h.items.length===1){
+    var it=h.items[0],p=parts.filter(function(x){return x.id===normId(it.oem);})[0];
+    box.innerHTML="<b>"+esc(it.oem)+"</b> — "+esc(p?(lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr)):it.note)+
+      " · "+(lang==="ar"?"الكمية في القسم":"Section Qty")+": "+it.qtyInSection+
+      (p?" <button type='button' class='primary' id='hotAddBtn'>🛒 "+esc(ot().add)+"</button>":"");
+    var ab=document.getElementById("hotAddBtn");
+    if(ab)ab.addEventListener("click",function(){addToOrder(p.id);});
+  }else{
+    box.innerHTML="<b>Available Parts</b><div class='tablewrap'><table class='cmp-table'><thead><tr><th>OEM</th><th>"+
+      (lang==="ar"?"الوصف":"Description")+"</th><th>Qty</th><th></th></tr></thead><tbody>"+
+      h.items.map(function(it){
+        var p=parts.filter(function(x){return x.id===normId(it.oem);})[0];
+        return "<tr><td><b>"+esc(it.oem)+"</b></td><td>"+esc(p?(lang==="ar"?(p.nameAr||p.nameEn):(p.nameEn||p.nameAr)):it.note)+
+          "</td><td>"+it.qtyInSection+"</td><td>"+(p?"<button type='button' data-hot-add='"+esc(p.id)+"'>🛒 "+esc(ot().add)+"</button>":"")+"</td></tr>";}).join("")+
+      "</tbody></table></div>";
+    Array.prototype.forEach.call(box.querySelectorAll("[data-hot-add]"),function(b){
+      b.addEventListener("click",function(){addToOrder(b.getAttribute("data-hot-add"));});});
+  }
+}
+document.getElementById("diagramImg").addEventListener("click",async function(e){
+  if(!diagramAuthor||!diagramDoc||demoBlock())return;
+  var r=this.getBoundingClientRect();
+  var x=Math.round((e.clientX-r.left)/r.width*1000)/10,y=Math.round((e.clientY-r.top)/r.height*1000)/10;
+  var oem=prompt(lang==="ar"?"رقم القطعة OEM لهذه النقطة (افصل بفاصلة لعدة قطع):":"OEM part number for this pin (comma-separate several):","");
+  if(!oem)return;
+  var items=oem.split(",").map(function(v){return{oem:v.trim(),note:"",qtyInSection:1};}).filter(function(v){return v.oem;});
+  diagramDoc.hotspots.push({callout:String(diagramDoc.hotspots.length+1),x:x,y:y,items:items});
+  await persistCustomersDocs(false);renderHotspots();renderDocs();
+});
+document.getElementById("diagZoomIn").addEventListener("click",function(){diagramZoom=Math.min(4,diagramZoom*1.25);applyDiagramTransform();});
+document.getElementById("diagZoomOut").addEventListener("click",function(){diagramZoom=Math.max(.25,diagramZoom/1.25);applyDiagramTransform();});
+document.getElementById("diagZoomReset").addEventListener("click",function(){diagramZoom=1;diagramRot=0;applyDiagramTransform();});
+document.getElementById("diagRotate").addEventListener("click",function(){diagramRot=(diagramRot+90)%360;applyDiagramTransform();});
+document.getElementById("diagAuthorBtn").addEventListener("click",function(){
+  if(demoBlock())return;diagramAuthor=!diagramAuthor;
+  this.classList.toggle("primary",diagramAuthor);
+  toast(diagramAuthor?(lang==="ar"?"اضغط على المخطط لإضافة نقطة":"Click the diagram to add a pin"):"");});
+document.getElementById("diagCloseBtn").addEventListener("click",function(){
+  document.getElementById("diagramBg").style.display="none";
+  if(diagramUrl&&diagramDoc&&diagramDoc.blob)URL.revokeObjectURL(diagramUrl);
+  diagramUrl=null;diagramDoc=null;});
+/* --- Info modal + shortcut --- */
+function openInfoModal(){
+  var y=new Date().getFullYear();
+  document.getElementById("t-infoH").textContent=lang==="ar"?"الترخيص والخصوصية والدعم":"License, Privacy & Support";
+  document.getElementById("infoBody").innerHTML=lang==="ar"
+    ?"<p><b>الترخيص والاشتراك:</b> السنة الأولى 5,000 ر.س شاملة تفعيل المحل، ثم اشتراك 1,500 ر.س سنويًا للتحديثات والدعم. التحديثات تصل على نفس الرابط دون إعادة تثبيت ودون مساس ببيانات المحل. لا أسعار قطع ولا دفع داخل التطبيق.</p>"+
+     "<p><b>ملكية البيانات والخصوصية:</b> بيانات المحل (القطع والعملاء والطلبات والكتالوجات) ملك للمحل ومحفوظة محليًا في متصفح هذا الجهاز (IndexedDB) فقط. خذ نسخة JSON احتياطية دوريًا واحفظها خارج الجهاز؛ ملفات الكتالوجات المرفقة لا تدخل النسخة وتُعاد إرفاقها يدويًا على جهاز جديد.</p>"+
+     "<p><b>الدقة:</b> الكتالوج أداة مساعدة تقنية ولا يضمن تطابق أي قطعة بنسبة كاملة — تحقق دائمًا من بليتة المعدة والقطعة الفعلية قبل الطلب.</p>"+
+     "<p><b>سجل التحديثات والدعم:</b> الإصدار v"+SEED_VERSION+" — 2026-12-17: دليل ماركات وأقسام، مقارنة قطع، مكتبة كتالوجات ومخططات بأرقام قابلة للنقر، سلة وعميل وأمر بيع وطباعة بلا أسعار، نسخ احتياطي v3. الدعم والتحديثات ضمن الاشتراك السنوي أعلاه.</p>"+
+     "<p>© "+y+" China Heavy EPC Pro</p>"
+    :"<p><b>License & Subscription:</b> First year SAR 5,000 including shop activation, then SAR 1,500/year for updates and support. Updates arrive on the same link without reinstalling or touching shop data. No part prices and no in-app payment.</p>"+
+     "<p><b>Data ownership & privacy:</b> Shop data (parts, customers, orders, catalogs) belongs to the shop and is stored locally in this device's browser (IndexedDB) only. Take a JSON backup regularly and keep it off-device; attached catalog files are not in the backup and must be re-attached manually on a new device.</p>"+
+     "<p><b>Accuracy:</b> This catalog is a technical aid and does not guarantee any part match in full — always verify against the machine plate and the physical part before ordering.</p>"+
+     "<p><b>Changelog & support:</b> Version v"+SEED_VERSION+" — 2026-12-17: brand/section directory, part compare, catalog & diagram library with clickable callouts, basket/customer/sales order/print with no prices, backup v3. Support and updates are covered by the annual subscription above.</p>"+
+     "<p>© "+y+" China Heavy EPC Pro</p>";
+  document.getElementById("infoModalBg").style.display="flex";
+  return true;
+}
+document.getElementById("infoBtn").addEventListener("click",openInfoModal);
+document.getElementById("infoCloseBtn").addEventListener("click",function(){
+  document.getElementById("infoModalBg").style.display="none";});
+document.addEventListener("keydown",function(e){
+  var tag=(e.target&&e.target.tagName)||"";
+  if((e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(tag))||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){
+    e.preventDefault();document.getElementById("q").focus();document.getElementById("q").select();}
+  if(e.key==="Escape"){document.getElementById("orderCard").classList.remove("open");
+    ["customerModalBg","compareBg","docModalBg","diagramBg","infoModalBg"].forEach(function(id){
+      document.getElementById(id).style.display="none";});}
+});
+/* Wrap render/applyLang to refresh upgrade UI */
+var _render0=render;
+render=function(){_render0();renderGroupChips(filtered());renderBrandGrid();renderCompareBar();};
+var _applyLang0=applyLang;
+applyLang=function(){_applyLang0();renderBrandGrid();renderDocs();renderCompareBar();
+  document.getElementById("customerPickBtn").textContent=lang==="ar"?"اختيار / إنشاء عميل":"Select / Create Customer";
+  document.getElementById("infoBtn").textContent=lang==="ar"?"الترخيص والخصوصية والدعم":"License, Privacy & Support";
+  document.getElementById("footerYear").textContent="© "+new Date().getFullYear();
+  document.getElementById("t-docAddH").textContent=lang==="ar"?"إضافة كتالوج / كتيب / مخطط":"Add Catalog / Manual / Diagram";
+  document.getElementById("t-docTitleL").textContent=lang==="ar"?"العنوان *":"Title *";
+  document.getElementById("t-docTypeL").textContent=lang==="ar"?"النوع":"Type";
+  document.getElementById("t-docBrandL").textContent=lang==="ar"?"الماركة":"Brand";
+  document.getElementById("t-docModelL").textContent=lang==="ar"?"الموديل":"Model";
+  document.getElementById("t-docUrlL").textContent=lang==="ar"?"رابط https (اختياري)":"https URL (optional)";
+  document.getElementById("t-docFileL").textContent=lang==="ar"?"أو ملف PDF / صورة":"Or a PDF / image file";
+  document.getElementById("t-docCalloutsL").textContent=lang==="ar"?"أرقام المخطط (سطر لكل رقم: 12 = OEM)":"Diagram callouts (one per line: 12 = OEM)";
+  document.getElementById("docCancelBtn").textContent=lang==="ar"?"إلغاء":"Cancel";
+  document.getElementById("docSaveBtn").textContent=lang==="ar"?"حفظ":"Save";
+  document.getElementById("diagZoomIn").textContent=lang==="ar"?"تكبير +":"Zoom +";
+  document.getElementById("diagZoomOut").textContent=lang==="ar"?"تصغير −":"Zoom −";
+  document.getElementById("diagZoomReset").textContent=lang==="ar"?"إعادة":"Reset";
+  document.getElementById("diagRotate").textContent=lang==="ar"?"تدوير 90°":"Rotate 90°";
+  document.getElementById("diagAuthorBtn").textContent=lang==="ar"?"وضع إضافة نقاط":"Add Pins Mode";
+  document.getElementById("diagCloseBtn").textContent=lang==="ar"?"إغلاق":"Close";
+  document.getElementById("infoCloseBtn").textContent=lang==="ar"?"إغلاق":"Close";};
+
 
 /* Exposed for automated verification */
 window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV:toCSV,
@@ -1682,7 +2792,21 @@ window.EPC={getParts:function(){return parts;},importCSVText:importCSVText,toCSV
   deletedIds:function(){return JSON.parse(JSON.stringify(deletedIds));},
   isValidVin:isValidVin,vinYearInfo:vinYearInfo,saveVinProfile:saveVinProfile,deleteVinProfile:deleteVinProfile,
   setVinQuickFilter:setVinQuickFilter,makeBackup:makeBackup,restoreJSONText:restoreJSONText,
-  tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();}};
+  tryActivateWith:async function(code){document.getElementById("gateInput").value=code;return tryActivate();},
+  addToOrder:addToOrder,changeOrderQty:changeOrderQty,removeOrderItem:removeOrderItem,
+  saveCurrentOrder:saveCurrentOrder,deleteSavedOrder:deleteSavedOrder,findSavedOrder:findSavedOrder,
+  buildPrintHTML:buildPrintHTML,orderText:orderText,printOrder:printOrder,renderOrder:renderOrder,
+  orderState:function(){ensureOrders();return JSON.parse(JSON.stringify(orderState));},
+  ordersKey:function(){return ORDERS_KEY;},reopenSavedOrder:reopenSavedOrder,
+  brandsOf:brandsOf,knownBrands:function(){return KNOWN_BRANDS.slice();},
+  customers:function(){return JSON.parse(JSON.stringify(customers||[]));},
+  docs:function(){return (docsList||[]).map(docMeta);},
+  getDocs:function(){return (docsList||[]).map(docMeta);},
+  compareIds:function(){return compareIds.slice();},toggleCompare:toggleCompare,clearCompare:clearCompare,
+  compareWhatsAppText:compareWhatsAppText,
+  brandDirectoryStats:brandDirectoryStats,setSectionView:setSectionView,openInfoModal:openInfoModal,
+  parseCallouts:parseCallouts,
+  setSection:function(x){return setSectionView(x);}};
 
 initDemo();applyDemoUI();updateOnline();showGate(!isActivated()&&!demoMode&&!demoMobileBlocked);
 loadAll().then(function(){applyLang();}).catch(function(){parts=seedParts();applyLang();});
