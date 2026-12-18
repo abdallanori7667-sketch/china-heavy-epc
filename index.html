@@ -283,7 +283,7 @@ details.struct{margin-top:12px}details.struct summary{cursor:pointer;color:var(-
   <section class="card">
     <h2 id="t-vinH">مفكك رقم الشاصي / السيريال (VIN / Serial Decoder)</h2>
     <div class="vinrow">
-      <input id="vin" type="text" autocomplete="off" placeholder="LZG… / LZZ… / LW500FN / SY215C / LG956L / SD16">
+      <input id="vin" type="text" autocomplete="off" placeholder="LZG… / LZZ… / L5F… / LW500FN / SY215C / LG956L / SD16">
       <button id="vinBtn" class="primary" type="button">فك الرقم</button>
     </div>
     <div id="vinResult"></div>
@@ -14588,7 +14588,7 @@ var CATEGORY_MAP={"Engine":"Engine (المكينة)","Transmission":"Transmissio
 function mapCategory(c){return CATEGORY_MAP[c]||c;}
 var WEICHAI_SERIES=["Weichai WD615 (Mechanical)","Weichai WP10 (Mechanical)","Weichai WP10 (Common Rail Electronic)","Weichai WP12 (430/460HP Electronic)","Weichai WP4 / WP6 (Deutz Series - Loaders)"];
 var ENGINE_FILTERS=["Weichai WD615","Weichai WD618","Weichai WP10","Sinotruk MC11 (MAN)","Deutz WP6G125E22","Cummins 6CT / 6CT375","Cummins 9.3 (QSL9.3)","Cummins 215 (6BT / QSB Excavator)","Cummins CL250","CAT / Shangchai C6121","Shangchai SC11","Shangchai SC9DF300","Yuchai 6105 (YC6105)","Yuchai 6108 (YC6108)"];
-var KNOWN_BRANDS=WEICHAI_SERIES.concat(ENGINE_FILTERS).concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Sitrak","FAW","Beiben","Dongfeng","Foton","JAC","Hongyan","FAST Gearbox","Hande Axle","BeiBen Axle","Fast Gear","Hande","Shangchai","Deutz","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Volvo","JCB","Caterpillar","Caterpillar China (كتربلر صيني)","Yuchai Engine (يوتشاي)"]);
+var KNOWN_BRANDS=WEICHAI_SERIES.concat(ENGINE_FILTERS).concat(["SHACMAN","HOWO","SINOTRUK","XCMG","SANY","SDLG","LiuGong","Shantui","Sitrak","FAW","Beiben","Dongfeng","Foton","JAC","Hongyan","Zoomlion","FAST Gearbox","Hande Axle","BeiBen Axle","Fast Gear","Hande","Shangchai","Deutz","Kawasaki","Cummins","WABCO","Komatsu","ZF","SEM","Volvo","JCB","Caterpillar","Caterpillar China (كتربلر صيني)","Yuchai Engine (يوتشاي)"]);
 /* SEM, Caterpillar China (كتربلر صيني) and Yuchai Engine (يوتشاي) are separate, independent brands — never merged (Yuchai is NOT Weichai).
    Their model lists include models with no seed part yet, so the cascading Model filter shows them. */
 var BRAND_MODELS={"SEM":["655D","656D","636D","919","922","816D","822D"],
@@ -14604,10 +14604,10 @@ var BRAND_MODELS={"SEM":["655D","656D","636D","919","922","816D","822D"],
 "Dongfeng":["KL","KR","KX","KC"],"Foton":["Auman EST","Auman GTL","Auman"],
 "JAC":["K7","N-Series","Gallop"],"Hongyan":["Genlyon","Kingkan"],
 "FAST Gearbox":["12JS160","12JS180","12JS200","9JS135"],
-"Hande Axle":["16T","13T","MAN Axle"],"BeiBen Axle":["HL7","HD7"]};
+"Zoomlion":["ZLJ5450JQZ70V"],"Hande Axle":["16T","13T","MAN Axle"],"BeiBen Axle":["HL7","HD7"]};
 var BRAND_ALIASES={"Fast Gear":"FAST Gearbox","Hande":"Hande Axle"};
 var BRAND_GROUPS={trucks:["SHACMAN","HOWO","Sitrak","FAW","Beiben","Dongfeng","Foton","JAC","Hongyan"],
-heavy:["XCMG","SANY","SDLG","LiuGong","Shantui","SEM","Caterpillar China (كتربلر صيني)","Caterpillar","Volvo","JCB"],
+heavy:["XCMG","SANY","SDLG","LiuGong","Shantui","Zoomlion","SEM","Caterpillar China (كتربلر صيني)","Caterpillar","Volvo","JCB"],
 powertrain:["Weichai WD615","Yuchai Engine (يوتشاي)","Cummins","Shangchai","Deutz","ZF","FAST Gearbox","Hande Axle","BeiBen Axle","Kawasaki","WABCO"]};
 var sectionFilter="all",compareIds=[];
 /* Known dimensions/specs from the seed data itself — never invented for other parts. */
@@ -15006,13 +15006,15 @@ function copyAiCompat(){
 
 /* ============ Instant offline VIN WMI (first 3 chars) & Engine Plate decoder in search ============ */
 var WMI_RULES=[
-{wmi:"LZZ",label:"Sinotruk / HOWO",brand:"HOWO"},
-{wmi:"LZG",label:"SHACMAN",brand:"SHACMAN"},
+{wmi:"LZZ",label:"Sinotruk / HOWO",brand:"HOWO",modelHints:["ZZ4257","ZZ3257","ZZ1257"],engines:["WD615","WD618","WP10","MC11"],confidenceLevel:"medium"},
+{wmi:"LZG",label:"SHACMAN",brand:"SHACMAN",modelHints:["SX4255","SX3255","SX4186"],engines:["WP10","WP12","WD615","ISM11"],confidenceLevel:"medium"},
 {wmi:"LXG",label:"XCMG",brand:"XCMG"},
 {wmi:"LUG",label:"SDLG",brand:"SDLG"},
 {wmi:"L6T",label:"SANY",brand:"SANY"},
 {wmi:"SY",label:"SANY",brand:"SANY"},
-{wmi:"LFW",label:"FAW",brand:"FAW"},
+{wmi:"LFW",label:"FAW",brand:"FAW",modelHints:["CA4250","CA3250","CA1250"],engines:["CA6DM2","CA6DL2","WP10"],confidenceLevel:"medium"},
+{wmi:"LFP",label:"FAW",brand:"FAW",modelHints:["CA4250","CA3250","CA1250"],engines:["CA6DM2","CA6DL2","WP10"],confidenceLevel:"medium"},
+{wmi:"L5F",label:"Zoomlion / Crane",brand:"Zoomlion",modelHints:["ZLJ5450JQZ70V"],engines:["WP10.375","SC9DF300"],confidenceLevel:"high"},
 {wmi:"LVB",label:"Foton",brand:"Foton"},
 {wmi:"LFT",label:"Foton",brand:"Foton"},
 {wmi:"LGA",label:"Dongfeng",brand:"Dongfeng"}];
@@ -15047,6 +15049,7 @@ function detectVinWmi(q){
     var r=WMI_RULES[i];
     if(compact.indexOf(r.wmi)===0&&compact.length>=r.wmi.length)
       return{type:"vin",code:r.wmi,label:r.label,brand:r.brand,raw:String(q).trim(),compact:compact,
+        modelHints:r.modelHints||[],likelyEngines:r.engines||[],confidenceLevel:r.confidenceLevel||"",
         fullVin:compact.length===17,yearInfo:compact.length===17?vinYearInfo(compact):null};
   }
   if(compact.length===17)
@@ -15096,7 +15099,8 @@ function applyAutoSearch(){
   }
   var key=det.type+":"+det.code+":"+det.raw.toUpperCase();
   if(!autoSearch||autoSearch._key!==key){
-    var hasOption=Array.prototype.some.call(brandEl.options,function(o){return o.value===det.brand;});
+    var hasOption=Array.prototype.some.call(brandEl.options,function(o){return o.value===det.brand;})
+      &&parts.some(function(p){return brandsOf(p).indexOf(det.brand)>=0;});
     if(hasOption){brandEl.value=det.brand;autoSetBrand=det.brand;buildFilters();
       if(brandEl.value!==det.brand)brandEl.value=det.brand;
       if(clearIncompatibleModel(det.brand,document.getElementById("fCat").value))
@@ -15197,6 +15201,70 @@ function vinYearText(det){
     :" ⚠️ Future year, so the previous cycle "+esc(y.altYear)+" is more likely";
   return txt;
 }
+
+/* Two-step VIN: step 1 WMI+year narrows brand; step 2 one-tap likely-engine
+   buttons (only engines with existing parts are shown) filter immediately.
+   VIN is processed locally; lookup uses only the first 10 characters. */
+function vinEngineBase(token){return String(token||"").toUpperCase().split(".")[0];}
+function vinEnginePartCount(token){
+  var base=vinEngineBase(token),n=0;
+  parts.forEach(function(pt){if(vinTokenIn(String(pt.brandModel||"").toUpperCase(),base))n++;});
+  return n;
+}
+function vinLikelyEngines(det){
+  if(!det||det.type!=="vin"||!det.likelyEngines)return[];
+  return det.likelyEngines.map(function(tok){return{token:tok,parts:vinEnginePartCount(tok)};})
+    .filter(function(x){return x.parts>0;});
+}
+function vinEngineBrand(token){
+  var base=vinEngineBase(token);
+  var map={"WD615":"Weichai WD615","WD618":"Weichai WD618","WP10":"Weichai WP10",
+    "WP12":"Weichai WP12 (430/460HP Electronic)","MC11":"Sinotruk MC11 (MAN)",
+    "SC9DF300":"Shangchai SC9DF300","CA6DM2":"FAW","CA6DL2":"FAW","ISM11":"Cummins"};
+  return map[base]||"";
+}
+function vinEngineButtonsHtml(det){
+  var list=vinLikelyEngines(det);if(!list.length)return"";
+  var ar=lang==="ar";
+  var hint=(det.modelHints&&det.modelHints.length)
+    ?"<div>"+esc(ar?"موديلات مرشحة: ":"Candidate models: ")+esc(det.modelHints.join(" · "))
+      +esc(ar?" — أكّد من بليتة المكينة":" — confirm on the engine plate")+"</div>":"";
+  return "<div class='vin-infer'>"+hint+"<span class='vin-q'>"
+    +esc(ar?"الخطوة 2: اضغط المكينة المكتوبة على البليتة":"Step 2: tap the engine written on the plate")
+    +"</span><div class='vin-chips'>"
+    +list.map(function(x){return "<button type='button' class='vin-chip' data-vengine='"+esc(x.token)+"'>⚙️ "
+      +esc(x.token)+(x.token.indexOf(".")>=0?" · "+esc(vinEngineBase(x.token)):"")+" ("+x.parts+")</button>";}).join("")
+    +"<button type='button' class='vin-chip' data-vfallback='1'>🔎 "
+    +esc(ar?"البليتة ممسوحة؟ ابحث برقم القطعة أو المقاس":"Plate unreadable? Search by part number or dimension")
+    +"</button></div></div>";
+}
+function bindVinEngineButtons(root){
+  if(!root)return;
+  Array.prototype.forEach.call(root.querySelectorAll("[data-vengine]"),function(btn){
+    btn.addEventListener("click",function(){applyVinEngineFilter(btn.getAttribute("data-vengine"));});});
+  Array.prototype.forEach.call(root.querySelectorAll("[data-vfallback]"),function(btn){
+    btn.addEventListener("click",function(){
+      document.getElementById("q").value="";
+      document.getElementById("fBrand").value="";document.getElementById("fModel").value="";
+      var ss=document.getElementById("ssModel");if(ss)ss.value="";
+      buildFilters();render();
+      var q=document.getElementById("q");q.scrollIntoView({behavior:"smooth",block:"center"});q.focus();
+      toast(lang==="ar"?"اكتب رقم القطعة القديمة أو مقاسها في البحث":"Type the old part number or its dimension in search");
+    });});
+}
+function applyVinEngineFilter(token){
+  var base=vinEngineBase(token),brand=vinEngineBrand(token);
+  document.getElementById("q").value="";
+  var fb=document.getElementById("fBrand");
+  fb.value="";buildFilters();
+  if(brand&&Array.prototype.some.call(fb.options,function(o){return o.value===brand;}))fb.value=brand;
+  document.getElementById("fModel").value="";
+  var ss=document.getElementById("ssModel");if(ss)ss.value=base;
+  render();
+  document.getElementById("q").scrollIntoView({behavior:"smooth",block:"center"});
+  toast((lang==="ar"?"اتفلترت القطع على مكينة ":"Parts filtered to engine ")+token);
+  return true;
+}
 function updateVinHint(){
   var box=document.getElementById("vinHint");
   if(!autoSearch){box.style.display="none";box.innerHTML="";return;}
@@ -15254,10 +15322,12 @@ function updateVinHint(){
   }
   box.innerHTML="🚛 <b>"+esc(det.raw.toUpperCase())+"</b> ← "+esc(kind)+" — <b>"+esc(det.label)+"</b>"+savedBadge
     +(det.yearInfo?"<br>"+vinYearText(det):"")+wmiNote+savedWarn+inferLine
-    +(noParts?"<br>"+esc(d.vinNoParts):"")
+    +(noParts&&det.brand!=="Zoomlion"?"<br>"+esc(d.vinNoParts):"")
+    +vinEngineButtonsHtml(det)
     +" <button type='button' class='imgbtn' id='vinInqBtn'>📋 "+esc(d.vinInqBtn)+"</button>"+chipsHtml;
   box.style.display="block";
   document.getElementById("vinInqBtn").addEventListener("click",copyVinInquiry);
+  bindVinEngineButtons(box);
   var inferBtn=document.getElementById("vinInferBtn");
   if(inferBtn)inferBtn.addEventListener("click",function(){
     document.getElementById("vin").value=det.compact;decodeVin();
@@ -15324,7 +15394,8 @@ function filtered(){
   var model=document.getElementById("fModel").value;
   var cat=document.getElementById("fCat").value;
   return parts.filter(function(p){
-    if(det&&det.type==="vin"&&brandsOf(p).indexOf(det.brand)<0)return false;
+    if(det&&det.type==="vin"&&brandsOf(p).indexOf(det.brand)<0
+      &&parts.some(function(x){return brandsOf(x).indexOf(det.brand)>=0;}))return false;
     if(sectionFilter==="trucks"||sectionFilter==="heavy"||sectionFilter==="powertrain"){
       var grp=BRAND_GROUPS[sectionFilter]||[];
       var isPow=sectionFilter==="powertrain"&&(WEICHAI_SERIES.concat(ENGINE_FILTERS).some(function(b){return brandsOf(p).indexOf(b)>=0;}));
@@ -15433,6 +15504,7 @@ function toast(msg){var el=document.getElementById("toast");el.textContent=msg;e
 
 /* ============ VIN / Serial decoder ============ */
 var VIN_RULES=[
+{pre:"L5F",brand:"Zoomlion / Crane",ar:"كرين Zoomlion — موديل مرشح ZLJ5450JQZ70V، مكينة مرشحة WP10.375 أو SC9DF300؛ الحسم من بليتة المكينة.",en:"Zoomlion crane — candidate model ZLJ5450JQZ70V, candidate engine WP10.375 or SC9DF300; confirm on the engine plate.",jump:"Zoomlion"},
 {pre:"LFW",brand:"FAW",ar:"شاحنة FAW — تحقق من الموديل والمحرك من بليتة المعدة.",en:"FAW truck — verify model and engine on the machine plate.",jump:"FAW"},
 {pre:"LVB",brand:"Foton",ar:"شاحنة Foton — تحقق من الموديل والمحرك من بليتة المعدة.",en:"Foton truck — verify model and engine on the machine plate.",jump:"Foton"},
 {pre:"LFT",brand:"Foton",ar:"شاحنة Foton — تحقق من الموديل والمحرك من بليتة المعدة.",en:"Foton truck — verify model and engine on the machine plate.",jump:"Foton"},
@@ -15455,9 +15527,9 @@ var VIN_RULES=[
    >=85 confirmed, 55-84 probable, <55 unresolved (never assert). The
    discriminating question asks for the one physical fact that separates the
    remaining candidates. No part number or compatibility is invented. */
-var VIN_MODEL_VOCAB=["X3000","F3000","M3000","A7","T7H","C7H","G7","CA3310","CA3250","JH6","J6","LW500FN","LW300FN","XE215C","SY215C","SY365H","LG956L","LG958L","LG936L","CLG842","CLG856H","SD16","SD22","655D","656D","320D2","950GC"];
+var VIN_MODEL_VOCAB=["X3000","F3000","M3000","A7","T7H","C7H","G7","CA3310","CA3250","JH6","J6","LW500FN","LW300FN","XE215C","SY215C","SY365H","LG956L","LG958L","LG936L","CLG842","CLG856H","SD16","SD22","655D","656D","320D2","950GC","ZLJ5450JQZ70V"];
 var VIN_ENGINE_VOCAB=["WD615","WD618","WP10","WP12","MC11","WP6G125E22","WP6","YC6105","YC6108","YC6M","C6121","SC11","SC9DF300","6CT","QSL9","ISLE340","ISDE"];
-var VIN_POOL_BRANDS={"HOWO":["HOWO","SINOTRUK","Sitrak"]};
+var VIN_POOL_BRANDS={"HOWO":["HOWO","SINOTRUK","Sitrak"],"Zoomlion":["Zoomlion","Weichai WP10","Shangchai SC9DF300"]};
 function vinTokenIn(upperBm,token){
   var bm=" "+upperBm+" ",i=bm.indexOf(token);
   while(i>=0){
@@ -15566,6 +15638,7 @@ function renderVinInfer(){
   }else if(r.question==="oldPart"){
     html+="<span class='vin-q'>"+(ar?"سؤال فاصل: رقم القطعة القديمة المطبوع عليها؟":"Deciding question: the number printed on the old part?")+"</span>";
   }
+  html+=vinEngineButtonsHtml(detectVinWmi(st.vin.slice(0,10)));
   html+="<div class='vin-oldrow'><input id='vinOldPart' type='text' autocomplete='off' placeholder='"
     +(ar?"رقم القطعة القديمة (اختياري)":"Old part number (optional)")+"' value='"+esc(r.evidence.oldPart)+"'>"
     +"<button type='button' id='vinOldBtn'>"+(ar?"تحقق من الرقم":"Check number")+"</button>"
@@ -15591,6 +15664,7 @@ function renderVinInfer(){
       renderVinInfer();applyVinInferFilter(false);
     });
   });
+  bindVinEngineButtons(box);
   document.getElementById("vinOldBtn").addEventListener("click",function(){
     st.evidence.oldPart=document.getElementById("vinOldPart").value.trim();
     renderVinInfer();
@@ -15606,7 +15680,8 @@ function applyVinInferFilter(scroll){
   var ss=document.getElementById("ssModel");
   if(ss)ss.value=r.evidence.engine||r.evidence.model||"";
   var fb=document.getElementById("fBrand");
-  var hasBrand=Array.prototype.some.call(fb.options,function(o){return o.value===r.brand;});
+  var hasBrand=Array.prototype.some.call(fb.options,function(o){return o.value===r.brand;})
+    &&parts.some(function(p){return brandsOf(p).indexOf(r.brand)>=0;});
   if(hasBrand){fb.value=r.brand;buildFilters();fb.value=r.brand;}
   var fm=document.getElementById("fModel");
   if(r.evidence.model&&Array.prototype.some.call(fm.options,function(o){return o.value===r.evidence.model;}))
@@ -15822,7 +15897,7 @@ document.getElementById("gatePasteBtn").addEventListener("click",async function(
     else err.textContent="الحافظة فارغة — انسخ الكود أولًا. / Clipboard is empty — copy the code first.";
   }catch(e){err.textContent="تعذّر اللصق التلقائي — الصق يدويًا بـ Ctrl+V. / Auto-paste unavailable — paste manually with Ctrl+V.";input.focus();}
 });
-document.getElementById("gateVersion").textContent="الإصدار / Version v"+SEED_VERSION+" — China Heavy EPC Pro";
+document.getElementById("gateVersion").textContent="الإصدار / Version v"+SEED_VERSION+".1 — China Heavy EPC Pro";
 document.getElementById("relockBtn").addEventListener("click",function(){
   try{localStorage.removeItem(ACTIVATION_KEY);}catch(e){}
   showGate(true);
